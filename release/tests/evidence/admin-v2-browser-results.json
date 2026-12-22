@@ -1,0 +1,976 @@
+{
+  "runtime": "8.2.36",
+  "results": [
+    {
+      "name": "HTTP wrong origin fails closed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "HTTP missing CSRF fails closed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "HTTP GET rejected",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "home @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "home @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "home @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "home @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "login @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "login @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "login @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "login @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "register @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "register @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "register @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "register @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "forgot @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "forgot @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "forgot @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "forgot @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "resend @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "resend @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "resend @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "resend @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "help @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "help @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "help @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "help @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "local brief helper extracts three sentences",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "register route returns to login",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "customer login actual PHP",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "deposit pending, no credit",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "owner approves reviewed reference",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "credited balance persisted",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "request saved through UI",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "request persists on browser reload",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ticket linked to request",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "comparison uses equal quantities",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "batch saved through UI",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "catalog search filters results",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "orders filter hides unmatched rows",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "overview @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "overview @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "overview @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "overview @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "mobile menu expands",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "catalog @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "catalog @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "catalog @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "catalog @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "new-request @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "new-request @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "new-request @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "new-request @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "batch @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "batch @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "batch @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "batch @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "compare @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "compare @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "compare @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "compare @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "orders @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "orders @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "orders @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "orders @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "request/1 @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "request/1 @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "request/1 @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "request/1 @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "wallet @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "wallet @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "wallet @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "wallet @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "tickets @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "tickets @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "tickets @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "tickets @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "ticket/1 @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "ticket/1 @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "ticket/1 @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "ticket/1 @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "updates @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "updates @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "updates @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "updates @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "analytics @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "analytics @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "analytics @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "analytics @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "activity @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "activity @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "activity @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "activity @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "account @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "account @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "account @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "account @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "customer denied staff screen",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "staff @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-requests @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-requests @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-requests @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-requests @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-request/1 @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-request/1 @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-request/1 @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-request/1 @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-tickets @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-tickets @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-tickets @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-tickets @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-ticket/1 @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-ticket/1 @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-ticket/1 @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-ticket/1 @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-catalog @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-catalog @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-catalog @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-catalog @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-payments @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-payments @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-payments @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-payments @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-users @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-users @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-users @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-users @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-audit @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-audit @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-audit @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-audit @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-settings @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-settings @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-settings @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-settings @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-providers @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-providers @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-providers @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-providers @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-reports @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-reports @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-reports @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "staff-reports @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "offline review displays synthetic changes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "fictional review history persists after reload",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "aggregate CSV downloads without customer addresses",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "staff queue search exposes matching row",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "owner settings persist after refresh",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public catalog visibility setting honored",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "customer sees paused-request state",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "manual cost estimate uses gross margin arithmetic",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "catalog edit form loads selected record",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "owner edits service price",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "announcement appears globally",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "staff delivers real saved request",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "staff reply saved",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "customer accepts delivery",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "dark theme persists",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "account @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "account @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "ticket closure saved and reply removed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "recovery token changes password through browser",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no uncaught browser Javascript errors",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "screens": [
+    "home-320.png",
+    "home-390.png",
+    "home-768.png",
+    "home-1440.png",
+    "login-320.png",
+    "login-390.png",
+    "login-768.png",
+    "login-1440.png",
+    "register-320.png",
+    "register-390.png",
+    "register-768.png",
+    "register-1440.png",
+    "forgot-320.png",
+    "forgot-390.png",
+    "forgot-768.png",
+    "forgot-1440.png",
+    "resend-320.png",
+    "resend-390.png",
+    "resend-768.png",
+    "resend-1440.png",
+    "help-320.png",
+    "help-390.png",
+    "help-768.png",
+    "help-1440.png",
+    "overview-320.png",
+    "overview-390.png",
+    "overview-768.png",
+    "overview-1440.png",
+    "mobile-menu-390.png",
+    "catalog-320.png",
+    "catalog-390.png",
+    "catalog-768.png",
+    "catalog-1440.png",
+    "new-request-320.png",
+    "new-request-390.png",
+    "new-request-768.png",
+    "new-request-1440.png",
+    "batch-320.png",
+    "batch-390.png",
+    "batch-768.png",
+    "batch-1440.png",
+    "compare-320.png",
+    "compare-390.png",
+    "compare-768.png",
+    "compare-1440.png",
+    "orders-320.png",
+    "orders-390.png",
+    "orders-768.png",
+    "orders-1440.png",
+    "request-1-320.png",
+    "request-1-390.png",
+    "request-1-768.png",
+    "request-1-1440.png",
+    "wallet-320.png",
+    "wallet-390.png",
+    "wallet-768.png",
+    "wallet-1440.png",
+    "tickets-320.png",
+    "tickets-390.png",
+    "tickets-768.png",
+    "tickets-1440.png",
+    "ticket-1-320.png",
+    "ticket-1-390.png",
+    "ticket-1-768.png",
+    "ticket-1-1440.png",
+    "updates-320.png",
+    "updates-390.png",
+    "updates-768.png",
+    "updates-1440.png",
+    "analytics-320.png",
+    "analytics-390.png",
+    "analytics-768.png",
+    "analytics-1440.png",
+    "activity-320.png",
+    "activity-390.png",
+    "activity-768.png",
+    "activity-1440.png",
+    "account-320.png",
+    "account-390.png",
+    "account-768.png",
+    "account-1440.png",
+    "staff-denied-390.png",
+    "staff-320.png",
+    "staff-390.png",
+    "staff-768.png",
+    "staff-1440.png",
+    "staff-requests-320.png",
+    "staff-requests-390.png",
+    "staff-requests-768.png",
+    "staff-requests-1440.png",
+    "staff-request-1-320.png",
+    "staff-request-1-390.png",
+    "staff-request-1-768.png",
+    "staff-request-1-1440.png",
+    "staff-tickets-320.png",
+    "staff-tickets-390.png",
+    "staff-tickets-768.png",
+    "staff-tickets-1440.png",
+    "staff-ticket-1-320.png",
+    "staff-ticket-1-390.png",
+    "staff-ticket-1-768.png",
+    "staff-ticket-1-1440.png",
+    "staff-catalog-320.png",
+    "staff-catalog-390.png",
+    "staff-catalog-768.png",
+    "staff-catalog-1440.png",
+    "staff-payments-320.png",
+    "staff-payments-390.png",
+    "staff-payments-768.png",
+    "staff-payments-1440.png",
+    "staff-users-320.png",
+    "staff-users-390.png",
+    "staff-users-768.png",
+    "staff-users-1440.png",
+    "staff-audit-320.png",
+    "staff-audit-390.png",
+    "staff-audit-768.png",
+    "staff-audit-1440.png",
+    "staff-settings-320.png",
+    "staff-settings-390.png",
+    "staff-settings-768.png",
+    "staff-settings-1440.png",
+    "staff-providers-320.png",
+    "staff-providers-390.png",
+    "staff-providers-768.png",
+    "staff-providers-1440.png",
+    "staff-reports-320.png",
+    "staff-reports-390.png",
+    "staff-reports-768.png",
+    "staff-reports-1440.png",
+    "account-390-dark.png",
+    "account-1440-dark.png",
+    "password-reset-390.png"
+  ],
+  "errors": []
+}
