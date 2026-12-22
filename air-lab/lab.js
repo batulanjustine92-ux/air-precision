@@ -35,7 +35,7 @@
     const mode=panel.dataset.airServerPanel;
     panel.replaceChildren();
     const heading=node('div',null,'account-card-head');
-    heading.append(node('h3',({account:'Server-backed preferences',tickets:'Server-backed sample tickets',catalog:'Server-backed creative catalog',requests:'Server-backed creative requests',history:'Server-backed request history',report:'Server-backed reporting',bulk:'Batch requests',wallet:'Sample wallet and receipts'})[mode]),node('span','Staging test','account-badge'));
+    heading.append(node('h3',({account:'Server-backed preferences',tickets:'Server-backed sample tickets',catalog:'Server-backed creative catalog',requests:'Server-backed creative requests',history:'Server-backed request history',report:'Server-backed reporting',bulk:'Batch requests',wallet:'Sample wallet and receipts',staff:'Staging operator console'})[mode]),node('span','Staging test','account-badge'));
     panel.append(heading,node('p','Synthetic records only. This private test is separate from the public offline demo.'));
     const status=node('p',loading?'Loading…':mutation?'Saving…':failure||(!state?'Not connected yet.':'Connected to staging database.'),'account-status');
     status.setAttribute('role','status');panel.append(status);
@@ -150,6 +150,51 @@
         panel.append(card);
       }
       panel.append(button('Reload receipts',()=>refresh()));
+    }else if(mode==='staff'){
+      if(state.identity){
+        panel.append(node('p','This named demo account cannot open other workspaces.'));
+        const a=node('a','Return to Account to sign out','secondary');a.href='#/account';panel.append(a);return;
+      }
+      panel.append(node('p','Hosting-authenticated test operator · named sample workspaces only. This is not production staff access.'));
+      if(!state.staff){panel.append(button('Load sample accounts',()=>refresh({action:'staff-overview'}),'primary'));return;}
+      const accounts=state.staff.accounts||[],selected=state.staff.selected;
+      if(!accounts.length){panel.append(node('p','No named sample accounts yet.'),button('Reload accounts',()=>refresh({action:'staff-overview'})));return;}
+      const opts=Object.fromEntries(accounts.map(a=>[String(a.id),a.username]));
+      const [label,choice]=select('Sample account',opts,selected?String(selected.account.id):String(accounts[0].id));
+      panel.append(label,button('Open selected workspace',()=>refresh({action:'staff-inspect',identity:Number(choice.value)}),'primary'));
+      if(!selected)return;
+      const id=Number(selected.account.id);
+      const overview=node('article',null,'account-card');
+      overview.append(node('h3',selected.account.name),node('strong',money(selected.wallet.balance_cents)+' fictional credits'),node('p',String(selected.report.total)+' requests · '+String(selected.report.reviewed)+' reviewed · '+String(selected.tickets.length)+' tickets'),node('p','Active estimate: '+money(selected.report.active_quote_cents)));
+      panel.append(overview);
+      const action=(operation,record)=>refresh({action:'staff-act',identity:id,operation,record:Number(record)});
+      panel.append(node('h3','Creative requests'));
+      if(!selected.requests.length)panel.append(node('p','No requests in this workspace.'));
+      for(const item of selected.requests){
+        const card=node('article',null,'account-card');card.append(node('h3','#'+item.id+' · '+(state.catalog?.[item.service_code]?.label||'Creative feedback')),node('p',money(item.quote_cents)+' estimate · '+item.status));
+        if(item.status==='requested')card.append(button('Mark reviewed',()=>action('request-review',item.id)),button('Cancel sample request',()=>action('request-cancel',item.id)));
+        panel.append(card);
+      }
+      panel.append(node('h3','Support tickets'));
+      if(!selected.tickets.length)panel.append(node('p','No tickets in this workspace.'));
+      for(const item of selected.tickets){
+        const card=node('article',null,'account-card');card.append(node('h3','#'+item.id+' · '+(topics[item.topic]||'Sample support')),node('p',item.status));
+        if(item.status==='open')card.append(button('Add sample reply',()=>action('ticket-reply',item.id)),button('Close sample ticket',()=>action('ticket-close',item.id)));
+        panel.append(card);
+      }
+      panel.append(node('h3','Sample receipts'));
+      for(const item of selected.wallet.entries){
+        const row=node('div',null,'account-channel');row.append(node('strong','#'+item.id+' · '+item.kind),node('small',money(item.amount_cents)));panel.append(row);
+      }
+      panel.append(node('h3','Operator activity'));
+      if(!selected.operator_events.length)panel.append(node('p','No operator actions recorded.'));
+      for(const item of selected.operator_events)panel.append(node('p',item.action+' · #'+item.record_id+' · '+item.created_at+' UTC'));
+      panel.append(button('Export sample summary CSV',()=>{
+        const rows=[['Demo account','Requests','Reviewed','Cancelled','Sample credits PHP','Active estimates PHP'],[selected.account.name,selected.report.total,selected.report.reviewed,selected.report.cancelled,(selected.wallet.balance_cents/100).toFixed(2),(selected.report.active_quote_cents/100).toFixed(2)]];
+        const quote=v=>'"'+String(v).replace(/"/g,'""')+'"';
+        const blob=new Blob([rows.map(row=>row.map(quote).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
+        const url=URL.createObjectURL(blob),link=node('a');link.href=url;link.download='air-sample-summary.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      }));
     }else if(mode==='report'){
       const report=state.creative_report||{};
       const labels=[['total','Total sample requests'],['requested','Awaiting review'],['reviewed','Reviewed internally'],['cancelled','Cancelled']];
@@ -177,7 +222,7 @@
     syncHeader();
     const a=document.querySelector('#accountModule');
     const s=document.querySelector('[data-screen="support"]');
-    for(const [target,mode] of [[a,'account'],[s,'tickets'],[document.querySelector('[data-screen="services"]'),'catalog'],[document.querySelector('[data-screen="order"]'),'requests'],[document.querySelector('[data-screen="orders"]'),'history'],[document.querySelector('[data-screen="analytics"]'),'report'],[document.querySelector('[data-screen="bulk"]'),'bulk'],[document.querySelector('[data-screen="wallet"]'),'wallet']]){
+    for(const [target,mode] of [[a,'account'],[s,'tickets'],[document.querySelector('[data-screen="services"]'),'catalog'],[document.querySelector('[data-screen="order"]'),'requests'],[document.querySelector('[data-screen="orders"]'),'history'],[document.querySelector('[data-screen="analytics"]'),'report'],[document.querySelector('[data-screen="bulk"]'),'bulk'],[document.querySelector('[data-screen="wallet"]'),'wallet'],[document.querySelector('[data-screen="admin"]'),'staff']]){
       if(!target||target.hidden||target.querySelector('[data-air-server-panel]'))continue;
       const card=node('section',null,'account-card panel');
       card.dataset.airServerPanel=mode;card.setAttribute('aria-label','Server-backed staging test');
