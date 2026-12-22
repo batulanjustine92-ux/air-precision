@@ -41,6 +41,10 @@ try {
     $identityPath=$dir.'/auth-'.$who.'.sqlite';
     if(is_link($identityPath))throw new RuntimeException('Identity storage');
     $identityStore=new AirDemoIdentity($identityPath);
+    $catalogPath=$dir.'/catalog-'.$who.'.sqlite';
+    if(is_link($catalogPath))throw new RuntimeException('Catalog storage');
+    $catalogSettings=new AirCatalogSettings($catalogPath);
+    if(!chmod($catalogPath,0600))throw new RuntimeException('Catalog storage permissions');
     if(!chmod($identityPath,0600))throw new RuntimeException('Identity storage permissions');
     $identity=null;
     if(isset($_SESSION['identity_id'])){
@@ -102,7 +106,7 @@ try {
     $store=new AirDemoStore($path);
     if (!chmod($path,0600)) throw new RuntimeException('Storage permissions');
     if ($new) { $store->install($schema); $store->seed(1001); }
-    $creative=new AirCreativeRequests($path);
+    $creative=new AirCreativeRequests($path,$catalogSettings->catalog());
     $ledger=new AirSampleLedger($path);
     $ledger->seed(1001);
     $receipt=null;$staff=null;
@@ -112,6 +116,16 @@ try {
             case 'identity-login':
             case 'identity-logout':
             case 'identity-password':
+                break;
+            case 'catalog-update':
+                if($identity!==null)respond(403,['error'=>'Named demo accounts cannot change the catalog']);
+                if(!is_string($input['code']??null)||!is_int($input['unit']??null)||!is_bool($input['enabled']??null)||!is_int($input['revision']??null))respond(400,['error'=>'Invalid catalog settings']);
+                $catalogSettings->update(true,$input['code'],$input['unit'],$input['enabled'],$input['revision']);
+                break;
+            case 'notice-update':
+                if($identity!==null)respond(403,['error'=>'Named demo accounts cannot change announcements']);
+                if(!is_string($input['code']??null)||!is_int($input['revision']??null))respond(400,['error'=>'Invalid announcement setting']);
+                $catalogSettings->setNotice(true,$input['code'],$input['revision']);
                 break;
             case 'staff-overview':
             case 'staff-inspect':
@@ -143,8 +157,8 @@ try {
                 else $store->closeTicket(1001,$input['id']);
                 break;
             case 'creative-create':
-                if (!is_string($input['service']??null)||!is_int($input['units']??null)||!is_string($input['key']??null)) respond(400,['error'=>'Invalid sample request']);
-                $createdId=$creative->create(1001,$input['service'],$input['units'],$input['key']);
+                if (!is_string($input['service']??null)||!is_int($input['units']??null)||!is_string($input['key']??null)||!is_int($input['expected_unit_cents']??null)) respond(400,['error'=>'Invalid sample request']);
+                $createdId=$creative->create(1001,$input['service'],$input['units'],$input['key'],$input['expected_unit_cents']);
                 foreach ($creative->all(1001) as $record) if ((int)$record['id']===$createdId) {$receipt=$record;break;}
                 break;
             case 'creative-transition':
@@ -167,11 +181,11 @@ try {
     }
     @touch($path);
     $tickets=array_map(fn($t)=>$store->ticket(1001,(int)$t['id']),$store->listTickets(1001));
-    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'catalog'=>AirCreativeRequests::CATALOG,'creative_requests'=>$creative->all(1001),'creative_report'=>$creative->report(1001),'wallet'=>$ledger->summary(1001),'identity'=>$identity===null?null:['name'=>$identity['username']],'staff'=>$staff,'receipt'=>$receipt,'mode'=>'synthetic-only']);
+    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'catalog'=>$catalogSettings->catalog(),'catalog_labels'=>AirCreativeRequests::CATALOG,'managed_catalog'=>$identity===null?$catalogSettings->catalog(true):null,'notice'=>$catalogSettings->notice(),'creative_requests'=>$creative->all(1001),'creative_report'=>$creative->report(1001),'wallet'=>$ledger->summary(1001),'identity'=>$identity===null?null:['name'=>$identity['username']],'staff'=>$staff,'receipt'=>$receipt,'mode'=>'synthetic-only']);
 } catch (InvalidArgumentException|JsonException $e) {
     respond(400,['error'=>isset($action)&&is_string($action)&&str_starts_with($action,'identity-')?'Use a demo-username and a 12–72 byte fictional password.':'Invalid sample data']);
 } catch (DomainException $e) {
-    respond(409,['error'=>isset($action)&&is_string($action)&&str_starts_with($action,'identity-')?'Demo identity action unavailable; check limits or try again later.':'Sample action unavailable: check status, limits or available test credits.']);
+    respond(409,['error'=>($action??null)==='creative-create'?'Service unavailable or quote changed. Refresh the catalog before saving.':(isset($action)&&is_string($action)&&str_starts_with($action,'identity-')?'Demo identity action unavailable; check limits or try again later.':(in_array($action??'', ['catalog-update','notice-update'],true)?'Settings changed or invalid. Refresh before saving.':'Sample action unavailable: check status, limits or available test credits.'))]);
 } catch (Throwable $e) {
     respond(503,['error'=>'Staging storage unavailable; no private details exposed']);
 }

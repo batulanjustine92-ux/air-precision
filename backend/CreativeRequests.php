@@ -5,13 +5,15 @@ declare(strict_types=1);
 final class AirCreativeRequests
 {
     private PDO $db;
+    private array $catalog;
     public const CATALOG=[
         'creative-review'=>['label'=>'Creative review','description'=>'Human feedback on a sample campaign design.','unit_cents'=>14900],
         'caption-review'=>['label'=>'Caption feedback','description'=>'Editorial feedback on sample caption copy.','unit_cents'=>9900],
         'thumbnail-review'=>['label'=>'Thumbnail feedback','description'=>'Human feedback on a sample thumbnail.','unit_cents'=>12900]
     ];
-    public function __construct(string $path)
+    public function __construct(string $path, ?array $catalog=null)
     {
+        $this->catalog=$catalog??self::CATALOG;
         $this->db=new PDO('sqlite:'.$path,null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec('PRAGMA busy_timeout=3000');
@@ -34,7 +36,7 @@ final class AirCreativeRequests
         $q->execute([$account]);
         return $q->fetchAll();
     }
-    public function create(int $account,string $service,int $units,string $key): int
+    public function create(int $account,string $service,int $units,string $key, ?int $expectedUnitCents=null): int
     {
         if(!isset(self::CATALOG[$service]) || $units<1 || $units>10 || !preg_match('/^[a-f0-9-]{36}$/D',$key))throw new InvalidArgumentException('Invalid sample request');
         $this->db->beginTransaction();
@@ -49,7 +51,9 @@ final class AirCreativeRequests
             $q=$this->db->prepare('SELECT count(*) FROM creative_requests WHERE account_id=?');
             $q->execute([$account]);
             if((int)$q->fetchColumn()>=50)throw new DomainException('Sample limit reached');
-            $price=self::CATALOG[$service]['unit_cents'];
+            if(!isset($this->catalog[$service]))throw new DomainException('Service is currently unavailable');
+            $price=(int)$this->catalog[$service]['unit_cents'];
+            if($expectedUnitCents!==null && $price!==$expectedUnitCents)throw new DomainException('Quote changed; reload before saving');
             $q=$this->db->prepare("INSERT INTO creative_requests(account_id,request_key,service_code,units,unit_cents,quote_cents,status) VALUES(?,?,?,?,?,?,'requested')");
             $q->execute([$account,$key,$service,$units,$price,$price*$units]);
             $id=(int)$this->db->lastInsertId();
