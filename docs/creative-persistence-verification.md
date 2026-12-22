@@ -1,0 +1,5 @@
+# Creative request persistence retest — December 22, 2026
+
+The owner reported that a test order disappeared on refresh. The private lab had two different flows (offline simulated order controls and server-backed creative requests), so the UI was corrected to show only the server-backed order, service, history, analytics and ticket screens. The fix also fingerprints the JS asset and displays the server-returned request ID with a direct history link. The public offline preview remains unchanged.
+
+At 15:10 PHT the owner explicitly confirmed the saved request ID continued to appear in Orders after refreshing, following deployment of revision 17980580baa73e765de01fbd9c88617e1dd0a2be (source 3fb0ceb4309830a983d458c54b6d6cdd4a6aaa5b). The saved-request persistence issue is verified resolved for that test. Thirteen local regression/schema/build checks and JS syntax validation passed. Exact analytics totals and review/cancel behaviour still require host-side UI verification. All records are synthetic human creative feedback requests; estimates are not charges, balances or delivered work.
