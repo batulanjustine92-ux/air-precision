@@ -1,0 +1,54 @@
+[
+  {
+    "name": "initial slow session shows actual loading status",
+    "passed": true
+  },
+  {
+    "name": "completed local view clears loading state",
+    "passed": true
+  },
+  {
+    "name": "ticker moves the measured full width",
+    "passed": true
+  },
+  {
+    "name": "ticker text does not overflow the document",
+    "passed": true
+  },
+  {
+    "name": "paused ticker exposes complete text by manual horizontal scroll",
+    "passed": true
+  },
+  {
+    "name": "resume removes paused state and resets manual position",
+    "passed": true
+  },
+  {
+    "name": "reduced motion stops marquee animation",
+    "passed": true
+  },
+  {
+    "name": "slow navigation replaces old account pane with loading view",
+    "passed": true
+  },
+  {
+    "name": "completed navigation renders actual content and clears busy",
+    "passed": true
+  },
+  {
+    "name": "background insights refresh does not interrupt global loading indicator",
+    "passed": true
+  },
+  {
+    "name": "saving profile has real busy button state",
+    "passed": true
+  },
+  {
+    "name": "saving profile clears real busy state",
+    "passed": true
+  },
+  {
+    "name": "no unhandled browser errors",
+    "passed": true
+  }
+]

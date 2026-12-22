@@ -76,4 +76,8 @@ CREATE INDEX IF NOT EXISTS renders_created ON creative_render_jobs(created_at);
 CREATE INDEX IF NOT EXISTS delivery_metrics ON request_events(kind,request_id,created_at);
 
 CREATE TABLE IF NOT EXISTS creative_provider_state(id INTEGER PRIMARY KEY CHECK(id=1),template_id TEXT NOT NULL,template_name TEXT NOT NULL,provider_updated_at TEXT NOT NULL,checked_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS support_contacts(
+ channel TEXT PRIMARY KEY CHECK(channel IN ('telegram','facebook','messenger')),
+ url TEXT NOT NULL CHECK(length(url) BETWEEN 1 AND 240)
+);
 PRAGMA user_version=4;

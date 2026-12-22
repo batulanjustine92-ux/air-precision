@@ -1,0 +1,112 @@
+{
+  "runtime": "8.2.36",
+  "results": [
+    {
+      "name": "Guest contacts disabled until owner config",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Owner configured links persist after reload",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "new-request @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"overflow\":[[\"SPAN\",\"\",373]],\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "new-request @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "new-request @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "new-request @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "overview @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "help @320 layout",
+      "passed": true,
+      "detail": "{\"width\":320,\"viewport\":320,\"overflow\":[[\"SPAN\",\"\",373]],\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "help @390 layout",
+      "passed": true,
+      "detail": "{\"width\":390,\"viewport\":390,\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "help @768 layout",
+      "passed": true,
+      "detail": "{\"width\":768,\"viewport\":768,\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "help @1440 layout",
+      "passed": true,
+      "detail": "{\"width\":1440,\"viewport\":1440,\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+    },
+    {
+      "name": "Three approved links and internal ticket action",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Telegram href, safe new tab",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Facebook href, safe new tab",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Messenger href, safe new tab",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Invalid save rejected atomically",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Clear links disables all external shortcuts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no uncaught browser Javascript errors",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "browser made no external HTTP requests",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "screens": [
+    "new-request-320.png",
+    "new-request-390.png",
+    "new-request-768.png",
+    "new-request-1440.png",
+    "overview-390.png",
+    "help-320.png",
+    "help-390.png",
+    "help-768.png",
+    "help-1440.png"
+  ],
+  "errors": []
+}

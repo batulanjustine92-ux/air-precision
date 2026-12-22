@@ -64,7 +64,61 @@ final class AirApp {
         }throw new AirError('Unknown action',404);
     }
     public function settings():array{return $this->row('SELECT public_catalog,new_requests_open,max_items,updated_at FROM workspace_settings WHERE id=1')??['public_catalog'=>1,'new_requests_open'=>1,'max_items'=>10,'updated_at'=>null];}
-    private function assertRequestsOpen():void{if(!(int)$this->settings()['new_requests_open'])throw new AirError('New requests are temporarily paused',409);}
+
+    // Optional support-contact extension for schema v4: no migration required. Only a valid owner save creates it on existing databases.
+    private const CONTACT_CHANNELS=['telegram','facebook','messenger'];
+    private function contactUrl(string $channel,string $url):string{
+        if($url==='')return '';
+        if(!in_array($channel,self::CONTACT_CHANNELS,true)||strlen($url)>240||!preg_match('~\Ahttps://[A-Za-z0-9.-]+/[A-Za-z0-9._/?=]+\z~D',$url))throw new AirError('Use an approved HTTPS '.$channel.' support URL');
+        $parts=parse_url($url);
+        if(!$parts||isset($parts['user'])||isset($parts['pass'])||isset($parts['port'])||isset($parts['fragment']))throw new AirError('Use an approved HTTPS '.$channel.' support URL');
+        $host=strtolower($parts['host']??'');
+        $path=rtrim($parts['path']??'','/');
+        $query=$parts['query']??null;
+        $valid=false;$handle='';
+        if($channel==='telegram'&&$host==='t.me'&&$query===null&&preg_match('~\A/([A-Za-z][A-Za-z0-9_]{4,31})\z~D',$path,$m)){
+            $valid=true;$handle=$m[1];
+            if(in_array(strtolower($handle),['share','login','proxy','socks','joinchat','addstickers','addemoji','confirmphone','iv','setlanguage','boost','bg','invoice','giftcode','contact','addtheme','premium_offer','business','passport','addlist','resolve','start','startapp','shareurl','forward'],true))$valid=false;
+        }
+        if($channel==='facebook'&&in_array($host,['facebook.com','www.facebook.com','m.facebook.com'],true)){
+            if($path==='/profile.php'&&$query!==null&&preg_match('~\Aid=[0-9]{5,30}\z~D',$query))$valid=true;
+            elseif($query===null&&preg_match('~\A/([A-Za-z0-9][A-Za-z0-9.]{1,99})\z~D',$path,$m)){$valid=true;$handle=$m[1];}
+        }
+        if($channel==='messenger'&&$query===null){
+            if($host==='m.me'&&preg_match('~\A/([A-Za-z0-9][A-Za-z0-9.]{1,99})\z~D',$path,$m)){$valid=true;$handle=$m[1];}
+            if(in_array($host,['messenger.com','www.messenger.com'],true)&&preg_match('~\A/t/([A-Za-z0-9][A-Za-z0-9.]{1,99})\z~D',$path,$m)){$valid=true;$handle=$m[1];}
+        }
+        if($channel!=='telegram'&&$handle!==''&&(str_contains($handle,'..')||str_ends_with($handle,'.')||str_ends_with(strtolower($handle),'.php')||in_array(strtolower($handle),['login','logout','share','sharer','redirect','help','support','home','watch','groups','marketplace','pages','events','search','dialog','oauth','settings','recover','recovery','checkpoint','privacy','terms','policies','messages','messenger','about','friends','gaming','reel','reels','story','stories','permalink','l','flx','connect','me'],true)))$valid=false;
+        if(!$valid)throw new AirError('Use an approved HTTPS '.$channel.' support URL');
+        return 'https://'.$host.$path.($query===null?'':'?'.$query);
+    }
+    public function supportContacts():array{
+        $contacts=array_fill_keys(self::CONTACT_CHANNELS,'');
+        // A deployed schema v4 candidate may not have this optional extension yet.
+        if(!$this->row("SELECT name FROM sqlite_master WHERE type='table' AND name='support_contacts'"))return $contacts;
+        foreach($this->rows('SELECT channel,url FROM support_contacts') as $item){
+            if(!array_key_exists($item['channel'],$contacts))continue;
+            try{$contacts[$item['channel']]=$this->contactUrl($item['channel'],$item['url']);}catch(AirError $e){/* Corrupted or obsolete values remain disabled. */}
+        }
+        return $contacts;
+    }
+    private function saveSupportContacts(array $u,array $p):array{
+        $this->owner($u);
+        if(array_diff(array_keys($p),array_merge(['action'],self::CONTACT_CHANNELS)))throw new AirError('Unknown support-contact field');
+        $links=[];
+        // Validate every input before starting any write.
+        foreach(self::CONTACT_CHANNELS as $channel)$links[$channel]=$this->contactUrl($channel,$this->value($p,$channel,0,240));
+        return $this->txn(function()use($u,$links){
+            $this->db->exec("CREATE TABLE IF NOT EXISTS support_contacts(channel TEXT PRIMARY KEY CHECK(channel IN ('telegram','facebook','messenger')),url TEXT NOT NULL CHECK(length(url) BETWEEN 1 AND 240))");
+            foreach($links as $channel=>$url){
+                if($url==='')$this->write('DELETE FROM support_contacts WHERE channel=?',[$channel]);
+                else $this->write('INSERT INTO support_contacts(channel,url) VALUES(?,?) ON CONFLICT(channel) DO UPDATE SET url=excluded.url',[$channel,$url]);
+            }
+            $this->log((int)$u['id'],'support_contacts:save','workspace',1);
+            return ['ok'=>true,'message'=>'Support shortcuts saved.','support_contacts'=>$links];
+        });
+    }
+    private function assertRequestsOpen():void{if(!(int)$this->settings()['new_requests_open'])throw new AirError('New orders are temporarily paused',409);}
     private function sampleScenario(string $scenario):array{
         // Fixed fictional local creative examples. No provider endpoints, credentials, import mappings or purchase calls.
         $rows=[['label'=>'Fictional copy studio','category'=>'Content','note'=>'One original caption draft','estimate'=>15000,'status'=>'available'],['label'=>'Fictional design studio','category'=>'Design','note'=>'One original design concept','estimate'=>35000,'status'=>'available'],['label'=>'Fictional strategy studio','category'=>'Strategy','note'=>'One human review','estimate'=>25000,'status'=>'available']];
@@ -108,7 +162,7 @@ final class AirApp {
     private function eligibleRender(int $id):array {
         $svc=(int)($this->config['creatomate']['service_id']??0);
         $r=$this->row("SELECT r.id,r.state,r.service_id,r.service_name FROM requests r JOIN services s ON s.id=r.service_id WHERE r.id=? AND r.service_id=? AND r.state='in_progress' AND r.units=1 AND s.category='Design'",[$id,$svc]);
-        if(!$r)throw new AirError('Request is not eligible for the approved creative template',409);return $r;
+        if(!$r)throw new AirError('Order is not eligible for the approved creative template',409);return $r;
     }
     private function renderJob(int $id):array{
         $r=$this->row('SELECT * FROM creative_render_jobs WHERE id=?',[$id]);if(!$r)throw new AirError('Render job not found',404);return $r;
@@ -133,7 +187,7 @@ final class AirApp {
         $this->write('INSERT INTO requests(user_id,service_id,service_name,units,unit_price,total,brief,request_key) VALUES(?,?,?,?,?,?,?,?)',[$uid,$s,$svc['name'],$n,$svc['price'],$total,$brief,$key]);$id=$this->id();$this->write("INSERT INTO ledger(user_id,kind,amount,reference) VALUES(?,'reservation',?,?)",[$uid,-$total,'request:'.$id]);$this->write("INSERT INTO request_events(request_id,actor_id,kind,body) VALUES(?,?,'submitted','Request received')",[$id,$uid]);$this->log($uid,'submit','request',$id);return ['id'=>$id];
     }
     public function dispatch(string $action,array $p):array{
-        if($action==='session')return ['user'=>$this->user(),'csrf'=>$_SESSION['csrf'],'mode'=>$this->config['mode'],'settings'=>$this->settings(),'insights'=>$this->insights($this->user()!==null||(int)$this->settings()['public_catalog']===1),'faq'=>$this->publicFaq(),'public_reviews'=>$this->publishedReviews(),'public_services'=>(int)$this->settings()['public_catalog']?$this->rows('SELECT id,name,description,category,price FROM services WHERE enabled=1 ORDER BY category,name LIMIT 12'):[],'manual_payment'=>$this->config['mode']==='sandbox'||$this->config['manual_payment_enabled'],'payment_instructions'=>$this->config['mode']==='sandbox'?'Fictional payment reference only. Do not send money.':($this->user()?$this->config['payment_instructions']:''),'policy_url'=>$this->config['policy_url'],'privacy_url'=>$this->config['privacy_url']];
+        if($action==='session')return ['user'=>$this->user(),'csrf'=>$_SESSION['csrf'],'mode'=>$this->config['mode'],'settings'=>$this->settings(),'support_contacts'=>$this->supportContacts(),'insights'=>$this->insights($this->user()!==null||(int)$this->settings()['public_catalog']===1),'faq'=>$this->publicFaq(),'public_reviews'=>$this->publishedReviews(),'public_services'=>(int)$this->settings()['public_catalog']?$this->rows('SELECT id,name,description,category,price FROM services WHERE enabled=1 ORDER BY category,name LIMIT 12'):[],'manual_payment'=>$this->config['mode']==='sandbox'||$this->config['manual_payment_enabled'],'payment_instructions'=>$this->config['mode']==='sandbox'?'Fictional payment reference only. Do not send money.':($this->user()?$this->config['payment_instructions']:''),'policy_url'=>$this->config['policy_url'],'privacy_url'=>$this->config['privacy_url']];
         if($action==='service_insights'){$this->throttle('insights',(string)($_SERVER['REMOTE_ADDR']??'local'),60,60);return ['insights'=>$this->insights($this->user()!==null||(int)$this->settings()['public_catalog']===1),'faq'=>$this->publicFaq()];}
         if(in_array($action,['login','register','forgot','resend','verify','reset'],true))return $this->auth($action,$p);
         $u=$this->mustUser();$uid=(int)$u['id'];$this->throttle('user',$uid.'',180,60);
@@ -153,7 +207,8 @@ final class AirApp {
         if($action==='ticket_create'){$subject=$this->value($p,'subject',3,100);$body=$this->value($p,'body',1,2000);$link=$p['request_id']??null;if($link!==null){$link=$this->num($p,'request_id',1,PHP_INT_MAX);$this->owned('requests',$link,$u);}return $this->txn(function()use($uid,$subject,$body,$link){$this->write('INSERT INTO tickets(user_id,request_id,subject) VALUES(?,?,?)',[$uid,$link,$subject]);$id=$this->id();$this->write('INSERT INTO ticket_messages(ticket_id,actor_id,body) VALUES(?,?,?)',[$id,$uid,$body]);return ['id'=>$id];});}
         if($action==='ticket'){$id=$this->num($p,'id',1,PHP_INT_MAX);$r=$this->owned('tickets',$id,$u,($p['staff']??false)===true);return ['ticket'=>$r,'messages'=>$this->rows('SELECT m.body,m.created_at,u.role FROM ticket_messages m JOIN users u ON u.id=m.actor_id WHERE m.ticket_id=? ORDER BY m.id',[$id])];}
         if($action==='ticket_update'){$id=$this->num($p,'id',1,PHP_INT_MAX);$staff=($p['staff']??false)===true;$operation=$this->select($p,'operation',['reply','close']);$body=$operation==='reply'?$this->value($p,'body',1,2000):'';return $this->txn(function()use($uid,$u,$id,$staff,$operation,$body){$r=$this->owned('tickets',$id,$u,$staff);if($r['state']!=='open')throw new AirError('Ticket closed',409);if($operation==='close')$this->write("UPDATE tickets SET state='closed' WHERE id=?",[$id]);else $this->write('INSERT INTO ticket_messages(ticket_id,actor_id,body) VALUES(?,?,?)',[$id,$uid,$body]);$this->log($uid,'ticket:'.$operation,'ticket',$id);return ['ok'=>true];});}
-        if($action==='settings_get'){$this->owner($u);return ['settings'=>$this->settings(),'mode'=>$this->config['mode'],'payment_enabled'=>$this->config['mode']==='sandbox'||($this->config['manual_payment_enabled']??false),'identity'=>'Email and password'];}
+        if($action==='settings_get'){$this->owner($u);return ['settings'=>$this->settings(),'mode'=>$this->config['mode'],'payment_enabled'=>$this->config['mode']==='sandbox'||($this->config['manual_payment_enabled']??false),'identity'=>'Email and password','support_contacts'=>$this->supportContacts()];}
+        if($action==='support_contacts_save')return $this->saveSupportContacts($u,$p);
         if($action==='settings_save'){$this->owner($u);$public=$this->num($p,'public_catalog',0,1);$open=$this->num($p,'new_requests_open',0,1);$max=$this->num($p,'max_items',1,10);return $this->txn(function()use($uid,$public,$open,$max){$this->write('UPDATE workspace_settings SET public_catalog=?,new_requests_open=?,max_items=?,updated_at=CURRENT_TIMESTAMP WHERE id=1',[$public,$open,$max]);$this->log($uid,'settings:save','workspace',1);return ['ok'=>true];});}
         if($action==='operations_report'){$this->owner($u);return $this->operationsReport();}
         if($action==='staff_performance'){$this->staff($u);return $this->insights(true);}
@@ -175,7 +230,7 @@ final class AirApp {
             try{$res=(new AirCreativeRenderer($this->config,$this->renderTransport))->status($job['provider_id']);$this->write('UPDATE creative_render_jobs SET status=?,output_url=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',[$res['status'],$res['url'],$id]);}catch(Throwable $e){throw new AirError('Render status unavailable; try again later',503);}return ['job'=>$this->redactRender($this->renderJob($id))];
         }
         if($action==='render_deliver'){$this->owner($u);$id=$this->num($p,'id',1,PHP_INT_MAX);if(($p['approve']??null)!=='yes')throw new AirError('Explicit approval is required to deliver reviewed artwork');return $this->txn(function()use($uid,$id){$j=$this->renderJob($id);$r=$this->row('SELECT id,state FROM requests WHERE id=?',[$j['request_id']]);$url=$j['output_url'];if($j['status']!=='succeeded'||(int)$j['released']===1||!$r||$r['state']!=='in_progress'||!is_string($url)||!in_array($url,['https://cdn.creatomate.com/renders/'.$j['provider_id'].'.png','https://cdn.creatomate.com/renders/'.$j['provider_id'].'.jpg'],true))throw new AirError('Reviewed output is not eligible for delivery',409);$this->write('UPDATE creative_render_jobs SET released=1,updated_at=CURRENT_TIMESTAMP WHERE id=?',[$id]);$this->write("UPDATE requests SET state='delivered' WHERE id=?",[$r['id']]);$this->write("INSERT INTO request_events(request_id,actor_id,kind,body) VALUES(?,?,'delivered','Reviewed original image delivered by the Air team.')",[$r['id'],$uid]);$this->log($uid,'render:delivered','creative_render',$id);return ['ok'=>true];});}
-        if($action==='review_submit'){$id=$this->num($p,'id',1,PHP_INT_MAX);$rating=$this->num($p,'rating',1,5);$body=$this->value($p,'body',10,500);$consent=$this->num($p,'consent',0,1);return $this->txn(function()use($uid,$u,$id,$rating,$body,$consent){$r=$this->owned('requests',$id,$u);if($r['state']!=='complete')throw new AirError('Only completed work can be reviewed',409);if($this->row('SELECT id FROM reviews WHERE request_id=?',[$id]))throw new AirError('A review already exists for this request',409);$this->write('INSERT INTO reviews(request_id,user_id,rating,body,consent,state) VALUES(?,?,?,?,?,?)',[$id,$uid,$rating,$body,$consent,$consent?'pending':'private']);$rid=$this->id();return ['id'=>$rid];});}
+        if($action==='review_submit'){$id=$this->num($p,'id',1,PHP_INT_MAX);$rating=$this->num($p,'rating',1,5);$body=$this->value($p,'body',10,500);$consent=$this->num($p,'consent',0,1);return $this->txn(function()use($uid,$u,$id,$rating,$body,$consent){$r=$this->owned('requests',$id,$u);if($r['state']!=='complete')throw new AirError('Only completed work can be reviewed',409);if($this->row('SELECT id FROM reviews WHERE request_id=?',[$id]))throw new AirError('A review already exists for this order',409);$this->write('INSERT INTO reviews(request_id,user_id,rating,body,consent,state) VALUES(?,?,?,?,?,?)',[$id,$uid,$rating,$body,$consent,$consent?'pending':'private']);$rid=$this->id();return ['id'=>$rid];});}
         if($action==='review_withdraw'){$id=$this->num($p,'id',1,PHP_INT_MAX);return $this->txn(function()use($uid,$id){if(!$this->write("UPDATE reviews SET consent=0,state='private' WHERE id=? AND user_id=?",[$id,$uid]))throw new AirError('Review not found',404);return ['ok'=>true];});}
         if($action==='reviews_admin'){$this->owner($u);return ['reviews'=>$this->rows("SELECT v.id,v.rating,v.body,v.state,v.created_at,r.service_name FROM reviews v JOIN requests r ON r.id=v.request_id WHERE v.consent=1 ORDER BY v.id DESC LIMIT 200")];}
         if($action==='review_moderate'){$this->owner($u);$id=$this->num($p,'id',1,PHP_INT_MAX);$state=$this->select($p,'state',['published','hidden']);return $this->txn(function()use($uid,$id,$state){if(!$this->write("UPDATE reviews SET state=? WHERE id=? AND consent=1 AND request_id IN (SELECT id FROM requests WHERE state='complete')",[$state,$id]))throw new AirError('Review not eligible for public display',409);$this->log($uid,'review:'.$state,'review',$id);return ['ok'=>true];});}
