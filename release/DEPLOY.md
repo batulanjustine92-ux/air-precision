@@ -36,3 +36,19 @@ Air Concierge is a local guided chat and extractive brief helper. It reads only 
 The fictional catalog simulator can preview fixed sample differences and apply them only to a separate sandbox mirror history. It rejects stale previews, handles replay without duplicate revisions, and does not write to actual service records, orders, payment references or balances. In production the simulator is disabled. There is no external API connector, provider payment, scheduled external call or automated fulfillment integration.
 
 Customer review submission requires an owned, completed request; public display requires explicit consent and owner moderation. Reviews are anonymous publicly, with no invented ratings or testimonials. A customer can withdraw consent and a withdrawn review cannot be published again.
+
+## Schema v4 — measured service intelligence and genuine image rendering
+
+The v4 private migration supports backed-up isolated candidate v1/v2/v3 copies and is idempotent. Fresh install uses v4. Support responses are owner-authored, published only when enabled, and used by the local Concierge without an external model.
+
+Service intelligence ranks only enabled creative services with at least three completed requests from three distinct customers in the last 30 days, using the median elapsed time from submission to first delivery. Insufficient history does not produce rankings. Concierge refreshes local metrics on entry if stale and every two minutes while open/visible; no external provider request is triggered by chat. Sandbox metrics are fictional test history only. Approved FAQ answers never trigger actions automatically.
+
+### Optional specific provider: Creatomate original image creation
+
+This is a dedicated integration to the genuine template-based artwork renderer, not a generic SMM or engagement provider. See official [render creation](https://creatomate.com/docs/api/reference/create-a-render), [status](https://creatomate.com/docs/api/reference/get-the-status-of-a-render), [template metadata](https://creatomate.com/docs/api/reference/get-all-templates-in-a-project) and [file lifecycle](https://creatomate.com/docs/api/reference/what-is-a-render).
+
+Default is disabled. Before enabling, confirm your approved, licensed **image-only** template, a genuine manually created Design service (one image/item), a private Creatomate project API key, provider charges/credits, privacy and file retention. Configure creatomate.enabled, template_id, text_element, service_id, daily_limit in the private config and AIR_CREATOMATE_API_KEY securely on the host; never paste the key into chat or Git. Only the fixed provider HTTPS URLs are supported, with no redirect following or arbitrary provider configuration. The actual approved production profile and cURL/TLS support are required. Sandbox stays disabled.
+
+The owner checks the configured approved template metadata, then may consciously approve one image render for an eligible in-progress request, using licensed non-confidential copy. This may consume actual provider credits when eventually enabled. A local unique job is recorded before dispatch; ambiguous transport outcomes stop at uncertain and must be reconciled manually rather than blindly retried. Owner refreshes known provider status after a delay; review a succeeded output and explicitly release it to the owned customer request. The link remains private to the request but provider files have limited retention; set a durable approved storage strategy before relying on them. No automatic provider purchase occurs from customer submission or chat.
+
+All provider QA uses injected fictional responses; no real network call, actual charge or creative render was made. Production identity, mail, eligibility, service pricing, payment method and actual host acceptance remain separate gates. If you select a different genuine provider, its official API contract is needed rather than reusing this specific connector.

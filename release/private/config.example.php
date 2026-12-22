@@ -12,4 +12,12 @@ return [
  'policy_url' => '',
  'privacy_url' => '',
  'owner_approved' => false,
+ 'creatomate' => [
+   'enabled' => false, // specific genuine image rendering, production only
+   'api_key' => getenv('AIR_CREATOMATE_API_KEY') ?: '',
+   'template_id' => '', // approved image template UUID
+   'text_element' => 'Title', // approved text element, no external URLs
+   'service_id' => 0, // manually created Design service to attach this renderer to
+   'daily_limit' => 2,
+ ],
 ];
