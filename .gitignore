@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sql
+*.sqlite*
+*.log
+vendor/
+node_modules/
+dist/
+.DS_Store
+coverage/
+legacy-source/

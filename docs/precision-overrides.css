@@ -1,0 +1,98 @@
+/* AIR / PRECISION — common control rhythm, intact Porcelain materials.
+   52px desktop, 48px mobile, 44px compact action. Header and dock retain their
+   independently sized controls. Text areas keep their own natural height. */
+body[data-surface=workspace]{
+ --air-control-h:52px;--air-compact-h:44px;--air-control-r:14px;
+ --air-gap:12px;--air-panel-r:18px;--air-control-type:14px;
+}
+@media(max-width:720px){body[data-surface=workspace]{--air-control-h:48px;--air-gap:10px;--air-control-type:13px}}
+body[data-surface=workspace] :is(input.control:not(.air-native):not([type=checkbox]):not([type=radio]):not([type=range]),select.control:not(.air-native),.air-select-trigger,.air-generic-trigger,.account-field-mask){
+ box-sizing:border-box;height:var(--air-control-h)!important;min-height:var(--air-control-h)!important;
+ font-family:Outfit,Manrope,system-ui,sans-serif;font-size:var(--air-control-type)!important;line-height:1.35;border-radius:var(--air-control-r)!important;
+}
+body[data-surface=workspace] :is(.air-select-trigger,.air-generic-trigger){padding:0 12px!important;gap:8px}
+body[data-surface=workspace] :is(.air-generic-picker,.air-picker,.air-select-trigger,.air-generic-trigger){min-width:0;max-width:100%}
+body[data-surface=workspace] .air-generic-value{font-size:inherit!important;font-weight:500}
+body[data-surface=workspace] :is(.air-select-trigger,.air-generic-trigger)>.ic:last-child{width:15px;height:15px;flex:none}
+body[data-surface=workspace] .control::placeholder{font-weight:400}
+body[data-surface=workspace] .air-native{height:1px!important;min-height:0!important;width:1px!important}
+/* Orders: bring related tools together, not opposite ends of the canvas.
+   Equal height and visual weight, search receives available width. */
+body[data-surface=workspace] .orders-workspace .par-orders-tools{
+ grid-template-columns:minmax(160px,220px) minmax(0,1fr);gap:var(--air-gap);align-items:stretch;
+ justify-content:initial;width:100%;max-width:720px;
+}
+body[data-surface=workspace] .par-orders-tools>div,body[data-surface=workspace] .par-orders-search{min-width:0;width:100%}
+body[data-surface=workspace] .par-orders-tools .air-generic-trigger>.ic:first-child{
+ width:28px;height:28px;padding:6px;flex:none;border-radius:9px;background:var(--clay-accent)!important;color:#fff;box-shadow:var(--clay-action-depth);
+}
+body[data-surface=workspace] .par-orders-search input{padding-inline:13px 48px!important}
+body[data-surface=workspace] .par-orders-search button{inset:auto 7px auto auto;top:50%;transform:translateY(-50%);width:34px;height:34px;min-height:34px;border-radius:10px;background:var(--clay-accent);box-shadow:var(--clay-action-depth)}
+body[data-surface=workspace] .par-orders-entry-head{align-items:center}
+body[data-surface=workspace] .par-order-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+body[data-surface=workspace] .par-order-meta>*{min-width:0;max-width:100%}
+body[data-surface=workspace] .par-orders-entry-head .receipt-link{height:var(--air-compact-h);min-height:var(--air-compact-h);border-radius:11px}
+body[data-surface=workspace] .orders-workspace .par-orders-options{padding:0;line-height:1.4}
+body[data-surface=workspace] .orders-workspace .par-orders-results{margin:0 0 2px}
+@media(max-width:600px){
+ body[data-surface=workspace] .orders-workspace .par-orders-tools{grid-template-columns:minmax(0,1fr) minmax(0,1.36fr);gap:8px}
+ body[data-surface=workspace] .par-orders-tools .air-generic-trigger{padding-inline:8px!important;gap:5px}
+ body[data-surface=workspace] .par-orders-tools .air-generic-trigger>.ic:first-child{width:24px;height:24px;padding:5px;border-radius:8px}
+ body[data-surface=workspace] .par-orders-tools .air-generic-trigger .air-generic-value{font-size:12px!important}
+ body[data-surface=workspace] .par-orders-tools .air-generic-trigger>.ic:last-child{width:12px;height:12px}
+ body[data-surface=workspace] .par-orders-search input{padding-inline:10px 42px!important}
+ body[data-surface=workspace] .par-orders-search button{width:32px;height:32px;min-height:32px}
+ body[data-surface=workspace] .par-order-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
+@media(max-width:350px){
+ body[data-surface=workspace] .orders-workspace .par-orders-tools{grid-template-columns:minmax(0,1.05fr) minmax(0,1.25fr)}
+ body[data-surface=workspace] .par-orders-tools .air-generic-trigger>.ic:first-child{display:none}
+}
+/* Catalog: identical control proportions and baseline, a compact inset glyph.
+   The category, advanced filters and query stay one toolbar. */
+body[data-surface=workspace] .air-catalog-toolbar{
+ display:grid;grid-template-columns:minmax(145px,.9fr) minmax(165px,1fr) minmax(190px,1.55fr);
+ gap:var(--air-gap);align-items:stretch;max-width:850px;margin:16px 0 12px;
+}
+body[data-surface=workspace] .air-catalog-toolbar :is(.air-category-wrap,.air-catalog-search){width:100%;min-width:0;margin:0}
+body[data-surface=workspace] .air-catalog-toolbar .air-toolbar-btn{
+ width:100%;min-width:0;height:var(--air-control-h);min-height:var(--air-control-h);padding:0 12px;gap:8px;
+ border-radius:var(--air-control-r);font-size:var(--air-control-type);line-height:1.35;white-space:nowrap
+}
+body[data-surface=workspace] .air-catalog-toolbar .air-toolbar-btn>.ic:first-child{width:28px;height:28px;padding:6px;border-radius:9px;flex:none}
+body[data-surface=workspace] #airCatalogCategoryText{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}
+body[data-surface=workspace] .air-catalog-search>.ic{top:50%;transform:translateY(-50%);width:18px;height:18px}
+@media(max-width:900px){body[data-surface=workspace] .air-catalog-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body[data-surface=workspace] .air-catalog-search{grid-column:1/-1}}
+@media(max-width:720px){body[data-surface=workspace] .air-catalog-toolbar{gap:8px;margin:12px 0}body[data-surface=workspace] .air-catalog-toolbar .air-toolbar-btn{padding:0 8px;gap:6px;font-size:12px}body[data-surface=workspace] .air-catalog-toolbar .air-toolbar-btn>.ic:first-child{width:24px;height:24px;padding:5px}}
+/* Consistent contact and status tools; buttons paired with fields share height. */
+body[data-surface=workspace] :is(.rt-filters,.route-tools,.ledger-filter,.adm-tools,.air-filter-fields){align-items:end;gap:var(--air-gap)}
+body[data-surface=workspace] :is(.rt-filters,.route-tools,.adm-tools)>*{min-width:0}
+body[data-surface=workspace] :is(.rt-filters,.ledger-filter) .air-generic-picker{width:100%}
+body[data-surface=workspace] .rt-tickets{--rt-field-height:var(--air-control-h)}
+body[data-surface=workspace] .rt-tickets .rt-filters{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+body[data-surface=workspace] .rt-tickets .rt-filters .field{align-content:start}
+body[data-surface=workspace] .rt-tickets .rt-lanes{gap:var(--air-gap)}
+body[data-surface=workspace] .rt-tickets .rt-lane-head{min-height:60px;height:auto;padding-block:14px}
+body[data-surface=workspace] #adminModule .adm-tools button,body[data-surface=workspace] .route-tools>button{min-height:var(--air-control-h);height:var(--air-control-h)}
+body[data-surface=workspace] .wallet-history .workflow-head{align-items:center}
+body[data-surface=workspace] :is(.primary,.rt-submit,.wallet-feedback-button){min-height:var(--air-control-h);padding-block:10px}
+body[data-surface=workspace] :is(.air-catalog-actions,.account-card-actions,.workflow-head) .air-secondary{min-height:var(--air-compact-h)}
+body[data-surface=workspace] .order-form .footer-actions{align-items:stretch;gap:var(--air-gap)}
+body[data-surface=workspace] .form{gap:16px}
+body[data-surface=workspace] .field{gap:7px}
+body[data-surface=workspace] :is(.control,.air-select-trigger,.air-generic-trigger)[aria-invalid=true]{border-color:var(--danger)!important}
+body[data-surface=workspace] :is(.par-order-card,.air-catalog-card,.rt-ticket-card,.ledger-row,.air-deposit-card){border-radius:var(--air-panel-r)!important}
+body[data-surface=workspace] :is(.account-card,.rt-lane,.fund-setup,.fund-feedback,.wallet-history,.air-catalog-card,.par-order-card){min-width:0}
+@media(max-width:720px){
+ body[data-surface=workspace] .form{gap:14px}
+ body[data-surface=workspace] .rt-tickets .rt-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ body[data-surface=workspace] .wallet-history .workflow-head{align-items:stretch}
+}
+@media(max-width:340px){body[data-surface=workspace] .rt-tickets .rt-filters{grid-template-columns:1fr}}
+/* Keep metadata tiles aligned rather than leaving an orphan on a third row. */
+body[data-surface=workspace] .par-order-card .par-order-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+body[data-surface=workspace] .par-order-card .par-order-meta>div{justify-content:space-between;min-height:40px;border-radius:11px}
+body[data-surface=workspace] .par-order-card .par-order-meta dt{font-weight:450;line-height:1.3}
+body[data-surface=workspace] .par-order-card .par-order-meta dd{line-height:1.3;text-align:right}
+@media(max-width:850px){body[data-surface=workspace] .par-order-card .par-order-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:350px){body[data-surface=workspace] .par-order-card .par-order-meta>div{align-items:flex-start;flex-direction:column;gap:4px;padding:8px 10px}body[data-surface=workspace] .par-order-card .par-order-meta dd{text-align:left}}

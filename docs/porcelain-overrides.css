@@ -1,0 +1,138 @@
+/* Air Horizon — Porcelain Clay. Matte, tactile surfaces with an intentionally
+   restrained elevation hierarchy. Header, notice strip, data grids stay crisp. */
+:root{
+ --clay-paper:#fbfcff;--clay-wash:#f1f5fd;--clay-recess:#e7edf7;
+ --clay-line:#dbe4f0;--clay-ink:#24384e;--clay-quiet:#586d83;
+ --clay-raise:0 7px 18px #36598212,inset 1px 1px 0 #ffffffcf,inset -2px -3px 6px #b0c3df21;
+ --clay-shallow:0 3px 8px #395d8210,inset 0 1px 0 #ffffffb8;
+ --clay-inside:inset 2px 3px 6px #839bb526,inset -2px -2px 5px #ffffffa8;
+ --clay-tile:0 4px 8px #3e668f22,inset 2px 2px 5px #ffffffbd,inset -3px -4px 7px #8298bb26;
+ --clay-accent:linear-gradient(145deg,#557da7 0%,#3e668f 64%,#345b80 100%);
+ --clay-action-depth:0 4px 8px #2f567e33,inset 2px 2px 4px #ffffff38,inset -2px -3px 5px #213c6140
+}
+:root[data-theme=dark]{
+ --clay-paper:#1d2d40;--clay-wash:#1c2c40;--clay-recess:#172639;
+ --clay-line:#34495f;--clay-ink:#edf4ff;--clay-quiet:#b4c2d5;
+ --clay-raise:0 6px 18px #06122135,inset 1px 1px 0 #ffffff0d,inset -3px -4px 9px #08162635;
+ --clay-shallow:0 3px 8px #0a15272e,inset 0 1px 0 #ffffff10;
+ --clay-inside:inset 2px 3px 6px #07152666,inset -2px -2px 5px #ffffff08;
+ --clay-tile:0 4px 8px #05122240,inset 1px 2px 4px #ffffff15,inset -3px -4px 7px #0d1d32a0;
+ --clay-accent:linear-gradient(145deg,#527eae,#416c9b 65%,#355b85);
+ --clay-action-depth:0 4px 11px #07182f65,inset 2px 2px 4px #ffffff26,inset -2px -3px 5px #192d4b75
+}
+/* Tone and spacing stay the same. Depth is reserved for the components people touch. */
+:root:not([data-theme=dark]) body[data-surface=workspace] .content{
+ background:radial-gradient(ellipse at 96% 0%,#e5efff 0%,transparent 31%),radial-gradient(ellipse at 0% 7%,#fff6e0 0%,transparent 24%),#fcfdff
+}
+:root:not([data-theme=dark]) body[data-surface=workspace] #metrics.stats>.stat{
+ background:linear-gradient(145deg,#ffffff 0%,#f6f9ff 100%)!important;border:1px solid #e2e9f3!important;
+ border-radius:18px!important;box-shadow:0 7px 15px #405f8012,inset 2px 2px 3px #fff,inset -3px -4px 9px #bacbe328!important
+}
+:root[data-theme=dark] body[data-surface=workspace] #metrics.stats>.stat{
+ background:linear-gradient(145deg,#22364b,#19283b)!important;border-color:var(--clay-line)!important;border-radius:18px!important;box-shadow:var(--clay-raise)!important
+}
+body[data-surface=workspace] #metrics .stat .tile{
+ border-radius:15px!important;border:1px solid #ffffff9c!important;
+ box-shadow:var(--clay-tile)!important;flex-shrink:0
+}
+:root:not([data-theme=dark]) body[data-surface=workspace] #metrics .stat:nth-child(1) .tile{background:linear-gradient(145deg,#f4f7ff,#e0e7fa)!important;color:#3e668f!important}
+:root:not([data-theme=dark]) body[data-surface=workspace] #metrics .stat:nth-child(2) .tile{background:linear-gradient(145deg,#f3f8ff,#dceafa)!important;color:#3e668f!important}
+:root:not([data-theme=dark]) body[data-surface=workspace] #metrics .stat:nth-child(3) .tile{background:linear-gradient(145deg,#fff9e9,#ffe7af)!important;color:#8a5b22!important}
+:root:not([data-theme=dark]) body[data-surface=workspace] #metrics .stat:nth-child(n+4) .tile{background:linear-gradient(145deg,#f3fbf5,#d7eee1)!important;color:#176347!important}
+:root[data-theme=dark] body[data-surface=workspace] #metrics .stat .tile{border-color:#43576f!important}
+body[data-surface=workspace] #metrics .stat strong{font-weight:650;letter-spacing:-.026em;font-variant-numeric:tabular-nums}
+body[data-surface=workspace] #metrics .stat small{font-weight:450}
+body[data-surface=workspace] #metrics .stat:first-child:active{transform:translateY(1px);box-shadow:var(--clay-shallow)!important}
+/* Raised, matte panels. Transactional row groups remain shallow instead of ballooning. */
+:root:not([data-theme=dark]) body[data-surface=workspace] :is(.order-form.panel.pad,.support-card,.account-card,.account-hero,.rt-lane,.fund-intro,.fund-setup,.fund-feedback,.an-card,.an-tile,.launch-card,.biz-card,.adm-card,.wallet-history,.workflow-grid>.panel,.mass-stack>.panel){
+ background:linear-gradient(145deg,#fbfcff,#f3f6fc)!important;border-color:var(--clay-line)!important;border-radius:18px!important;box-shadow:var(--clay-raise)!important
+}
+:root[data-theme=dark] body[data-surface=workspace] :is(.order-form.panel.pad,.support-card,.account-card,.account-hero,.rt-lane,.fund-intro,.fund-setup,.fund-feedback,.an-card,.an-tile,.launch-card,.biz-card,.adm-card,.wallet-history,.workflow-grid>.panel,.mass-stack>.panel){
+ background:linear-gradient(145deg,#22364b,#19283b)!important;border-color:var(--clay-line)!important;border-radius:18px!important;box-shadow:var(--clay-raise)!important
+}
+body[data-surface=workspace] .order-form>.panel-title{background:transparent!important;border-bottom-color:var(--clay-line)!important}
+body[data-surface=workspace] .order-form .form-mobile-icon,body[data-surface=workspace] .rt-glyph,body[data-surface=workspace] .support-head .tile,body[data-surface=workspace] .fund-icon{
+ box-shadow:var(--clay-tile)!important;border-radius:12px!important
+}
+:root:not([data-theme=dark]) body[data-surface=workspace] .mobile-volume{background:linear-gradient(145deg,#f5f8ff,#e9f0fc 58%,#fff4d7)!important;border-color:#d2deee!important;border-radius:18px!important;box-shadow:var(--clay-raise)!important}
+:root[data-theme=dark] body[data-surface=workspace] .mobile-volume{background:linear-gradient(145deg,#20364e,#1b293c)!important;border-color:#435d7c!important;border-radius:18px!important;box-shadow:var(--clay-raise)!important}
+body[data-surface=workspace] .mobile-volume .volume-icon{border-radius:14px;box-shadow:var(--clay-tile)!important}
+:root:not([data-theme=dark]) body[data-surface=workspace] .service-card{
+ background:linear-gradient(155deg,#ffffff,#edf4ff)!important;border-color:#dbe6f2!important;border-radius:18px!important;
+ box-shadow:0 10px 23px #3e668f1c,inset 2px 2px 3px #fff,inset -3px -4px 9px #b7cbe02a!important
+}
+:root[data-theme=dark] body[data-surface=workspace] .service-card{background:linear-gradient(155deg,#253c54,#1b2b40)!important;box-shadow:var(--clay-raise)!important;border-color:var(--clay-line)!important;border-radius:18px!important}
+body[data-surface=workspace] .service-card :is(.platform-icon,.slip-icon,.service-glyph,.tile){box-shadow:var(--clay-tile)!important;border-radius:12px}
+body[data-surface=workspace] :is(.air-catalog-card,.par-order-card,.rt-ticket-card,.ledger-row,.air-deposit-card,.ref-affiliate-stats){box-shadow:var(--clay-shallow)!important;border-color:var(--clay-line)!important}
+:root:not([data-theme=dark]) body[data-surface=workspace] :is(.air-catalog-card,.par-order-card,.rt-ticket-card,.ledger-row,.air-deposit-card){background:#f7faff!important}
+body[data-surface=workspace] .catalog-band{border-radius:15px!important;box-shadow:inset 0 1px 1px #ffffffa0,inset -2px -2px 5px #9eb6dc18!important}
+/* Recessed fields feel pressed into the material. Preserve border contrast and focus outlines. */
+:root:not([data-theme=dark]) body[data-surface=workspace] :is(.control,.air-select-trigger,.air-generic-trigger,.account-field-mask,.air-filter-platform){
+ background:var(--clay-recess)!important;border:1px solid #c9d6e7!important;box-shadow:var(--clay-inside)!important;color:var(--clay-ink)!important
+}
+:root[data-theme=dark] body[data-surface=workspace] :is(.control,.air-select-trigger,.air-generic-trigger,.account-field-mask,.air-filter-platform){
+ background:var(--clay-recess)!important;border-color:#43576f!important;box-shadow:var(--clay-inside)!important;color:var(--clay-ink)!important
+}
+body[data-surface=workspace] :is(.control,.air-select-trigger,.air-generic-trigger){border-radius:14px!important}
+body[data-surface=workspace] .control::placeholder{color:var(--clay-quiet)!important}
+body[data-surface=workspace] :is(.control,.air-select-trigger,.air-generic-trigger):focus-visible{outline:2px solid #81a9ee!important;outline-offset:2px}
+body[data-surface=workspace] :is(.air-toolbar-btn,.air-secondary,.secondary,.air-icon-btn){
+ box-shadow:var(--clay-shallow)!important;border-radius:11px;transition:background-color .15s,box-shadow .15s,transform .13s
+}
+:root:not([data-theme=dark]) body[data-surface=workspace] .air-toolbar-btn .ic:first-child{background:var(--clay-accent)!important;box-shadow:var(--clay-action-depth)}
+body[data-surface=workspace] :is(.primary,.rt-submit,.fund-recent,.wallet-feedback-button,.sky-add-funds){background:var(--clay-accent)!important;box-shadow:var(--clay-action-depth)!important;border-color:#3e668f!important;color:#fff!important;border-radius:13px}
+body[data-surface=workspace] :is(.primary,.rt-submit,.fund-recent,.wallet-feedback-button,.sky-add-funds):active{transform:translateY(1px);box-shadow:inset 2px 3px 7px #263d57a0,inset -1px -2px 4px #ffffff24!important}
+body[data-surface=workspace] :is(.secondary,.air-secondary,.air-toolbar-btn,.air-icon-btn):active{transform:translateY(1px);box-shadow:var(--clay-inside)!important}
+body[data-surface=workspace] :is(.platforms button[aria-pressed=true],.air-filter-platform[aria-pressed=true],.account-tabs button[aria-selected=true],.nav a[aria-current=page]){
+ background:var(--clay-accent)!important;color:#fff!important;box-shadow:inset 1px 1px 2px #ffffff30,inset -1px -2px 4px #173e5e30,0 2px 5px #3e668f1a!important
+}
+body[data-surface=workspace] .platforms button:not([aria-pressed=true]){box-shadow:inset 1px 1px 2px #ffffff50,inset -1px -2px 3px #9db1ca24!important}
+:root:not([data-theme=dark]) body[data-surface=workspace] .fund-option{background:linear-gradient(145deg,#f5f8ff,#e7edf8)!important;border-color:var(--clay-line)!important;box-shadow:var(--clay-shallow)!important}
+:root[data-theme=dark] body[data-surface=workspace] .fund-option{background:var(--clay-wash)!important;border-color:var(--clay-line)!important;box-shadow:var(--clay-shallow)!important}
+body[data-surface=workspace] .fund-option:has(input:checked){box-shadow:var(--clay-inside)!important;border-color:#81a9ee!important}
+body[data-surface=workspace] .air-catalog-price{box-shadow:inset 1px 1px 2px #ffffff50,inset -1px -2px 4px #8cb3a21c!important}
+body[data-surface=workspace] :is(.air-unified-dialog,.modal,.receipt-modal,.account-edit-dialog,.sky-popover){
+ border:1px solid var(--clay-line)!important;box-shadow:0 18px 44px #20364b30,inset 2px 2px 3px #ffffff6f,inset -3px -4px 8px #b0c3df18!important
+}
+:root:not([data-theme=dark]) body[data-surface=workspace] :is(.air-unified-dialog,.modal,.receipt-modal,.account-edit-dialog){background:linear-gradient(145deg,#fbfdff,#f1f5fc)!important;border-radius:24px!important}
+:root[data-theme=dark] body[data-surface=workspace] :is(.air-unified-dialog,.modal,.receipt-modal,.account-edit-dialog){background:linear-gradient(145deg,#25384e,#19283b)!important;border-radius:24px!important;box-shadow:0 18px 44px #020b1a77,inset 1px 1px 1px #ffffff10!important}
+body[data-surface=workspace] :is(.air-detail-stat,.air-member-card){box-shadow:var(--clay-shallow)!important;border-radius:15px!important}
+body[data-surface=workspace] :is(.air-detail-stat>.ic,.air-unified-dialog>header .ic,.air-member-head .ic){box-shadow:var(--clay-tile)!important;border-radius:13px!important}
+body[data-surface=workspace] :is(.air-select-menu,.air-category-menu,.air-generic-menu){border-radius:15px!important;box-shadow:0 8px 24px #263d5726,inset 0 1px 0 #ffffff40!important}
+/* Header is deliberately restrained. Only the wallet glyph and active controls are sculpted. */
+body[data-surface=workspace] .top{box-shadow:0 3px 9px #24384e09!important}
+body[data-surface=workspace] .top .sky-wallet-trigger{box-shadow:inset 0 1px 1px #ffffff80!important;border-radius:10px!important}
+body[data-surface=workspace] .top .sky-wallet-trigger .sky-wallet-mark{background:var(--clay-accent)!important;box-shadow:var(--clay-action-depth)!important;border-radius:7px!important}
+body[data-surface=workspace] .top .sky-wallet-trigger .sky-wallet-mark .ic{color:#fff!important}
+body[data-surface=workspace] .air-notice-strip{box-shadow:none!important;border-radius:0!important}
+/* The mobile dock remains a clear dock, with a single raised centerpiece. */
+body[data-surface=workspace] .mobile-dock{box-shadow:0 -2px 10px #24384e14,0 6px 15px #24384e14,inset 0 1px 0 #fff7!important;border-radius:18px!important}
+body[data-surface=workspace] .mobile-dock a[data-page=order]{background:var(--clay-accent)!important;box-shadow:0 6px 12px #355b8044,inset 3px 3px 5px #ffffff55,inset -3px -4px 7px #24456380!important}
+body[data-surface=workspace] .mobile-assist{box-shadow:var(--clay-action-depth)!important;background:var(--clay-accent)!important}
+/* Public surfaces are a little more expressive than a dense transaction area. */
+:root:not([data-theme=dark]) body[data-surface=public] .landing-hero{background:radial-gradient(ellipse at 78% 25%,#c3d7ff 0%,transparent 48%),radial-gradient(ellipse at 18% 9%,#fff1cd 0%,transparent 38%),linear-gradient(145deg,#fcfdff,#e7efff 62%,#fcfdff)!important}
+:root:not([data-theme=dark]) body[data-surface=public] .landing-product{background:linear-gradient(145deg,#dfeaff,#eef3ff 62%,#fff1d5)!important;box-shadow:0 16px 38px #395d9324,inset 5px 5px 10px #ffffffa0,inset -8px -9px 18px #a5b9db38!important;border:1px solid #dbe4f1;border-radius:26px!important}
+:root:not([data-theme=dark]) body[data-surface=public] .product-slip{background:linear-gradient(145deg,#fff,#f8fbff)!important;box-shadow:0 14px 25px #355b8030,inset 2px 2px 4px #fff,inset -4px -5px 9px #c0d0e42b!important;border-color:#e3eaf3!important;border-radius:20px!important}
+:root:not([data-theme=dark]) body[data-surface=public] .product-glyph, :root:not([data-theme=dark]) body[data-surface=public] .landing-step-icon{background:linear-gradient(145deg,#f2f7ff,#dce9fc)!important;box-shadow:var(--clay-tile)!important;border-radius:14px}
+:root:not([data-theme=dark]) body[data-surface=public] :is(.landing-cta .primary,.landing-enter){background:var(--clay-accent)!important;color:#fff!important;box-shadow:var(--clay-action-depth)!important;border-radius:12px}
+:root:not([data-theme=dark]) body[data-surface=public] :is(.landing-step,.landing-support){background:linear-gradient(145deg,#fff,#f4f7ff)!important;box-shadow:var(--clay-raise)!important;border:1px solid var(--clay-line);border-radius:19px}
+:root:not([data-theme=dark]) body[data-surface=public] .landing-secondary{box-shadow:var(--clay-shallow)!important}
+@media(max-width:720px){body[data-surface=workspace] #metrics.stats>.stat{border-radius:17px!important;box-shadow:0 4px 10px #405f8010,inset 1px 1px 2px #ffffff65,inset -2px -3px 6px #9cb0cf19!important} :root[data-theme=dark] body[data-surface=workspace] #metrics.stats>.stat{box-shadow:var(--clay-shallow)!important} body[data-surface=workspace] :is(.rt-lane,.order-form.panel.pad,.fund-setup,.fund-feedback,.account-card,.support-card){box-shadow:var(--clay-shallow)!important} .landing-product{border-radius:19px!important}}
+@media(prefers-reduced-motion:reduce){body[data-surface=workspace] :is(.primary,.secondary,.air-secondary,.stat,.panel){transition:none!important;transform:none!important}}
+/* Final visual corrections: the chosen service is the signature porcelain surface,
+   action gradients stay legible, and monetary totals have a carved inset. */
+:root:not([data-theme=dark]) body[data-surface=workspace] #metrics.stats>.stat:nth-child(1) .tile{background:linear-gradient(145deg,#f8faff,#dce7fa)!important;color:#3e668f!important}
+:root:not([data-theme=dark]) body[data-surface=workspace] #metrics.stats>.stat:nth-child(2) .tile{background:linear-gradient(145deg,#f2f8ff,#d8e8fb)!important;color:#3e668f!important}
+:root:not([data-theme=dark]) body[data-surface=workspace] #metrics.stats>.stat:nth-child(3) .tile{background:linear-gradient(145deg,#fff9ea,#ffe7af)!important;color:#8a5b22!important}
+:root:not([data-theme=dark]) body[data-surface=workspace] #metrics.stats>.stat:nth-child(n+4) .tile{background:linear-gradient(145deg,#f3fbf5,#d4ecdc)!important;color:#176347!important}
+:root:not([data-theme=dark]) body[data-surface=workspace] .panel.service-card{background:linear-gradient(155deg,#ffffff,#edf4ff)!important;border-color:#dbe6f2!important}
+:root:not([data-theme=dark]) body[data-surface=workspace] :is(.primary,.rt-tickets .rt-submit,.fund-recent,.wallet-feedback-button,.sky-add-funds,.support-card #showHelp){background:var(--clay-accent)!important;border-color:#3e668f!important;color:#fff!important;box-shadow:var(--clay-action-depth)!important}
+:root[data-theme=dark] body[data-surface=workspace] :is(.primary,.rt-tickets .rt-submit,.fund-recent,.wallet-feedback-button,.sky-add-funds,.support-card #showHelp){background:var(--clay-accent)!important;color:#fff!important;box-shadow:var(--clay-action-depth)!important}
+:root:not([data-theme=dark]) body[data-surface=workspace] :is(.primary,.rt-tickets .rt-submit,.fund-recent,.wallet-feedback-button,.sky-add-funds):hover{background:linear-gradient(145deg,#6289b3,#416b95 70%,#365b82)!important}
+:root[data-theme=dark] body[data-surface=workspace] :is(.primary,.rt-tickets .rt-submit,.fund-recent,.wallet-feedback-button,.sky-add-funds):hover{background:linear-gradient(145deg,#6289b3,#416b95 70%,#365b82)!important}
+body[data-surface=workspace] .order-form .footer-actions .price{border:1px solid var(--clay-line)!important;background:var(--clay-paper)!important;color:var(--clay-ink)!important;border-radius:14px!important;box-shadow:var(--clay-inside)!important}
+body[data-surface=workspace] .order-form .footer-actions .price strong{font-variant-numeric:tabular-nums;font-weight:650;letter-spacing:-.035em;color:var(--clay-ink)!important}
+body[data-surface=workspace] .order-form .footer-actions .charge-icon{background:var(--clay-recess);color:var(--blue);border-radius:11px;box-shadow:var(--clay-tile)!important}
+body[data-surface=workspace] .platforms button[aria-pressed=true]{background:var(--clay-accent)!important;color:#fff!important}
+body[data-surface=workspace] .sky-profile-trigger .sky-avatar{box-shadow:var(--clay-shallow)!important}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){body[data-surface=workspace] :is(.air-catalog-card,.stat:first-child[role=button]):hover{border-color:#b3c7df!important;box-shadow:var(--clay-raise)!important}}
