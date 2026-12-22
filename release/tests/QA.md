@@ -9,3 +9,5 @@ Tests use disposable local records only. The release package does not contain te
 5. Execute the final acceptance on the actual staging host using an isolated new database, approved service catalog and test-only payment references. Actual mail, gateway integrations and production host configuration remain independent validation gates.
 
 Schema 2: run `AIR_QA_DEPS=/tmp/air-qa-runtime node release/tests/guards.mjs` for server-entry gates. Rehearse the version 1 to 2 migration only on a disposable backed-up copy of the prior candidate; check service records are unchanged, settings defaults exist, repeated migrations no-op, and version 2 backup/restore integrity.
+
+Schema 3: the existing private migration supports an isolated backed-up v1 or v2 candidate copy. The v3 rehearsal used a v2 copy, preserved manual service records and workspace settings, verified the new mirror/review tables were empty, repeated migration as a no-op and restored a v3 backup with integrity checks. The browser suite exercises Concierge without network requests, the fixture mirror preview/apply, genuine review consent/publication/withdrawal and all existing customer/admin routes.

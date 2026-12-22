@@ -26,3 +26,13 @@ Use `php backup.php backup /private/air.sqlite /private/backups/new-unique-name.
 A fresh candidate install creates schema version 2. If you have already installed the previous *candidate* (version 1), first make and verify a private backup, then run `php migrate.php /absolute/air-private/config.php`. It refuses unrelated/unsupported schemas, changes only candidate settings and offline-review tables, keeps existing records, is idempotent, and rolls back on failure. Never run it against the protected beta, Suave, or the legacy SQL dump.
 
 New owner-only settings control public catalog visibility, whether new manual creative requests are accepted, and quantity limits. Previously accepted request keys keep their idempotent response even during a pause. Staff can view the fixed fictional offline provider lab in sandbox; only owners can record a scenario review. The lab deliberately contains no API configuration, external URLs/credentials, purchase/fulfillment routes, provider balances or cron integration. Fictional changes never modify live/manual catalog rows, pricing, request states or ledger. Use the manual service form for legitimate human-led work. Aggregate owner reports are calculated from the candidate database and export only grouped counts/totals, not email addresses or payment references.
+
+## Concierge and fictional mirror / schema v3
+
+Fresh installs now use schema 3. Existing isolated v1/v2 candidate copies can upgrade with the existing private migration command after verified backup; it creates separate mirror and customer-review tables without replacing service/account/settings data. No other database is eligible.
+
+Air Concierge is a local guided chat and extractive brief helper. It reads only the already-open user's displayed records, keeps conversation state in the current tab, clears on identity change, and offers navigation or a user-reviewed ticket draft. It is not an external language model and sends no messages automatically. No API credentials or remote AI endpoint are included.
+
+The fictional catalog simulator can preview fixed sample differences and apply them only to a separate sandbox mirror history. It rejects stale previews, handles replay without duplicate revisions, and does not write to actual service records, orders, payment references or balances. In production the simulator is disabled. There is no external API connector, provider payment, scheduled external call or automated fulfillment integration.
+
+Customer review submission requires an owned, completed request; public display requires explicit consent and owner moderation. Reviews are anonymous publicly, with no invented ratings or testimonials. A customer can withdraw consent and a withdrawn review cannot be published again.

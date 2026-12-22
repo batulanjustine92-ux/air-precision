@@ -1,0 +1,10 @@
+{
+  "source_schema": 2,
+  "new_schema": 3,
+  "pre_upgrade_backup_integrity": "ok",
+  "migration_preserved_services_and_settings": true,
+  "repeated_migration_noop": true,
+  "new_review_and_mirror_tables_empty": true,
+  "restore_integrity": "ok",
+  "existing_host_databases_modified": false
+}
