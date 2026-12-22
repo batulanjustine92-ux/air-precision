@@ -103,21 +103,26 @@
       const catalog=state.catalog||{};
       const choices=Object.fromEntries(Object.entries(catalog).map(([k,v])=>[k,v.label]));
       const [wrap,service]=select('Creative service',choices,Object.keys(choices)[0]);
+      const summary=node('div',null,'air-lab-actions');
+      summary.append(node('strong',String(state.creative_report?.total||0)+' sample requests'),node('strong',money(state.wallet?.balance_cents||0)+' sample credits'),node('strong',String((state.tickets||[]).filter(t=>t.status==='open').length)+' open tickets'));
+      panel.append(summary);
       const [unitWrap,units]=select('Number of creative items',Object.fromEntries(Array.from({length:10},(_,i)=>[String(i+1),String(i+1)])),'1');
       const quote=node('p','','account-sample');quote.setAttribute('role','status');
       const show=()=>{const item=catalog[service.value];quote.textContent=item?'Estimated quote: '+money(Number(units.value)*Number(item.unit_cents)):'No catalog available';};
       service.onchange=units.onchange=show;show();
       panel.append(wrap,unitWrap,quote,node('p','A request records an estimate only. No balance is charged and no work is sent externally.'));
-      panel.append(button('Save sample request',()=>{
+      const submitRequest=button('Save sample request',()=>{
         const u=Number(units.value),svc=service.value;
         if(!catalog[svc])return;
         if(!pendingCreative||pendingCreative.service!==svc||pendingCreative.units!==u)pendingCreative={service:svc,units:u,key:crypto.randomUUID()};
-        refresh({action:'creative-create',...pendingCreative});
-      },'primary'));
+        refresh({action:'creative-create',...pendingCreative,expected_unit_cents:Number(catalog[svc].unit_cents)});
+      },'primary');
+      if(!Object.keys(catalog).length){submitRequest.disabled=true;panel.append(node('p','All sample creative services are paused. Please refresh the catalog later.'));}
+      panel.append(submitRequest);
       if(lastSaved){const saved=node('p','Saved to server · Request #'+lastSaved.id+' · '+money(lastSaved.quote_cents),'account-sample');saved.setAttribute('role','status');panel.append(saved);}
       const actions=node('div',null,'air-lab-actions');
       const history=node('a','View saved requests','secondary');history.href='#/orders';actions.append(history);
-      const catalogLink=node('a','Browse service catalog','secondary');catalogLink.href='#/services';actions.append(catalogLink);
+      const catalogLink=node('a','Browse service catalog','secondary');catalogLink.href='#/services';actions.append(catalogLink,button('Refresh catalog',()=>refresh()));
       panel.append(actions,node('p',String((state.creative_requests||[]).length)+' server-saved requests in this session.'));
     }else if(mode==='history'){
       const requests=state.creative_requests||[];
@@ -125,7 +130,7 @@
       const newRequest=node('a','Create request','primary');newRequest.href='#/new-order';panel.append(newRequest,button('Refresh saved requests',()=>refresh()));
       for(const item of requests){
         const card=node('article',null,'account-card');
-        const service=state.catalog?.[item.service_code]?.label||'Creative review';
+        const service=state.catalog_labels?.[item.service_code]?.label||state.catalog?.[item.service_code]?.label||'Creative review';
         card.append(node('h3','#'+item.id+' · '+service),node('p',item.units+' creative item(s) · '+money(item.quote_cents)+' estimated'),node('strong',({requested:'Requested',reviewed:'Reviewed internally',cancelled:'Cancelled'})[item.status]||'Unknown'));
         const budget=state.wallet?.request_budget?.[item.id];
         card.append(node('p',budget==='reserved'?'Sample budget reserved':budget==='released'?'Sample budget released':'No sample budget reserved'));
@@ -158,6 +163,26 @@
       }
       panel.append(node('p','Hosting-authenticated test operator · named sample workspaces only. This is not production staff access.'));
       const accountLink=node('a','Return to Account','secondary');accountLink.href='#/account';panel.append(accountLink);
+      if(state.managed_catalog){
+        const manage=node('section',null,'account-card');
+        manage.append(node('h3','Manage sample catalog'),node('p','Prices and availability affect only new synthetic creative requests. Existing estimates keep their original price.'));
+        for(const [code,item] of Object.entries(state.managed_catalog)){
+          const row=node('div',null,'account-card'),label=node('label','Sample price (PHP)'),price=node('input',null,'control');
+          price.type='number';price.min='50';price.max='1000';price.step='0.01';price.value=(item.unit_cents/100).toFixed(2);label.append(price);
+          const [availability,enabled]=select('Availability',{on:'Available',off:'Paused'},item.enabled?'on':'off');
+          row.append(node('h3',item.label),label,availability,button('Save sample catalog item',()=>{
+            if(!price.reportValidity())return;const cents=Math.round(Number(price.value)*100);
+            if(!Number.isInteger(cents)||cents<5000||cents>100000)return;
+            refresh({action:'catalog-update',code,unit:cents,enabled:enabled.value==='on',revision:Number(item.revision)});
+          }));
+          manage.append(row);
+        }
+        if(state.notice){
+          const [label,notice]=select('Workspace announcement',{none:'No announcement',maintenance:'Sample maintenance',hours:'Sample support hours',creative:'Creative review available'},state.notice.code);
+          manage.append(node('h3','Announcement'),label,button('Save announcement',()=>refresh({action:'notice-update',code:notice.value,revision:Number(state.notice.revision)})));
+        }
+        panel.append(manage);
+      }
       if(!state.staff){panel.append(button('Load sample accounts',()=>refresh({action:'staff-overview'}),'primary'));return;}
       const accounts=state.staff.accounts||[],selected=state.staff.selected;
       if(!accounts.length){panel.append(node('p','No named sample accounts yet.'),button('Reload accounts',()=>refresh({action:'staff-overview'})));return;}
@@ -173,7 +198,7 @@
       panel.append(node('h3','Creative requests'));
       if(!selected.requests.length)panel.append(node('p','No requests in this workspace.'));
       for(const item of selected.requests){
-        const card=node('article',null,'account-card');card.append(node('h3','#'+item.id+' · '+(state.catalog?.[item.service_code]?.label||'Creative feedback')),node('p',money(item.quote_cents)+' estimate · '+item.status));
+        const card=node('article',null,'account-card');card.append(node('h3','#'+item.id+' · '+(state.catalog_labels?.[item.service_code]?.label||state.catalog?.[item.service_code]?.label||'Creative feedback')),node('p',money(item.quote_cents)+' estimate · '+item.status));
         if(item.status==='requested')card.append(button('Mark reviewed',()=>action('request-review',item.id)),button('Cancel sample request',()=>action('request-cancel',item.id)));
         panel.append(card);
       }
@@ -219,9 +244,15 @@
       trigger.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();location.hash='#/addfunds';},true);
     }
   }
-  function renderAll(){panels().forEach(render);syncHeader();}
+  function syncNotice(){
+    const hero=document.querySelector('#hero');if(!hero)return;
+    let notice=document.querySelector('#airLabNotice');
+    if(!notice&&state?.notice?.text){notice=node('aside',null,'panel account-card');notice.id='airLabNotice';notice.setAttribute('role','status');hero.after(notice);}
+    if(notice){const text=state?.notice?.text||'';if(notice.textContent!==text)notice.textContent=text;notice.hidden=!text;}
+  }
+  function renderAll(){panels().forEach(render);syncHeader();syncNotice();}
   function mount(){
-    syncHeader();
+    syncHeader();syncNotice();
     const a=document.querySelector('#accountModule');
     const s=document.querySelector('[data-screen="support"]');
     for(const [target,mode] of [[a,'account'],[s,'tickets'],[document.querySelector('[data-screen="services"]'),'catalog'],[document.querySelector('[data-screen="order"]'),'requests'],[document.querySelector('[data-screen="orders"]'),'history'],[document.querySelector('[data-screen="analytics"]'),'report'],[document.querySelector('[data-screen="bulk"]'),'bulk'],[document.querySelector('[data-screen="wallet"]'),'wallet'],[document.querySelector('[data-screen="admin"]'),'staff']]){

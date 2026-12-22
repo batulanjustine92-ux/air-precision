@@ -138,13 +138,15 @@ final class AirDemoStore
 final class AirCreativeRequests
 {
     private PDO $db;
+    private array $catalog;
     public const CATALOG=[
         'creative-review'=>['label'=>'Creative review','description'=>'Human feedback on a sample campaign design.','unit_cents'=>14900],
         'caption-review'=>['label'=>'Caption feedback','description'=>'Editorial feedback on sample caption copy.','unit_cents'=>9900],
         'thumbnail-review'=>['label'=>'Thumbnail feedback','description'=>'Human feedback on a sample thumbnail.','unit_cents'=>12900]
     ];
-    public function __construct(string $path)
+    public function __construct(string $path, ?array $catalog=null)
     {
+        $this->catalog=$catalog??self::CATALOG;
         $this->db=new PDO('sqlite:'.$path,null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec('PRAGMA busy_timeout=3000');
@@ -167,7 +169,7 @@ final class AirCreativeRequests
         $q->execute([$account]);
         return $q->fetchAll();
     }
-    public function create(int $account,string $service,int $units,string $key): int
+    public function create(int $account,string $service,int $units,string $key, ?int $expectedUnitCents=null): int
     {
         if(!isset(self::CATALOG[$service]) || $units<1 || $units>10 || !preg_match('/^[a-f0-9-]{36}$/D',$key))throw new InvalidArgumentException('Invalid sample request');
         $this->db->beginTransaction();
@@ -182,7 +184,9 @@ final class AirCreativeRequests
             $q=$this->db->prepare('SELECT count(*) FROM creative_requests WHERE account_id=?');
             $q->execute([$account]);
             if((int)$q->fetchColumn()>=50)throw new DomainException('Sample limit reached');
-            $price=self::CATALOG[$service]['unit_cents'];
+            if(!isset($this->catalog[$service]))throw new DomainException('Service is currently unavailable');
+            $price=(int)$this->catalog[$service]['unit_cents'];
+            if($expectedUnitCents!==null && $price!==$expectedUnitCents)throw new DomainException('Quote changed; reload before saving');
             $q=$this->db->prepare("INSERT INTO creative_requests(account_id,request_key,service_code,units,unit_cents,quote_cents,status) VALUES(?,?,?,?,?,?,'requested')");
             $q->execute([$account,$key,$service,$units,$price,$price*$units]);
             $id=(int)$this->db->lastInsertId();
@@ -490,6 +494,73 @@ final class AirStaffConsole
     }
 }
 
+
+
+/** Shared catalog in one protected staging realm; deliberately limited to human creative feedback. */
+final class AirCatalogSettings
+{
+    public const NOTICES=[
+        'none'=>null,
+        'maintenance'=>'Sample maintenance notice: the private lab is being tested.',
+        'hours'=>'Sample support hours: messages are reviewed during business hours.',
+        'creative'=>'Creative review is available for sample requests.'
+    ];
+    private PDO $db;
+    public function __construct(string $path)
+    {
+        $this->db=new PDO('sqlite:'.$path,null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+        $this->db->exec('PRAGMA busy_timeout=3000');
+        $this->db->exec("CREATE TABLE IF NOT EXISTS catalog_settings (
+            service_code TEXT PRIMARY KEY CHECK(service_code IN ('creative-review','caption-review','thumbnail-review')),
+            unit_cents INTEGER NOT NULL CHECK(unit_cents BETWEEN 5000 AND 100000),
+            enabled INTEGER NOT NULL CHECK(enabled IN (0,1)),
+            revision INTEGER NOT NULL DEFAULT 1 CHECK(revision>0)
+        );
+        CREATE TABLE IF NOT EXISTS notice_settings (
+            id INTEGER PRIMARY KEY CHECK(id=1),
+            notice_code TEXT NOT NULL CHECK(notice_code IN ('none','maintenance','hours','creative')),
+            revision INTEGER NOT NULL DEFAULT 1
+        )");
+        $this->db->beginTransaction();
+        try{
+            $q=$this->db->prepare('INSERT OR IGNORE INTO catalog_settings(service_code,unit_cents,enabled) VALUES(?,?,1)');
+            foreach(AirCreativeRequests::CATALOG as $key=>$item)$q->execute([$key,$item['unit_cents']]);
+            $this->db->exec("INSERT OR IGNORE INTO notice_settings(id,notice_code) VALUES(1,'none')");
+            $this->db->commit();
+        }catch(Throwable $e){if($this->db->inTransaction())$this->db->rollBack();throw $e;}
+    }
+    public function catalog(bool $includeDisabled=false): array
+    {
+        $all=[];
+        foreach($this->db->query('SELECT * FROM catalog_settings ORDER BY service_code') as $row){
+            $code=$row['service_code'];if(!isset(AirCreativeRequests::CATALOG[$code]))continue;
+            if(!$includeDisabled&&!(bool)$row['enabled'])continue;
+            $all[$code]=array_merge(AirCreativeRequests::CATALOG[$code],['unit_cents'=>(int)$row['unit_cents'],'enabled'=>(bool)$row['enabled'],'revision'=>(int)$row['revision']]);
+        }
+        return $all;
+    }
+    public function notice(): array
+    {
+        $r=$this->db->query('SELECT notice_code,revision FROM notice_settings WHERE id=1')->fetch();
+        return ['code'=>$r['notice_code'],'text'=>self::NOTICES[$r['notice_code']],'revision'=>(int)$r['revision']];
+    }
+    public function update(bool $operator,string $code,int $unit,bool $enabled,int $revision): void
+    {
+        if(!$operator)throw new DomainException('Operator access required');
+        if(!isset(AirCreativeRequests::CATALOG[$code])||$unit<5000||$unit>100000||$revision<1)throw new InvalidArgumentException('Invalid catalog setting');
+        $q=$this->db->prepare('UPDATE catalog_settings SET unit_cents=?,enabled=?,revision=revision+1 WHERE service_code=? AND revision=?');
+        $q->execute([$unit,$enabled?1:0,$code,$revision]);
+        if($q->rowCount()!==1)throw new DomainException('Catalog changed; reload before saving');
+    }
+    public function setNotice(bool $operator,string $code,int $revision): void
+    {
+        if(!$operator)throw new DomainException('Operator access required');
+        if(!array_key_exists($code,self::NOTICES)||$revision<1)throw new InvalidArgumentException('Unknown notice');
+        $q=$this->db->prepare('UPDATE notice_settings SET notice_code=?,revision=revision+1 WHERE id=1 AND revision=?');
+        $q->execute([$code,$revision]);if($q->rowCount()!==1)throw new DomainException('Notice changed; reload before saving');
+    }
+}
+
 $schema=<<<'AIR_SCHEMA'
 PRAGMA foreign_keys = ON;
 CREATE TABLE account_preferences (
@@ -556,6 +627,10 @@ try {
     $identityPath=$dir.'/auth-'.$who.'.sqlite';
     if(is_link($identityPath))throw new RuntimeException('Identity storage');
     $identityStore=new AirDemoIdentity($identityPath);
+    $catalogPath=$dir.'/catalog-'.$who.'.sqlite';
+    if(is_link($catalogPath))throw new RuntimeException('Catalog storage');
+    $catalogSettings=new AirCatalogSettings($catalogPath);
+    if(!chmod($catalogPath,0600))throw new RuntimeException('Catalog storage permissions');
     if(!chmod($identityPath,0600))throw new RuntimeException('Identity storage permissions');
     $identity=null;
     if(isset($_SESSION['identity_id'])){
@@ -617,7 +692,7 @@ try {
     $store=new AirDemoStore($path);
     if (!chmod($path,0600)) throw new RuntimeException('Storage permissions');
     if ($new) { $store->install($schema); $store->seed(1001); }
-    $creative=new AirCreativeRequests($path);
+    $creative=new AirCreativeRequests($path,$catalogSettings->catalog());
     $ledger=new AirSampleLedger($path);
     $ledger->seed(1001);
     $receipt=null;$staff=null;
@@ -627,6 +702,16 @@ try {
             case 'identity-login':
             case 'identity-logout':
             case 'identity-password':
+                break;
+            case 'catalog-update':
+                if($identity!==null)respond(403,['error'=>'Named demo accounts cannot change the catalog']);
+                if(!is_string($input['code']??null)||!is_int($input['unit']??null)||!is_bool($input['enabled']??null)||!is_int($input['revision']??null))respond(400,['error'=>'Invalid catalog settings']);
+                $catalogSettings->update(true,$input['code'],$input['unit'],$input['enabled'],$input['revision']);
+                break;
+            case 'notice-update':
+                if($identity!==null)respond(403,['error'=>'Named demo accounts cannot change announcements']);
+                if(!is_string($input['code']??null)||!is_int($input['revision']??null))respond(400,['error'=>'Invalid announcement setting']);
+                $catalogSettings->setNotice(true,$input['code'],$input['revision']);
                 break;
             case 'staff-overview':
             case 'staff-inspect':
@@ -658,8 +743,8 @@ try {
                 else $store->closeTicket(1001,$input['id']);
                 break;
             case 'creative-create':
-                if (!is_string($input['service']??null)||!is_int($input['units']??null)||!is_string($input['key']??null)) respond(400,['error'=>'Invalid sample request']);
-                $createdId=$creative->create(1001,$input['service'],$input['units'],$input['key']);
+                if (!is_string($input['service']??null)||!is_int($input['units']??null)||!is_string($input['key']??null)||!is_int($input['expected_unit_cents']??null)) respond(400,['error'=>'Invalid sample request']);
+                $createdId=$creative->create(1001,$input['service'],$input['units'],$input['key'],$input['expected_unit_cents']);
                 foreach ($creative->all(1001) as $record) if ((int)$record['id']===$createdId) {$receipt=$record;break;}
                 break;
             case 'creative-transition':
@@ -682,11 +767,11 @@ try {
     }
     @touch($path);
     $tickets=array_map(fn($t)=>$store->ticket(1001,(int)$t['id']),$store->listTickets(1001));
-    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'catalog'=>AirCreativeRequests::CATALOG,'creative_requests'=>$creative->all(1001),'creative_report'=>$creative->report(1001),'wallet'=>$ledger->summary(1001),'identity'=>$identity===null?null:['name'=>$identity['username']],'staff'=>$staff,'receipt'=>$receipt,'mode'=>'synthetic-only']);
+    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'catalog'=>$catalogSettings->catalog(),'catalog_labels'=>AirCreativeRequests::CATALOG,'managed_catalog'=>$identity===null?$catalogSettings->catalog(true):null,'notice'=>$catalogSettings->notice(),'creative_requests'=>$creative->all(1001),'creative_report'=>$creative->report(1001),'wallet'=>$ledger->summary(1001),'identity'=>$identity===null?null:['name'=>$identity['username']],'staff'=>$staff,'receipt'=>$receipt,'mode'=>'synthetic-only']);
 } catch (InvalidArgumentException|JsonException $e) {
     respond(400,['error'=>isset($action)&&is_string($action)&&str_starts_with($action,'identity-')?'Use a demo-username and a 12–72 byte fictional password.':'Invalid sample data']);
 } catch (DomainException $e) {
-    respond(409,['error'=>isset($action)&&is_string($action)&&str_starts_with($action,'identity-')?'Demo identity action unavailable; check limits or try again later.':'Sample action unavailable: check status, limits or available test credits.']);
+    respond(409,['error'=>($action??null)==='creative-create'?'Service unavailable or quote changed. Refresh the catalog before saving.':(isset($action)&&is_string($action)&&str_starts_with($action,'identity-')?'Demo identity action unavailable; check limits or try again later.':(in_array($action??'', ['catalog-update','notice-update'],true)?'Settings changed or invalid. Refresh before saving.':'Sample action unavailable: check status, limits or available test credits.'))]);
 } catch (Throwable $e) {
     respond(503,['error'=>'Staging storage unavailable; no private details exposed']);
 }
