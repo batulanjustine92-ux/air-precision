@@ -17,3 +17,9 @@ Test the schema with `python3 tests/creative_requests_schema_test.py`. Actual en
 ## Clarified single server-backed flow
 
 Within the protected lab only, the old offline New Order, Services, Orders, Analytics, Tickets and Bulk panels are hidden rather than shown beside database-backed forms. The public demo retains its original offline functionality. The new request form displays the server-returned saved request ID and quote with a link directly to the server-backed order history. The JS asset is fingerprinted in the protected entry point so a deployment does not silently reuse the old cached client. Bulk remains explicitly unavailable until a verified safe backend exists.
+
+## Slice 3: sample credits and receipts
+
+The wallet is strictly fictional PHP credits and never a payment gateway. Each isolated account starts with one synthetic ₱1,250 journal entry, may add fixed sample credits, and may reserve/release a sample creative quote. A cancelled request automatically releases its reservation atomically. The per-account integer-cent ledger is append-only through these actions; idempotent event keys reject duplicate credits/reservations/releases. The header links to the same sample wallet balance, and the wallet view shows persistent receipts linked to request IDs. No actual charges, withdrawals, fulfillment or financial transmission takes place.
+
+A temporary protected `/air-lab/verify.php` tests creative-request and budget reconciliation against a new private SQLite database, not the user's existing lab records. It must be deleted after actual host verification. The new migration is additive and existing synthetic preferences, tickets and requests stay intact.

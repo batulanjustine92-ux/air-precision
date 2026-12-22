@@ -51,6 +51,8 @@ try {
     if (!chmod($path,0600)) throw new RuntimeException('Storage permissions');
     if ($new) { $store->install($schema); $store->seed(1001); }
     $creative=new AirCreativeRequests($path);
+    $ledger=new AirSampleLedger($path);
+    $ledger->seed(1001);
     $receipt=null;
     if ($method==='POST') {
         $raw=file_get_contents('php://input',false,null,0,2049);
@@ -81,18 +83,29 @@ try {
                 break;
             case 'creative-transition':
                 if (!is_int($input['id']??null)||$input['id']<=0||!is_string($input['status']??null)) respond(400,['error'=>'Invalid request status']);
-                $creative->transition(1001,$input['id'],$input['status']);
+                if ($input['status']==='cancelled') $ledger->cancel(1001,$input['id']);
+                else $creative->transition(1001,$input['id'],$input['status']);
+                break;
+            case 'sample-credit':
+                if(!is_int($input['amount']??null)||!is_string($input['key']??null)) respond(400,['error'=>'Invalid sample credit']);
+                $ledger->credit(1001,$input['amount'],$input['key']);
+                break;
+            case 'sample-reserve':
+            case 'sample-release':
+                if(!is_int($input['id']??null)||$input['id']<=0) respond(400,['error'=>'Invalid request']);
+                if($action==='sample-reserve') $ledger->reserve(1001,$input['id']);
+                else $ledger->release(1001,$input['id']);
                 break;
             default: respond(400,['error'=>'Unknown action']);
         }
     }
     @touch($path);
     $tickets=array_map(fn($t)=>$store->ticket(1001,(int)$t['id']),$store->listTickets(1001));
-    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'catalog'=>AirCreativeRequests::CATALOG,'creative_requests'=>$creative->all(1001),'creative_report'=>$creative->report(1001),'receipt'=>$receipt,'mode'=>'synthetic-only']);
+    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'catalog'=>AirCreativeRequests::CATALOG,'creative_requests'=>$creative->all(1001),'creative_report'=>$creative->report(1001),'wallet'=>$ledger->summary(1001),'receipt'=>$receipt,'mode'=>'synthetic-only']);
 } catch (InvalidArgumentException|JsonException $e) {
     respond(400,['error'=>'Invalid sample data']);
 } catch (DomainException $e) {
-    respond(409,['error'=>'Record not found, closed, or invalid status']);
+    respond(409,['error'=>'Sample action unavailable: check status, limits or available test credits.']);
 } catch (Throwable $e) {
     respond(503,['error'=>'Staging storage unavailable; no private details exposed']);
 }
