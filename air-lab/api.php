@@ -76,22 +76,40 @@ final class AirDemoStore
         $q = $this->db->prepare('SELECT event_type, created_at FROM support_events WHERE ticket_id=? ORDER BY id');
         $q->execute([$id]);
         $row['timeline'] = $q->fetchAll();
+        $row['request_id']=null;
+        if($this->db->query("SELECT name FROM sqlite_master WHERE type='table' AND name='ticket_request_links'")->fetchColumn()!==false){
+            $link=$this->db->prepare('SELECT request_id FROM ticket_request_links WHERE ticket_id=?');$link->execute([$id]);
+            $request=$link->fetchColumn();if($request!==false)$row['request_id']=(int)$request;
+        }
         return $row;
     }
 
-    public function createTicket(int $trustedAccount, string $topic): int
+    public function createTicket(int $trustedAccount, string $topic, ?int $requestId=null): int
     {
         if (!in_array($topic, ['creative-review','invoice-question','account-help'], true)) {
             throw new InvalidArgumentException('Unknown fixture topic');
         }
         $this->preferences($trustedAccount);
+        if($requestId!==null){
+            $this->db->exec("CREATE TABLE IF NOT EXISTS ticket_request_links (
+                ticket_id INTEGER PRIMARY KEY REFERENCES support_tickets(id),
+                request_id INTEGER NOT NULL REFERENCES creative_requests(id)
+            )");
+        }
         $this->db->beginTransaction();
         try {
+            if($requestId!==null){
+                $req=$this->db->prepare('SELECT id FROM creative_requests WHERE id=? AND account_id=?');$req->execute([$requestId,$trustedAccount]);
+                if($req->fetchColumn()===false)throw new DomainException('Sample request unavailable');
+            }
             $q = $this->db->prepare("INSERT INTO support_tickets (account_id, topic, status) VALUES (?, ?, 'open')");
             $q->execute([$trustedAccount, $topic]);
             $id = (int)$this->db->lastInsertId();
             $q = $this->db->prepare("INSERT INTO support_events (ticket_id, event_type) VALUES (?, 'created')");
             $q->execute([$id]);
+            if($requestId!==null){
+                $link=$this->db->prepare('INSERT INTO ticket_request_links(ticket_id,request_id) VALUES(?,?)');$link->execute([$id,$requestId]);
+            }
             $this->db->commit();
             return $id;
         } catch (Throwable $e) {
@@ -162,6 +180,15 @@ final class AirCreativeRequests
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             UNIQUE(account_id,request_key)
         )");
+        $this->db->exec("CREATE TABLE IF NOT EXISTS creative_batches (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            account_id INTEGER NOT NULL REFERENCES account_preferences(account_id),
+            batch_key TEXT NOT NULL,
+            signature TEXT NOT NULL,
+            request_ids TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(account_id,batch_key)
+        )");
     }
     public function all(int $account): array
     {
@@ -171,28 +198,60 @@ final class AirCreativeRequests
     }
     public function create(int $account,string $service,int $units,string $key, ?int $expectedUnitCents=null): int
     {
-        if(!isset(self::CATALOG[$service]) || $units<1 || $units>10 || !preg_match('/^[a-f0-9-]{36}$/D',$key))throw new InvalidArgumentException('Invalid sample request');
+        if(!preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/D',$key))throw new InvalidArgumentException('Invalid request key');
         $this->db->beginTransaction();
         try {
-            $q=$this->db->prepare('SELECT id,service_code,units FROM creative_requests WHERE account_id=? AND request_key=?');
-            $q->execute([$account,$key]);
-            $old=$q->fetch();
-            if($old!==false) {
-                if($old['service_code']!==$service || (int)$old['units']!==$units)throw new DomainException('Request key conflict');
-                $this->db->commit();return (int)$old['id'];
+            $id=$this->createWithinTransaction($account,$service,$units,$key,$expectedUnitCents);
+            $this->db->commit();return $id;
+        }catch(Throwable $e){if($this->db->inTransaction())$this->db->rollBack();throw $e;}
+    }
+    private function createWithinTransaction(int $account,string $service,int $units,string $key,?int $expectedUnitCents): int
+    {
+        if(!isset(self::CATALOG[$service])||$units<1||$units>10||!preg_match('/^[a-f0-9-]{36}$/D',$key))throw new InvalidArgumentException('Invalid sample request');
+        $q=$this->db->prepare('SELECT id,service_code,units FROM creative_requests WHERE account_id=? AND request_key=?');
+        $q->execute([$account,$key]);$old=$q->fetch();
+        if($old!==false){
+            if($old['service_code']!==$service||(int)$old['units']!==$units)throw new DomainException('Request key conflict');
+            return (int)$old['id'];
+        }
+        $q=$this->db->prepare('SELECT count(*) FROM creative_requests WHERE account_id=?');
+        $q->execute([$account]);
+        if((int)$q->fetchColumn()>=50)throw new DomainException('Sample limit reached');
+        if(!isset($this->catalog[$service]))throw new DomainException('Service is currently unavailable');
+        $price=(int)$this->catalog[$service]['unit_cents'];
+        if($expectedUnitCents!==null&&$price!==$expectedUnitCents)throw new DomainException('Quote changed; reload before saving');
+        $q=$this->db->prepare("INSERT INTO creative_requests(account_id,request_key,service_code,units,unit_cents,quote_cents,status) VALUES(?,?,?,?,?,?,'requested')");
+        $q->execute([$account,$key,$service,$units,$price,$price*$units]);
+        return (int)$this->db->lastInsertId();
+    }
+    public function createBatch(int $account,array $rows,string $key): array
+    {
+        if(count($rows)<1||count($rows)>3||!preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/D',$key))throw new InvalidArgumentException('Invalid batch');
+        $normalized=[];
+        foreach($rows as $row){
+            if(!is_array($row)||!is_string($row['service']??null)||!is_int($row['units']??null)||!is_int($row['expected_unit_cents']??null))throw new InvalidArgumentException('Invalid batch row');
+            $code=$row['service'];if(isset($normalized[$code])||!isset(self::CATALOG[$code])||$row['units']<1||$row['units']>10)throw new InvalidArgumentException('Duplicate or invalid sample service');
+            $normalized[$code]=[$row['units'],$row['expected_unit_cents']];
+        }
+        ksort($normalized);
+        $signature=hash('sha256',json_encode($normalized,JSON_THROW_ON_ERROR));
+        $this->db->beginTransaction();
+        try{
+            $q=$this->db->prepare('SELECT signature,request_ids FROM creative_batches WHERE account_id=? AND batch_key=?');
+            $q->execute([$account,$key]);$old=$q->fetch();
+            if($old!==false){
+                if(!hash_equals($old['signature'],$signature))throw new DomainException('Batch key conflict');
+                $ids=json_decode($old['request_ids'],true,8,JSON_THROW_ON_ERROR);$this->db->commit();return $ids;
             }
-            $q=$this->db->prepare('SELECT count(*) FROM creative_requests WHERE account_id=?');
-            $q->execute([$account]);
-            if((int)$q->fetchColumn()>=50)throw new DomainException('Sample limit reached');
-            if(!isset($this->catalog[$service]))throw new DomainException('Service is currently unavailable');
-            $price=(int)$this->catalog[$service]['unit_cents'];
-            if($expectedUnitCents!==null && $price!==$expectedUnitCents)throw new DomainException('Quote changed; reload before saving');
-            $q=$this->db->prepare("INSERT INTO creative_requests(account_id,request_key,service_code,units,unit_cents,quote_cents,status) VALUES(?,?,?,?,?,?,'requested')");
-            $q->execute([$account,$key,$service,$units,$price,$price*$units]);
-            $id=(int)$this->db->lastInsertId();
-            $this->db->commit();
-            return $id;
-        } catch(Throwable $e) {if($this->db->inTransaction())$this->db->rollBack();throw $e;}
+            $ids=[];
+            foreach($normalized as $code=>[$units,$price]){
+                $rowKey=substr(hash('sha256','batch:'.$key.':'.$code),0,36);
+                $ids[]=$this->createWithinTransaction($account,$code,$units,$rowKey,$price);
+            }
+            $q=$this->db->prepare('INSERT INTO creative_batches(account_id,batch_key,signature,request_ids) VALUES(?,?,?,?)');
+            $q->execute([$account,$key,$signature,json_encode($ids,JSON_THROW_ON_ERROR)]);
+            $this->db->commit();return $ids;
+        }catch(Throwable $e){if($this->db->inTransaction())$this->db->rollBack();throw $e;}
     }
     public function transition(int $account,int $id,string $target): void
     {
@@ -561,6 +620,66 @@ final class AirCatalogSettings
     }
 }
 
+
+
+/** Internal recent sample activity only; no email, SMS, social messaging or external delivery. */
+final class AirWorkspaceInbox
+{
+    private PDO $db;
+    public function __construct(string $path)
+    {
+        $this->db=new PDO('sqlite:'.$path,null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+        $this->db->exec('PRAGMA foreign_keys=ON');$this->db->exec('PRAGMA busy_timeout=3000');
+        $this->db->exec("CREATE TABLE IF NOT EXISTS inbox_preferences (
+            account_id INTEGER PRIMARY KEY REFERENCES account_preferences(account_id),
+            request_events INTEGER NOT NULL DEFAULT 1 CHECK(request_events IN (0,1)),
+            ticket_events INTEGER NOT NULL DEFAULT 1 CHECK(ticket_events IN (0,1)),
+            wallet_events INTEGER NOT NULL DEFAULT 1 CHECK(wallet_events IN (0,1))
+        );
+        CREATE TABLE IF NOT EXISTS inbox_read (
+            account_id INTEGER NOT NULL REFERENCES account_preferences(account_id),
+            event_key TEXT NOT NULL,
+            PRIMARY KEY(account_id,event_key)
+        )");
+    }
+    public function preferences(int $account): array
+    {
+        $q=$this->db->prepare('INSERT OR IGNORE INTO inbox_preferences(account_id) VALUES(?)');$q->execute([$account]);
+        $q=$this->db->prepare('SELECT request_events,ticket_events,wallet_events FROM inbox_preferences WHERE account_id=?');$q->execute([$account]);
+        $row=$q->fetch();if($row===false)throw new DomainException('Account not found');
+        return array_map(fn($v)=>(bool)$v,$row);
+    }
+    public function save(int $account,bool $requests,bool $tickets,bool $wallet): array
+    {
+        $this->preferences($account);
+        $q=$this->db->prepare('UPDATE inbox_preferences SET request_events=?,ticket_events=?,wallet_events=? WHERE account_id=?');
+        $q->execute([$requests?1:0,$tickets?1:0,$wallet?1:0,$account]);
+        return $this->preferences($account);
+    }
+    public function feed(int $account,array $requests,array $tickets,array $wallet): array
+    {
+        $prefs=$this->preferences($account);$items=[];
+        if($prefs['request_events'])foreach($requests as $r)$items[]=['key'=>'request-'.$r['id'],'type'=>'request','id'=>(int)$r['id'],'label'=>'Creative request #'.$r['id'].' saved · current status '.$r['status'],'at'=>$r['created_at']];
+        if($prefs['ticket_events'])foreach($tickets as $t)foreach($t['timeline'] as $event)$items[]=['key'=>'ticket-'.$t['id'].'-'.$event['event_type'],'type'=>'ticket','id'=>(int)$t['id'],'label'=>'Sample ticket #'.$t['id'].' · '.$event['event_type'],'at'=>$event['created_at']];
+        if($prefs['wallet_events'])foreach($wallet['entries'] as $entry)$items[]=['key'=>'wallet-'.$entry['id'],'type'=>'wallet','id'=>(int)$entry['id'],'label'=>'Sample receipt #'.$entry['id'].' · '.$entry['kind'],'at'=>$entry['created_at']];
+        usort($items,fn($a,$b)=>strcmp($b['at'],$a['at'])?:strcmp($b['key'],$a['key']));
+        $items=array_slice($items,0,30);
+        $q=$this->db->prepare('SELECT event_key FROM inbox_read WHERE account_id=?');$q->execute([$account]);$read=array_fill_keys(array_column($q->fetchAll(),'event_key'),true);
+        $unread=0;foreach($items as &$item){$item['read']=isset($read[$item['key']]);if(!$item['read'])$unread++;}unset($item);
+        return ['preferences'=>$prefs,'events'=>$items,'unread'=>$unread];
+    }
+    public function mark(int $account,array $visible,?string $key=null): void
+    {
+        $keys=array_column($visible,'key');
+        if($key!==null){if(!in_array($key,$keys,true))throw new DomainException('Unknown sample event');$keys=[$key];}
+        $this->db->beginTransaction();
+        try{
+            $q=$this->db->prepare('INSERT OR IGNORE INTO inbox_read(account_id,event_key) VALUES(?,?)');foreach($keys as $k)$q->execute([$account,$k]);
+            $this->db->commit();
+        }catch(Throwable $e){if($this->db->inTransaction())$this->db->rollBack();throw $e;}
+    }
+}
+
 $schema=<<<'AIR_SCHEMA'
 PRAGMA foreign_keys = ON;
 CREATE TABLE account_preferences (
@@ -695,7 +814,8 @@ try {
     $creative=new AirCreativeRequests($path,$catalogSettings->catalog());
     $ledger=new AirSampleLedger($path);
     $ledger->seed(1001);
-    $receipt=null;$staff=null;
+    $inbox=new AirWorkspaceInbox($path);
+    $receipt=null;$batchReceipt=null;$staff=null;
     if ($method==='POST') {
         switch ($action) {
             case 'identity-register':
@@ -727,6 +847,15 @@ try {
                     }else $staff['selected']=$operator->inspect($input['identity']);
                 }
                 break;
+            case 'inbox-preferences':
+                foreach(['request_events','ticket_events','wallet_events'] as $k)if(!is_bool($input[$k]??null))respond(400,['error'=>'Invalid inbox preferences']);
+                $inbox->save(1001,$input['request_events'],$input['ticket_events'],$input['wallet_events']);
+                break;
+            case 'inbox-mark':
+                if(isset($input['key'])&&!is_string($input['key']))respond(400,['error'=>'Invalid sample event']);
+                $visible=$inbox->feed(1001,$creative->all(1001),array_map(fn($t)=>$store->ticket(1001,(int)$t['id']),$store->listTickets(1001)),$ledger->summary(1001));
+                $inbox->mark(1001,$visible['events'],$input['key']??null);
+                break;
             case 'preferences':
                 foreach (['theme','currency','locale'] as $k) if (!is_string($input[$k]??null)) respond(400,['error'=>'Invalid preferences']);
                 $store->updatePreferences(1001,$input['theme'],$input['currency'],$input['locale']);
@@ -734,7 +863,8 @@ try {
             case 'create':
                 if (!is_string($input['topic']??null)) respond(400,['error'=>'Invalid topic']);
                 if (count($store->listTickets(1001))>=50) respond(409,['error'=>'Sample ticket limit reached']);
-                $store->createTicket(1001,$input['topic']);
+                if(isset($input['request_id'])&&(!is_int($input['request_id'])||$input['request_id']<=0))respond(400,['error'=>'Invalid linked sample request']);
+                $store->createTicket(1001,$input['topic'],$input['request_id']??null);
                 break;
             case 'reply':
             case 'close':
@@ -746,6 +876,11 @@ try {
                 if (!is_string($input['service']??null)||!is_int($input['units']??null)||!is_string($input['key']??null)||!is_int($input['expected_unit_cents']??null)) respond(400,['error'=>'Invalid sample request']);
                 $createdId=$creative->create(1001,$input['service'],$input['units'],$input['key'],$input['expected_unit_cents']);
                 foreach ($creative->all(1001) as $record) if ((int)$record['id']===$createdId) {$receipt=$record;break;}
+                break;
+            case 'creative-batch':
+                if(!is_array($input['rows']??null)||!is_string($input['key']??null))respond(400,['error'=>'Invalid sample batch']);
+                $ids=$creative->createBatch(1001,$input['rows'],$input['key']);
+                $batchReceipt=array_values(array_filter($creative->all(1001),fn($row)=>in_array((int)$row['id'],$ids,true)));
                 break;
             case 'creative-transition':
                 if (!is_int($input['id']??null)||$input['id']<=0||!is_string($input['status']??null)) respond(400,['error'=>'Invalid request status']);
@@ -767,11 +902,11 @@ try {
     }
     @touch($path);
     $tickets=array_map(fn($t)=>$store->ticket(1001,(int)$t['id']),$store->listTickets(1001));
-    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'catalog'=>$catalogSettings->catalog(),'catalog_labels'=>AirCreativeRequests::CATALOG,'managed_catalog'=>$identity===null?$catalogSettings->catalog(true):null,'notice'=>$catalogSettings->notice(),'creative_requests'=>$creative->all(1001),'creative_report'=>$creative->report(1001),'wallet'=>$ledger->summary(1001),'identity'=>$identity===null?null:['name'=>$identity['username']],'staff'=>$staff,'receipt'=>$receipt,'mode'=>'synthetic-only']);
+    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'catalog'=>$catalogSettings->catalog(),'catalog_labels'=>AirCreativeRequests::CATALOG,'managed_catalog'=>$identity===null?$catalogSettings->catalog(true):null,'notice'=>$catalogSettings->notice(),'creative_requests'=>$creative->all(1001),'creative_report'=>$creative->report(1001),'wallet'=>$ledger->summary(1001),'inbox'=>$inbox->feed(1001,$creative->all(1001),$tickets,$ledger->summary(1001)),'identity'=>$identity===null?null:['name'=>$identity['username']],'staff'=>$staff,'receipt'=>$receipt,'batch_receipt'=>$batchReceipt,'mode'=>'synthetic-only']);
 } catch (InvalidArgumentException|JsonException $e) {
     respond(400,['error'=>isset($action)&&is_string($action)&&str_starts_with($action,'identity-')?'Use a demo-username and a 12–72 byte fictional password.':'Invalid sample data']);
 } catch (DomainException $e) {
-    respond(409,['error'=>($action??null)==='creative-create'?'Service unavailable or quote changed. Refresh the catalog before saving.':(isset($action)&&is_string($action)&&str_starts_with($action,'identity-')?'Demo identity action unavailable; check limits or try again later.':(in_array($action??'', ['catalog-update','notice-update'],true)?'Settings changed or invalid. Refresh before saving.':'Sample action unavailable: check status, limits or available test credits.'))]);
+    respond(409,['error'=>in_array($action??null,['creative-create','creative-batch'],true)?'Service unavailable or quote changed. Refresh the catalog before saving.':(isset($action)&&is_string($action)&&str_starts_with($action,'identity-')?'Demo identity action unavailable; check limits or try again later.':(in_array($action??'', ['catalog-update','notice-update'],true)?'Settings changed or invalid. Refresh before saving.':'Sample action unavailable: check status, limits or available test credits.'))]);
 } catch (Throwable $e) {
     respond(503,['error'=>'Staging storage unavailable; no private details exposed']);
 }

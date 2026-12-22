@@ -3,7 +3,7 @@
   const endpoint='/air-lab/api.php';
   const topics={'creative-review':'Creative review','invoice-question':'Invoice question','account-help':'Account help'};
   const events={'created':'Ticket opened','sample-reply':'Sample response added','closed':'Ticket closed'};
-  let state=null, loading=false, failure='', mutation=false, pendingCreative=null, pendingCredit=null, lastSaved=null;
+  let state=null, loading=false, failure='', success='', mutation=false, pendingCreative=null, pendingCredit=null, pendingBatch=null, lastSaved=null, lastBatch=null, pendingSupportLink=null, historyFilter='all', historyQuery='';
   const money=cents=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(cents)/100); 
   const panels=()=>[...document.querySelectorAll('[data-air-server-panel]')];
   function errorText(error){return error?.message||'Staging server unavailable.';}
@@ -14,18 +14,24 @@
     const r=await fetch(endpoint,init);
     let data; try{data=await r.json();}catch{throw Error('Server returned an unexpected response.');}
     if(!r.ok||data.mode!=='synthetic-only')throw Error(data.error||'Staging request failed.');
-    state=data;failure='';if(action?.action==='creative-create'&&data.receipt)lastSaved=data.receipt;
-    if(action?.action?.startsWith('identity-')){lastSaved=null;pendingCreative=null;pendingCredit=null;}
+    state=data;failure='';success=action?'Saved to staging.':'';if(action?.action==='creative-create'&&data.receipt)lastSaved=data.receipt;if(action?.action==='creative-batch'&&data.batch_receipt)lastBatch=data.batch_receipt;
+    if(action?.action?.startsWith('identity-')){lastSaved=null;lastBatch=null;pendingCreative=null;pendingCredit=null;pendingBatch=null;pendingSupportLink=null;}
   }
   async function refresh(action){
-    if(loading||mutation)return;
+    if(loading||mutation)return;success='';
     if(action){mutation=true;}else{loading=true;}
     renderAll();
-    try{await request(action);if(action?.action==='creative-create')pendingCreative=null;if(action?.action==='sample-credit')pendingCredit=null;}catch(e){failure=errorText(e);}
+    try{await request(action);if(action?.action==='creative-create')pendingCreative=null;if(action?.action==='sample-credit')pendingCredit=null;if(action?.action==='creative-batch')pendingBatch=null;if(action?.action==='create')pendingSupportLink=null;}catch(e){failure=errorText(e);}
     loading=false;mutation=false;renderAll();
   }
   function node(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
   function button(text,click,cls='secondary'){const b=node('button',text,cls);b.type='button';b.disabled=loading||mutation;b.onclick=click;return b;}
+  function copyButton(label,value){
+    const b=button(label,async()=>{try{await navigator.clipboard.writeText(String(value));b.textContent='Copied ✓';setTimeout(()=>{if(b.isConnected)b.textContent=label;},1500);}catch{b.textContent='Copy unavailable';}});return b;
+  }
+  function downloadText(filename,payload,type='text/plain;charset=utf-8'){
+    const data=new Blob([payload],{type}),url=URL.createObjectURL(data),link=node('a');link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
   function select(label,values,value){
     const wrapper=node('label',label),s=node('select',null,'control');
     for(const [key,name] of Object.entries(values)){const o=node('option',name);o.value=key;s.append(o);}
@@ -33,21 +39,16 @@
   }
   function render(panel){
     const mode=panel.dataset.airServerPanel;
-    panel.replaceChildren();
+    panel.replaceChildren();panel.setAttribute('aria-busy',String(loading||mutation));
     const heading=node('div',null,'account-card-head');
-    heading.append(node('h3',({account:'Server-backed preferences',tickets:'Server-backed sample tickets',catalog:'Server-backed creative catalog',requests:'Server-backed creative requests',history:'Server-backed request history',report:'Server-backed reporting',bulk:'Batch requests',wallet:'Sample wallet and receipts',staff:'Staging operator console'})[mode]),node('span','Staging test','account-badge'));
+    heading.append(node('h3',({account:'Server-backed preferences',tickets:'Server-backed sample tickets',catalog:'Server-backed creative catalog',requests:'Server-backed creative requests',history:'Server-backed request history',report:'Server-backed reporting',bulk:'Batch requests',wallet:'Sample wallet and receipts',staff:'Staging operator console',inbox:'Recent sample activity'})[mode]),node('span','Staging test','account-badge'));
     panel.append(heading,node('p','Synthetic records only. This private test is separate from the public offline demo.'));
-    const status=node('p',loading?'Loading…':mutation?'Saving…':failure||(!state?'Not connected yet.':'Connected to staging database.'),'account-status');
+    const status=node('p',loading?'Loading…':mutation?'Saving…':failure||success||(!state?'Not connected yet.':'Connected to staging database.'),'account-status');
     status.setAttribute('role','status');panel.append(status);
-    if(mode==='bulk'){
-      panel.append(node('p','Batch submission is not connected in this staging build.'));
-      const link=node('a','Create a single request','primary'); link.href='#/new-order';panel.append(link);
-      return;
-    }
     if(!state){panel.append(button('Connect to staging',()=>refresh()));return;}
     if(mode==='account'){
       const identity=node('section',null,'account-card');
-      identity.append(node('h3','Demo sign-in'),node('p','Separate named workspaces keep sample requests and credits available across browser sessions. Use a fictional username and password only.'));
+      identity.append(node('h3','Demo sign-in'),node('p','Separate named workspaces keep sample requests and credits available across browser sessions. Use a fictional username and password only.'),node('small','Production email recovery and two-factor sign-in are not connected in this staging lab.'));
       function input(label,type,autocomplete){
         const wrap=node('label',label),el=node('input',null,'control');el.type=type;el.autocomplete=autocomplete;el.required=true;
         if(type==='password'){el.minLength=12;el.maxLength=72;}else{el.placeholder='demo-alex';el.maxLength=29;el.pattern='demo-[a-z0-9-]{3,24}';}
@@ -79,14 +80,17 @@
       panel.append(f,button('Reload saved preferences',()=>refresh()));
     }else if(mode==='tickets'){
       const [label,topic]=select('Sample topic',topics,'creative-review');
-      panel.append(label,button('Create sample ticket',()=>refresh({action:'create',topic:topic.value}),'primary'));
+      const requestOptions={'none':'No linked request'};
+      for(const r of state.creative_requests||[])requestOptions[String(r.id)]='#'+r.id+' · '+(state.catalog_labels?.[r.service_code]?.label||state.catalog?.[r.service_code]?.label||'Creative feedback');
+      const [linkedLabel,linked]=select('Link saved creative request',requestOptions,pendingSupportLink&&requestOptions[String(pendingSupportLink)]?String(pendingSupportLink):'none');
+      panel.append(label,linkedLabel,button('Create sample ticket',()=>refresh({action:'create',topic:topic.value,request_id:linked.value==='none'?null:Number(linked.value)}),'primary'));
       if(!state.tickets.length)panel.append(node('p','No server-backed tickets yet.'));
       for(const ticket of state.tickets){
         const card=node('article',null,'account-card');
-        card.append(node('h3','#'+ticket.id+' · '+(topics[ticket.topic]||'Sample ticket')),node('p',ticket.status==='open'?'Open':'Closed'));
+        card.append(node('h3','#'+ticket.id+' · '+(topics[ticket.topic]||'Sample ticket')),node('p',ticket.status==='open'?'Open':'Closed'));if(ticket.request_id)card.append(node('small','Linked creative request #'+ticket.request_id));
         const list=node('ul');
         for(const item of ticket.timeline)list.append(node('li',events[item.event_type]||'Ticket event'));
-        card.append(list);
+        card.append(list,copyButton('Copy ticket ID',ticket.id));
         if(ticket.status==='open'){
           card.append(button('Add sample reply',()=>refresh({action:'reply',id:Number(ticket.id)})),button('Close ticket',()=>refresh({action:'close',id:Number(ticket.id)})));
         }
@@ -108,7 +112,8 @@
       panel.append(summary);
       const [unitWrap,units]=select('Number of creative items',Object.fromEntries(Array.from({length:10},(_,i)=>[String(i+1),String(i+1)])),'1');
       const quote=node('p','','account-sample');quote.setAttribute('role','status');
-      const show=()=>{const item=catalog[service.value];quote.textContent=item?'Estimated quote: '+money(Number(units.value)*Number(item.unit_cents)):'No catalog available';};
+      const show=()=>{const item=catalog[service.value];const estimate=item?Number(units.value)*Number(item.unit_cents):0;
+        quote.textContent=item?'Estimated quote: '+money(estimate)+(estimate>Number(state.wallet?.balance_cents||0)?' · exceeds available sample credits (estimate only)':''):'No catalog available';};
       service.onchange=units.onchange=show;show();
       panel.append(wrap,unitWrap,quote,node('p','A request records an estimate only. No balance is charged and no work is sent externally.'));
       const submitRequest=button('Save sample request',()=>{
@@ -122,13 +127,41 @@
       if(lastSaved){const saved=node('p','Saved to server · Request #'+lastSaved.id+' · '+money(lastSaved.quote_cents),'account-sample');saved.setAttribute('role','status');panel.append(saved);}
       const actions=node('div',null,'air-lab-actions');
       const history=node('a','View saved requests','secondary');history.href='#/orders';actions.append(history);
-      const catalogLink=node('a','Browse service catalog','secondary');catalogLink.href='#/services';actions.append(catalogLink,button('Refresh catalog',()=>refresh()));
+      const catalogLink=node('a','Browse service catalog','secondary');catalogLink.href='#/services';const batchLink=node('a','Batch creative requests','secondary');batchLink.href='#/massorder';actions.append(catalogLink,batchLink,button('Refresh catalog',()=>refresh()));
       panel.append(actions,node('p',String((state.creative_requests||[]).length)+' server-saved requests in this session.'));
+    }else if(mode==='bulk'){
+      const catalog=state.catalog||{},fields=[];
+      panel.append(node('p','Build a batch of separate human creative-review tasks, with no external work sent. Each service can be selected once.'));
+      for(const [code,item] of Object.entries(catalog)){
+        const opts=Object.fromEntries(Array.from({length:11},(_,i)=>[String(i),String(i)]));
+        const [label,units]=select(item.label+' · '+money(item.unit_cents)+' / item',opts,'0');
+        fields.push({code,units,price:item.unit_cents});panel.append(label);
+      }
+      const total=node('p','','account-sample');total.setAttribute('role','status');
+      const choices=()=>fields.filter(f=>Number(f.units.value)>0).map(f=>({service:f.code,units:Number(f.units.value),expected_unit_cents:Number(f.price)}));
+      const action=button('Save sample batch',()=>{
+        const rows=choices();if(!rows.length)return;
+        const signature=JSON.stringify(rows);
+        if(!pendingBatch||pendingBatch.signature!==signature)pendingBatch={signature,key:crypto.randomUUID()};
+        refresh({action:'creative-batch',rows,key:pendingBatch.key});
+      },'primary');
+      function calculate(){const list=choices();const estimate=list.reduce((n,r)=>n+r.units*r.expected_unit_cents,0);total.textContent=list.length+' service(s) · '+money(estimate)+' estimated total'+(estimate>Number(state.wallet?.balance_cents||0)?' · exceeds sample credits (estimate only)':'');action.disabled=loading||mutation||!list.length;}
+      for(const f of fields)f.units.onchange=calculate;calculate();
+      panel.append(total,action);
+      if(!fields.length)panel.append(node('p','All sample services are paused.'));
+      if(lastBatch){panel.append(node('strong','Batch saved: '+lastBatch.map(x=>'#'+x.id).join(', ')));}
+      const link=node('a','View saved requests','secondary');link.href='#/orders';panel.append(link,button('Refresh catalog',()=>refresh()));
     }else if(mode==='history'){
       const requests=state.creative_requests||[];
-      if(!requests.length)panel.append(node('p','No server-backed creative requests yet.'));
       const newRequest=node('a','Create request','primary');newRequest.href='#/new-order';panel.append(newRequest,button('Refresh saved requests',()=>refresh()));
-      for(const item of requests){
+      const [filterLabel,filter]=select('Status',{all:'All requests',requested:'Requested',reviewed:'Reviewed',cancelled:'Cancelled'},historyFilter);
+      const searchLabel=node('label','Search requests'),search=node('input',null,'control');search.type='search';search.placeholder='Request ID or service';search.value=historyQuery;searchLabel.append(search);
+      const results=node('div');panel.append(searchLabel,filterLabel,results);
+      function draw(){
+      historyFilter=filter.value;historyQuery=search.value.trim().toLowerCase();results.replaceChildren();
+      const visible=requests.filter(item=>(historyFilter==='all'||item.status===historyFilter)&&('#'+item.id+' '+(state.catalog_labels?.[item.service_code]?.label||item.service_code)).toLowerCase().includes(historyQuery));
+      if(!visible.length)results.append(node('p','No matching saved requests.'),button('Clear filters',()=>{filter.value='all';search.value='';draw();}));
+      for(const item of visible){
         const card=node('article',null,'account-card');
         const service=state.catalog_labels?.[item.service_code]?.label||state.catalog?.[item.service_code]?.label||'Creative review';
         card.append(node('h3','#'+item.id+' · '+service),node('p',item.units+' creative item(s) · '+money(item.quote_cents)+' estimated'),node('strong',({requested:'Requested',reviewed:'Reviewed internally',cancelled:'Cancelled'})[item.status]||'Unknown'));
@@ -137,8 +170,10 @@
         if(item.status==='requested'&&!budget)card.append(button('Reserve sample budget',()=>refresh({action:'sample-reserve',id:Number(item.id)})));
         if(budget==='reserved')card.append(button('Release sample budget',()=>refresh({action:'sample-release',id:Number(item.id)})));
         if(item.status==='requested')card.append(button('Mark internally reviewed',()=>refresh({action:'creative-transition',id:Number(item.id),status:'reviewed'})),button('Cancel sample request',()=>refresh({action:'creative-transition',id:Number(item.id),status:'cancelled'})));
-        panel.append(card);
-      }
+        card.append(button('Get support for request',()=>{pendingSupportLink=Number(item.id);renderAll();location.hash='#/tickets';}),copyButton('Copy request ID',item.id),button('Download sample quote',()=>downloadText('air-sample-quote-'+item.id+'.txt','AIR SYNTHETIC QUOTE — NO CHARGE\nRequest #'+item.id+'\nCreative items: '+item.units+'\nEstimated amount: '+money(item.quote_cents)+'\nStatus: '+item.status)));
+        results.append(card);
+      }}
+      filter.onchange=draw;search.oninput=draw;draw();
     }else if(mode==='wallet'){
       const wallet=state.wallet;
       if(!wallet){panel.append(node('p','Sample wallet data unavailable.'));return;}
@@ -152,10 +187,27 @@
       panel.append(node('h3','Sample receipts'));
       for(const entry of wallet.entries){
         const card=node('article',null,'account-card');
-        card.append(node('h3','#'+entry.id+' · '+({opening:'Opening sample balance',credit:'Sample credits added',reserve:'Sample budget reserved',release:'Sample budget released'})[entry.kind]),node('strong',money(entry.amount_cents)),node('p',entry.request_id?'Request #'+entry.request_id:'No linked request'),node('small',entry.created_at+' UTC'));
+        card.append(node('h3','#'+entry.id+' · '+({opening:'Opening sample balance',credit:'Sample credits added',reserve:'Sample budget reserved',release:'Sample budget released'})[entry.kind]),node('strong',money(entry.amount_cents)),node('p',entry.request_id?'Request #'+entry.request_id:'No linked request'),node('small',entry.created_at+' UTC'),copyButton('Copy receipt ID',entry.id),button('Download sample receipt',()=>downloadText('air-sample-receipt-'+entry.id+'.txt','AIR FICTIONAL CREDIT RECEIPT — NOT A PAYMENT\nReceipt #'+entry.id+'\nType: '+entry.kind+'\nSample amount: '+money(entry.amount_cents)+'\nLinked request: '+(entry.request_id||'None')+'\n'+entry.created_at+' UTC')));
         panel.append(card);
       }
       panel.append(button('Reload receipts',()=>refresh()));
+    }else if(mode==='inbox'){
+      const inbox=state.inbox;
+      if(!inbox){panel.append(node('p','Recent sample activity is unavailable.'));return;}
+      panel.append(node('h3',inbox.unread+' unread recent updates'),node('p','These updates come from your sample workspace. Nothing is emailed or sent externally.'));
+      const toggles=node('form'),inputs={};
+      for(const [key,label] of [['request_events','Request activity'],['ticket_events','Support activity'],['wallet_events','Sample wallet activity']]){
+        const [wrap,setting]=select(label,{on:'Show',off:'Hide'},inbox.preferences[key]?'on':'off');toggles.append(wrap);inputs[key]=setting;
+      }
+      toggles.append(button('Save activity preferences',()=>refresh({action:'inbox-preferences',...Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value==='on']))}),'primary'));toggles.onsubmit=e=>e.preventDefault();panel.append(toggles);
+      if(!inbox.events.length)panel.append(node('p','No recent sample updates match your preferences.'));
+      else panel.append(button('Mark all displayed updates read',()=>refresh({action:'inbox-mark'})));
+      for(const event of inbox.events){
+        const row=node('article',null,'account-card');row.append(node('h3',event.label),node('small',event.at+' UTC · '+(event.read?'Read':'Unread')));
+        const a=node('a','Open related page','secondary');a.href=({request:'#/orders',ticket:'#/tickets',wallet:'#/addfunds'})[event.type];row.append(a);
+        if(!event.read)row.append(button('Mark read',()=>refresh({action:'inbox-mark',key:event.key})));
+        panel.append(row);
+      }
     }else if(mode==='staff'){
       if(state.identity){
         panel.append(node('p','This named demo account cannot open other workspaces.'));
@@ -205,7 +257,7 @@
       panel.append(node('h3','Support tickets'));
       if(!selected.tickets.length)panel.append(node('p','No tickets in this workspace.'));
       for(const item of selected.tickets){
-        const card=node('article',null,'account-card');card.append(node('h3','#'+item.id+' · '+(topics[item.topic]||'Sample support')),node('p',item.status));
+        const card=node('article',null,'account-card');card.append(node('h3','#'+item.id+' · '+(topics[item.topic]||'Sample support')),node('p',item.status));if(item.request_id)card.append(node('small','Linked request #'+item.request_id));
         if(item.status==='open')card.append(button('Add sample reply',()=>action('ticket-reply',item.id)),button('Close sample ticket',()=>action('ticket-close',item.id)));
         panel.append(card);
       }
@@ -244,18 +296,39 @@
       trigger.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();location.hash='#/addfunds';},true);
     }
   }
+  function syncIdentity(){
+    const name=document.querySelector('[data-account-name]'),mail=document.querySelector('#accountModule .account-address'),avatar=document.querySelector('#accountModule .account-avatar');
+    const display=state?.identity?.name||'Guest workspace',description=state?.identity?'Named fictional account':'Private staging · sample session';
+    if(name&&name.textContent!==display)name.textContent=display;
+    if(mail&&mail.textContent!==description)mail.textContent=description;
+    const initials=state?.identity?'DA':'GW';if(avatar&&avatar.textContent!==initials)avatar.textContent=initials;
+  }
+  function syncTheme(){
+    if(!document.documentElement)return;
+    const pref=state?.preferences?.theme;
+    const dark=pref==='dark'||(pref==='system'&&typeof matchMedia==='function'&&matchMedia('(prefers-color-scheme: dark)').matches);
+    if(pref&&document.documentElement.dataset.theme!==(dark?'dark':'light'))document.documentElement.dataset.theme=dark?'dark':'light';
+    for(const id of ['theme','studioTheme','skyProfileTheme']){
+      const control=document.querySelector('#'+id);if(!control)continue;
+      if(pref)control.setAttribute('aria-pressed',String(dark));
+      if(!control.dataset.airThemeWired){
+        control.dataset.airThemeWired='true';
+        control.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();if(state?.preferences)refresh({action:'preferences',...state.preferences,theme:document.documentElement.dataset.theme==='dark'?'light':'dark'});},true);
+      }
+    }
+  }
   function syncNotice(){
     const hero=document.querySelector('#hero');if(!hero)return;
     let notice=document.querySelector('#airLabNotice');
     if(!notice&&state?.notice?.text){notice=node('aside',null,'panel account-card');notice.id='airLabNotice';notice.setAttribute('role','status');hero.after(notice);}
     if(notice){const text=state?.notice?.text||'';if(notice.textContent!==text)notice.textContent=text;notice.hidden=!text;}
   }
-  function renderAll(){panels().forEach(render);syncHeader();syncNotice();}
+  function renderAll(){panels().forEach(render);syncHeader();syncIdentity();syncTheme();syncNotice();}
   function mount(){
-    syncHeader();syncNotice();
+    syncHeader();syncIdentity();syncTheme();syncNotice();
     const a=document.querySelector('#accountModule');
     const s=document.querySelector('[data-screen="support"]');
-    for(const [target,mode] of [[a,'account'],[s,'tickets'],[document.querySelector('[data-screen="services"]'),'catalog'],[document.querySelector('[data-screen="order"]'),'requests'],[document.querySelector('[data-screen="orders"]'),'history'],[document.querySelector('[data-screen="analytics"]'),'report'],[document.querySelector('[data-screen="bulk"]'),'bulk'],[document.querySelector('[data-screen="wallet"]'),'wallet'],[document.querySelector('[data-screen="admin"]'),'staff']]){
+    for(const [target,mode] of [[a,'account'],[s,'tickets'],[document.querySelector('[data-screen="services"]'),'catalog'],[document.querySelector('[data-screen="order"]'),'requests'],[document.querySelector('[data-screen="orders"]'),'history'],[document.querySelector('[data-screen="analytics"]'),'report'],[document.querySelector('[data-screen="bulk"]'),'bulk'],[document.querySelector('[data-screen="wallet"]'),'wallet'],[document.querySelector('[data-screen="admin"]'),'staff'],[document.querySelector('[data-screen="notifications"]'),'inbox']]){
       if(!target||target.hidden||target.querySelector('[data-air-server-panel]'))continue;
       const card=node('section',null,'account-card panel');
       card.dataset.airServerPanel=mode;card.setAttribute('aria-label','Server-backed staging test');
@@ -273,5 +346,5 @@
   let scheduled=false;
   const observer=new MutationObserver(()=>{if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;mount();});});
   observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
-  window.addEventListener('hashchange',mount);mount();
+  window.addEventListener('hashchange',mount);if(typeof matchMedia==='function')matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',syncTheme);mount();
 })();
