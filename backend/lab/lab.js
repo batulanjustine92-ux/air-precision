@@ -15,6 +15,7 @@
     let data; try{data=await r.json();}catch{throw Error('Server returned an unexpected response.');}
     if(!r.ok||data.mode!=='synthetic-only')throw Error(data.error||'Staging request failed.');
     state=data;failure='';if(action?.action==='creative-create'&&data.receipt)lastSaved=data.receipt;
+    if(action?.action?.startsWith('identity-')){lastSaved=null;pendingCreative=null;pendingCredit=null;}
   }
   async function refresh(action){
     if(loading||mutation)return;
@@ -45,6 +46,29 @@
     }
     if(!state){panel.append(button('Connect to staging',()=>refresh()));return;}
     if(mode==='account'){
+      const identity=node('section',null,'account-card');
+      identity.append(node('h3','Demo sign-in'),node('p','Separate named workspaces keep sample requests and credits available across browser sessions. Use a fictional username and password only.'));
+      function input(label,type,autocomplete){
+        const wrap=node('label',label),el=node('input',null,'control');el.type=type;el.autocomplete=autocomplete;el.required=true;
+        if(type==='password'){el.minLength=12;el.maxLength=72;}else{el.placeholder='demo-alex';el.maxLength=29;el.pattern='demo-[a-z0-9-]{3,24}';}
+        wrap.append(el);return [wrap,el];
+      }
+      if(!state.identity){
+        identity.append(node('p','Guest sample workspace · saved records stay in this browser session.'));
+        const form=node('form');
+        const [un,user]=input('Demo username','text','off'),[pw,pass]=input('Fictional password','password','current-password');
+        function submit(mode){if(!form.reportValidity())return;const action={action:mode,username:user.value,password:pass.value};pass.value='';refresh(action);}
+        form.append(un,pw,button('Sign in to demo account',()=>submit('identity-login'),'primary'),button('Create separate demo account',()=>submit('identity-register')));
+        form.onsubmit=e=>{e.preventDefault();submit('identity-login');};identity.append(form);
+      }else{
+        identity.append(node('strong','Signed in as '+state.identity.name),node('p','Your guest sample records have not been moved or deleted.'));
+        identity.append(button('Sign out to guest workspace',()=>refresh({action:'identity-logout'})));
+        const form=node('form');
+        const [a,current]=input('Current fictional password','password','current-password'),[b,next]=input('New fictional password','password','new-password');
+        function change(){if(!form.reportValidity())return;const action={action:'identity-password',current:current.value,next:next.value};current.value=next.value='';refresh(action);}
+        form.append(a,b,button('Change demo password',change));form.onsubmit=e=>{e.preventDefault();change();};identity.append(form);
+      }
+      panel.append(identity);
       const f=node('form');
       const [theme,ts]=select('Theme',{system:'System',light:'Porcelain',dark:'Midnight'},state.preferences.theme);
       const [currency,cs]=select('Currency',{PHP:'PHP',USD:'USD',EUR:'EUR',JPY:'JPY',TWD:'TWD'},state.preferences.currency);
