@@ -1,0 +1,9 @@
+# Private Air staging workspace
+
+The public Air Precision HTML remains unchanged, including its offline demo. The lab entry point loads that same reviewed interface and adds clearly marked server-backed sample account preferences and ticket controls to the existing Account and Tickets pages. The private lab is **only for synthetic records**. It does not implement real user login, real ticket messaging, payment operations, provider delivery, or production API keys.
+
+Build with `python3 scripts/build_lab.py`. Deployment copies only the four resulting air-lab web files into the existing web-only staging-deploy branch, preserving the approved root preview.
+
+Before testing, protect **only** the air-lab subdirectory using DirectAdmin Password Protected Directories; keep your personal credentials in your browser, never in GitHub or chat. The PHP guards require HTTPS, the exact Air staging hostname, and server-verified Basic authentication (AUTH_TYPE and REMOTE_USER). If the server does not expose these, the lab fails closed; do not weaken this check. Never configure Basic credentials in source control. The API uses dedicated secure session cookies, same-origin JSON, CSRF validation, fixed demo values, bounded request frequency and private per-session databases outside the web root. Inactive synthetic databases are eligible for cleanup after 24 hours.
+
+Host test after directory protection: open /air-lab/, navigate to Account, save different sample preferences and reload the page. In Tickets, create one sample ticket, add its fixture response, close it, and reload. The stored ticket status/timeline should return from the backend. The public preview stays offline. Repeat in a new private browsing session; it must not receive the other session's database. Test the unauthenticated URL and API before entering any data; they should fail closed. No production integration until a separate authentication and security review.
