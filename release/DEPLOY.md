@@ -72,3 +72,20 @@ Customer screens no longer contain a visible admin shortcut, including when the 
 Customer pages retain warm porcelain styling. Admin receives a cooler operational palette and denser KPI treatment, with the same identity mark. The approved brand glyph sits beside the mobile menu. The marquee has a plain text label. Favicon SVG and PNG fallback/touch icon are included, using the approved Air mark. Entry HTML references content-hash-versioned assets.
 
 Upgrade existing v6 staging by replacing only `public/index.html`, `public/admin.html`, `public/air.css`, `public/air.js`, `public/favicon.svg`, and `public/favicon.png`. Back up replaced files privately; no SQLite, configuration, PHP API, private layer, or provider modification is required. Keep both files and directory protection intact.
+
+## v8 consolidated private administration (schema v5)
+
+This is a protected sandbox release, not production activation. It builds on the v7 privacy and branding behavior, including separate `admin.html`, staff-role server authorization, and no customer-visible admin shortcut. New modules:
+
+- Accounts directory: owner-only paginated filters, scoped record details, display-name correction, private notes, customer/operator access and session revocation. Existing owner is protected. Current email/password authentication remains; MFA is not configured.
+- Operations desk: owner/operator filtered orders, support and tasks; enabled verified staff assignment, internal notes, safe atomic bulk start/close and optimistic concurrency controls. No bulk cancellation/refund or external fulfillment.
+- Catalog organization/rates: rename/order the three existing stable category groups, service ordering, confirmed atomic batch rate changes, rate history, private customer rates. No historical order price changes. Customer-specific changes invalidate unsubmitted quotes.
+- Finance: owner-only scoped ledger, reconciliation, audit views, safe CSV, fixed payment-reference display labels and append-only, capped, explicitly fictional demo adjustments. Payment labels do not activate actual gateways or change the existing payment gate.
+- Business profile and brand: public identity fields, small canonicalized PNG logo/favicon, audience-scoped drafts, preview, start/expiry, explicit publish and archive. No emails or messages are sent. Existing notes are preserved as members-only notices.
+- Promotions/referrals: fictional coupon credits and referred-account attribution, unique claims, usage caps, UTC expiration, owner-reviewed sample rewards after completed creative work, no live transfers or payouts. Server refuses these credits outside sandbox.
+
+The additive schema 5 migration preserves existing account, service, order, ledger, ticket and announcement data. It supports schema 1–4 only after backup and rejects unrelated databases. Repeat migration at schema 5 exits without mutation. Existing private config, owner credentials, database and directory protection must remain unchanged.
+
+For the established **air-staging.suavetaps.xyz** installation, fetch the exact verified release-candidate commit with the existing read-only GitHub deploy key, then extract and execute that commit's `release/upgrade-staging.sh` with the 40-character SHA. The script refuses any non-sandbox or wrong-origin config, checks PHP 8.2+ and PDO SQLite, stages/lints exact code, saves an independent private SQLite backup and replaced files, migrates the existing database, integrity-checks it, installs private files (App.php last), then public assets (entry HTML last). It never overwrites config.php, api.php, existing credentials, .htaccess, or production files. Keep the reported private backup directory. If it stops, do not rerun a destructive reinstall: inspect the error and backup first.
+
+Do not switch to production or change merchant/provider credentials while reviewing v8. Real payment adapters, payout processing, provider-specific legitimate fulfillment, MFA, and independent authenticated hosting acceptance remain separate production gates. No artificial-engagement connector was imported from the legacy reference.
