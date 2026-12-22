@@ -18,10 +18,11 @@ trait AirAdminRewards {
     public function adminRewards(string $action,array $p,array $u):array {
         $this->rewardsSandbox();$uid=(int)$u['id'];
         if(str_starts_with($action,'adm_rewards_'))$this->owner($u);else $this->rewardsCustomer($u);
-        if($action==='adm_rewards_list')return [
-            'coupons'=>$this->rows('SELECT c.*, (SELECT COUNT(*) FROM air_coupon_claims q WHERE q.coupon_id=c.id) AS redeemed FROM air_coupons c ORDER BY c.id DESC LIMIT 100'),
-            'referrals'=>$this->rows("SELECT r.*,a.name AS referrer_name,b.name AS customer_name,EXISTS(SELECT 1 FROM requests o WHERE o.user_id=r.customer_id AND o.state='complete') AS completed FROM air_referrals r JOIN users a ON a.id=r.referrer_id JOIN users b ON b.id=r.customer_id ORDER BY r.id DESC LIMIT 100")
-        ];
+        if($action==='adm_rewards_list'){
+            $c=$this->adminWindow($p,'coupons','air_coupons c','c.*,(SELECT COUNT(*) FROM air_coupon_claims q WHERE q.coupon_id=c.id) AS redeemed','c.id DESC',['c.code','CAST(c.id AS TEXT)']);
+            $r=$this->adminWindow($p,'referrals','air_referrals r JOIN users a ON a.id=r.referrer_id JOIN users b ON b.id=r.customer_id',"r.*,a.name AS referrer_name,b.name AS customer_name,EXISTS(SELECT 1 FROM requests o WHERE o.user_id=r.customer_id AND o.state='complete') AS completed",'r.id DESC',['a.name','b.name','r.state','CAST(r.id AS TEXT)']);
+            return ['coupons'=>$c['rows'],'referrals'=>$r['rows'],'windows'=>['coupons'=>$c['meta'],'referrals'=>$r['meta']]];
+        }
         if($action==='adm_rewards_create'){
             $code=$this->rewardCode($p);$amount=$this->num($p,'amount',100,100000);$limit=$this->num($p,'usage_limit',1,1000);$exp=$this->rewardExpiry($p);
             return $this->txn(function()use($code,$amount,$limit,$exp,$uid){

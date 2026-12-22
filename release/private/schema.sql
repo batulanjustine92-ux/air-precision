@@ -256,4 +256,4 @@ CREATE TABLE IF NOT EXISTS air_referrals(
 );
 
 CREATE TABLE IF NOT EXISTS support_contacts(channel TEXT PRIMARY KEY CHECK(channel IN ('telegram','facebook','messenger')),url TEXT NOT NULL CHECK(length(url) BETWEEN 1 AND 240));
-PRAGMA user_version=5;
+PRAGMA user_version=6;

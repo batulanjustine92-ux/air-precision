@@ -111,7 +111,7 @@ trait AirAdminBrand {
     public function adminBrand(string $action,array $p,array $u):array {
         $this->owner($u);$this->brandNeedSchema();$actor=(int)$u['id'];
         if($action==='adm_brand_get'){
-            return ['branding'=>$this->brandPublic(),'broadcasts'=>array_map(fn($r)=>$this->brandBroadcastStatus($r),$this->rows('SELECT id,title,body,state,audience,starts_at,expires_at,created_at,updated_at FROM adm_broadcasts ORDER BY id DESC LIMIT 200')),'server_now'=>time()];
+            $window=$this->adminWindow($p,'broadcasts','adm_broadcasts b','b.id,b.title,b.body,b.state,b.audience,b.starts_at,b.expires_at,b.created_at,b.updated_at','b.id DESC',['b.title','b.body','b.state','b.audience','CAST(b.id AS TEXT)']);return ['branding'=>$this->brandPublic(),'broadcasts'=>array_map(fn($r)=>$this->brandBroadcastStatus($r),$window['rows']),'windows'=>['broadcasts'=>$window['meta']],'server_now'=>time()];
         }
         if($action==='adm_brand_save'){
             $this->brandFields($p,['display_name','tagline','description','legal_name','public_email']);

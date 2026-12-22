@@ -38,8 +38,9 @@ trait AirAdminFinance {
             'state'=>$this->select($p+['state'=>''],'state',['','pending','approved','rejected']),
             'reference'=>$this->financeOptionalText($p,'reference',80),
             'audit_action'=>$this->financeOptionalText($p,'audit_action',80),
-            'page'=>$this->num($p+['page'=>1],'page',1,100000)
+            'page'=>$this->num($p+['page'=>1],'page',1,100000),'page_size'=>$this->num($p+['page_size'=>20],'page_size',20,100)
         ];
+        if(!in_array($f['page_size'],[20,50,100],true))throw new AirError('Choose 20, 50 or 100 records per page');
         if($f['from']!==''&&$f['to']!==''&&$f['from']>$f['to'])throw new AirError('From date must not follow To date');
         return $f;
     }
@@ -120,9 +121,9 @@ trait AirAdminFinance {
     }
     private function financeQuery(array $p):array {
         $f=$this->financeFilters($p);$section=$this->select($p+['section'=>'ledger'],'section',['ledger','payments','orphans','audit','adjustments']);
-        $window=$this->financeRead($section,$f,100,($f['page']-1)*100);
+        $size=$f['page_size'];$window=$this->financeRead($section,$f,$size,($f['page']-1)*$size);$pages=max(1,(int)ceil($window['total']/$size));if($f['page']>$pages){$f['page']=$pages;$window=$this->financeRead($section,$f,$size,($pages-1)*$size);}
         return ['mode'=>$this->config['mode']??'disabled','payment_enabled'=>($this->config['mode']??'')==='sandbox'||($this->config['manual_payment_enabled']??false),
-            'methods'=>$this->financeMethods(),'scope'=>$f,'section'=>$section,'page_size'=>100,'total'=>$window['total'],'rows'=>$window['rows'],
+            'methods'=>$this->financeMethods(),'scope'=>$f,'section'=>$section,'page_size'=>$size,'total'=>$window['total'],'rows'=>$window['rows'],
             'rollforward'=>$this->financeRollforward($f),'reconciliation'=>$this->financeReconciliation($f)];
     }
     private function financeCsvValue(mixed $v):string {

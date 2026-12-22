@@ -79,7 +79,7 @@ try{
  $T('migration_idempotent',function()use($app){$count=(int)$app->row('SELECT COUNT(*) AS n FROM admin_finance_adjustments')['n'];$app->db->exec(file_get_contents(__DIR__.'/../private/migration-5.sql'));return (int)$app->row('SELECT COUNT(*) AS n FROM admin_finance_adjustments')['n']===$count;});
  $app->write("WITH RECURSIVE fixture(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM fixture WHERE n<1001) INSERT INTO ledger(user_id,kind,amount,reference) SELECT ?,'sandbox_credit',1,'bulk-report-fixture:'||n FROM fixture",[$other]);
  $T('export_limit_denies_unbounded',fn()=>$deny(fn()=>$export(['account'=>$other]),413));
- $T('paged_rows',fn()=>$query(['account'=>$other,'page'=>2])['total']===1002&&count($query(['account'=>$other,'page'=>2])['rows'])===100);
+ $T('paged_rows',fn()=>$query(['account'=>$other,'page'=>2,'page_size'=>100])['total']===1002&&count($query(['account'=>$other,'page'=>2,'page_size'=>100])['rows'])===100&&count($query(['account'=>$other,'page'=>2])['rows'])===20);
  $T('no_foreign_key_violation',fn()=>$app->db->query('PRAGMA foreign_key_check')->fetch()===false);
  unset($app,$prod);
 }finally{@unlink($path);}

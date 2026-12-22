@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Ari, a porcelain cloud pebble with a folded Air crest">
+ <defs>
+  <linearGradient id="shell" x1="0" y1="0" x2=".78" y2="1"><stop stop-color="#fffdfa"/><stop offset=".49" stop-color="#f2f8fc"/><stop offset="1" stop-color="#b6cada"/></linearGradient>
+  <linearGradient id="crest" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fcff"/><stop offset="1" stop-color="#8daec5"/></linearGradient>
+  <linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#648ca9"/><stop offset="1" stop-color="#315672"/></linearGradient>
+  <radialGradient id="cheek"><stop stop-color="#e7bbad" stop-opacity=".7"/><stop offset="1" stop-color="#e7bbad" stop-opacity="0"/></radialGradient>
+ </defs>
+ <ellipse cx="60" cy="103" rx="35" ry="5.5" fill="#25445b" opacity=".13"/>
+ <path d="M27 81c-4 6-4 14 5 18 6 2 13-1 16-8m45-10c4 6 4 14-5 18-6 2-13-1-16-8" fill="url(#base)" stroke="#43647e" stroke-width="1.5" stroke-linecap="round"/>
+ <path d="M21 46C23 23 41 13 62 15c25 1 40 17 40 40v17c0 19-17 29-42 29S20 91 20 73c0-10-1-16 1-27Z" fill="url(#shell)" stroke="#94aec2" stroke-width="1.2"/>
+ <path d="M25 39C35 20 53 15 71 17c15 2 26 10 30 22" fill="none" stroke="#fff" stroke-width="3.5" opacity=".72" stroke-linecap="round"/>
+ <path d="M31 35c10-13 27-17 42-16 6 0 13 3 17 5-13 1-22 5-29 11-11-3-21-3-30 0Z" fill="url(#crest)" stroke="#a5bac9" stroke-width="1.1" stroke-linejoin="round"/>
+ <path d="M31 35c8 2 20 6 30 11 10-5 20-10 29-12M39 44l22 11 20-10" fill="none" stroke="#7da0b8" stroke-width="1.5" opacity=".9" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="35" cy="73" r="11" fill="url(#cheek)"/><circle cx="85" cy="73" r="11" fill="url(#cheek)"/>
+ <g class="ari-eyes" fill="#243e54"><ellipse cx="45" cy="65" rx="4.7" ry="7.4"/><ellipse cx="76" cy="65" rx="4.7" ry="7.4"/><circle cx="43.6" cy="62.5" r="1.5" fill="#fff"/><circle cx="74.6" cy="62.5" r="1.5" fill="#fff"/></g>
+ <path d="M56 77q4.5 4.5 9 0" fill="none" stroke="#3e627d" stroke-width="2" stroke-linecap="round"/>
+ <path d="M26 78q0 10 7 13M94 78q0 10-7 13" stroke="#e7f1f7" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+ <path d="M55 97h10" stroke="#779caf" stroke-width="1.4" opacity=".7" stroke-linecap="round"/>
+</svg>

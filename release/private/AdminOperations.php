@@ -36,7 +36,7 @@ trait AirAdminOperations {
     }
     private function admOpsPaging(array $p): array {
         return [$this->num(['page'=>$p['page']??1],'page',1,100000000),
-                $this->num(['page_size'=>$p['page_size']??20],'page_size',1,50)];
+                $this->num(['page_size'=>$p['page_size']??20],'page_size',1,100)];
     }
     private function admOpsList(array $p,array $u): array {
         $kind=$this->select($p,'kind',['orders','tickets','tasks']);

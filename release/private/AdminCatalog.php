@@ -45,12 +45,14 @@ trait AirAdminCatalog {
     public function adminCatalog(string $action,array $p,array $u):array {
         $this->owner($u);$uid=(int)$u['id'];
         if($action==='adm_catalog_get'){
-            return ['categories'=>$this->rows('SELECT * FROM catalog_categories ORDER BY sort_order,category'),
-                    'services'=>$this->adminCatalogRows(),
-                    'history'=>$this->rows("SELECT h.*,s.name FROM catalog_price_history h JOIN services s ON s.id=h.service_id ORDER BY h.id DESC LIMIT 150"),
-                    'customers'=>$this->rows("SELECT id,name FROM users WHERE role='customer' AND active=1 AND verified_at IS NOT NULL ORDER BY id DESC LIMIT 200"),
-                    'customer_rates'=>$this->rows("SELECT c.*,s.name AS service_name,s.version,u.name AS customer_name FROM catalog_customer_rates c JOIN services s ON s.id=c.service_id JOIN users u ON u.id=c.user_id ORDER BY c.user_id,c.service_id LIMIT 500"),
-                    'customer_history'=>$this->rows("SELECT h.*,s.name AS service_name FROM catalog_customer_rate_history h JOIN services s ON s.id=h.service_id ORDER BY h.id DESC LIMIT 100")];
+            $lists=[
+              'services'=>$this->adminWindow($p,'services','services s JOIN catalog_categories c ON c.category=s.category LEFT JOIN catalog_service_order o ON o.service_id=s.id','s.*,c.display_name AS category_label,COALESCE(o.sort_order,100) AS sort_order,COALESCE(o.version,0) AS order_version','c.sort_order,c.category,COALESCE(o.sort_order,100),s.name,s.id',['s.name','CAST(s.id AS TEXT)','c.display_name']),
+              'history'=>$this->adminWindow($p,'history','catalog_price_history h JOIN services s ON s.id=h.service_id','h.*,s.name','h.id DESC',['s.name','CAST(h.service_id AS TEXT)']),
+              'customers'=>$this->adminWindow($p,'customers','users u','u.id,u.name','u.id DESC',['u.name','CAST(u.id AS TEXT)'],"u.role='customer' AND u.active=1 AND u.verified_at IS NOT NULL"),
+              'customer_rates'=>$this->adminWindow($p,'customer_rates','catalog_customer_rates c JOIN services s ON s.id=c.service_id JOIN users u ON u.id=c.user_id','c.*,s.name AS service_name,s.version,u.name AS customer_name','c.user_id,c.service_id',['s.name','u.name','CAST(c.user_id AS TEXT)','CAST(c.service_id AS TEXT)']),
+              'customer_history'=>$this->adminWindow($p,'customer_history','catalog_customer_rate_history h JOIN services s ON s.id=h.service_id','h.*,s.name AS service_name','h.id DESC',['s.name','CAST(h.user_id AS TEXT)','CAST(h.service_id AS TEXT)'])
+            ];
+            $out=['categories'=>$this->rows('SELECT * FROM catalog_categories ORDER BY sort_order,category'),'windows'=>[]];foreach($lists as $key=>$v){$out[$key]=$v['rows'];$out['windows'][$key]=$v['meta'];}return $out;
         }
         if($action==='adm_catalog_category'){
             $category=$this->select($p,'category',['Content','Design','Strategy']);$name=$this->value($p,'display_name',1,60);$sort=$this->num($p,'sort_order',0,9999);$version=$this->num($p,'version',1,PHP_INT_MAX);

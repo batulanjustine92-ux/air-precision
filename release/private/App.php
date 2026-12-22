@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/CreativeRenderer.php';
+require_once __DIR__.'/AirProviderExercise.php';
 require_once __DIR__.'/AdminAccounts.php';
 require_once __DIR__.'/AdminOperations.php';
 require_once __DIR__.'/AdminCatalog.php';
@@ -9,7 +10,7 @@ require_once __DIR__.'/AdminBrand.php';
 require_once __DIR__.'/AdminRewards.php';
 final class AirError extends RuntimeException { public function __construct(string $m,public int $status=400){parent::__construct($m);} }
 final class AirApp {
-    use AirAdminAccounts, AirAdminOperations, AirAdminCatalog, AirAdminFinance, AirAdminBrand, AirAdminRewards;
+    use AirProviderExercise, AirAdminAccounts, AirAdminOperations, AirAdminCatalog, AirAdminFinance, AirAdminBrand, AirAdminRewards;
     public PDO $db;
     public function __construct(public array $config,private ?Closure $renderTransport=null){
         $this->db=new PDO('sqlite:'.$config['db'],null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
@@ -193,11 +194,55 @@ final class AirApp {
         $this->assertRequestsOpen();if($n>(int)$this->settings()['max_items'])throw new AirError('Quantity exceeds current workspace limit',409);$svc=$this->row('SELECT * FROM services WHERE id=? AND enabled=1',[$s]);if(!$svc||(int)$svc['version']!==$version)throw new AirError('Catalog changed; review quote again',409);$effective=$this->effectiveCatalogPrice($uid,$s,(int)$svc['price']);$total=$effective*$n;if($this->balance($uid)<$total)throw new AirError('Insufficient available balance',409);
         $this->write('INSERT INTO requests(user_id,service_id,service_name,units,unit_price,total,brief,request_key) VALUES(?,?,?,?,?,?,?,?)',[$uid,$s,$svc['name'],$n,$effective,$total,$brief,$key]);$id=$this->id();$this->write("INSERT INTO ledger(user_id,kind,amount,reference) VALUES(?,'reservation',?,?)",[$uid,-$total,'request:'.$id]);$this->write("INSERT INTO request_events(request_id,actor_id,kind,body) VALUES(?,?,'submitted','Request received')",[$id,$uid]);$this->log($uid,'submit','request',$id);return ['id'=>$id];
     }
+    /** Owner modules call with fixed internal SQL only; caller-supplied text is bound. */
+    private function adminWindow(array $p,string $key,string $from,string $cols,string $order,array $search,string $where='1=1',array $args=[]):array {
+        $windows=$p['windows']??[];if(!is_array($windows))throw new AirError('Invalid list windows');$w=$windows[$key]??[];if(!is_array($w))throw new AirError('Invalid list window');
+        $size=$this->num($w+['size'=>20],'size',20,100);if(!in_array($size,[20,50,100],true))throw new AirError('Choose 20, 50 or 100 records per page');
+        $page=$this->num($w+['page'=>1],'page',1,1000000);$query=$this->value($w+['query'=>''],'query',0,120);
+        if($query!==''&&$search){$where.=' AND ('.implode(' OR ',array_map(fn($x)=>'instr(lower('.$x.'),lower(?))>0',$search)).')';foreach($search as $_)$args[]=ltrim($query,'#');}
+        $fromSql=' FROM '.$from.' WHERE '.$where;$total=(int)$this->row('SELECT COUNT(*) n'.$fromSql,$args)['n'];$pages=max(1,(int)ceil($total/$size));$page=min($pages,$page);
+        return ['rows'=>$this->rows('SELECT '.$cols.$fromSql.' ORDER BY '.$order.' LIMIT '.$size.' OFFSET '.(($page-1)*$size),$args),'meta'=>['page'=>$page,'size'=>$size,'pages'=>$pages,'total'=>$total,'query'=>$query]];
+    }
+    /** Bounded, indexed record windows. Lists are scoped on the server, not sliced from a cached dashboard. */
+    private function recordWindow(array $u,array $p):array {
+        $kind=$this->select($p,'kind',['orders','tickets','ledger','deposits','catalog','staff_orders','staff_tickets','staff_deposits','staff_audit','staff_accounts','staff_catalog']);
+        $uid=(int)$u['id'];$page=$this->num($p+['page'=>1],'page',1,1000000);
+        $size=$this->num($p+['page_size'=>20],'page_size',20,100);if(!in_array($size,[20,50,100],true))throw new AirError('Choose 20, 50 or 100 records per page');
+        $q=$this->value($p+['query'=>''],'query',0,120);$state=$this->value($p+['state'=>'all'],'state',1,40);
+        $date=function(string $name)use($p){$s=$p[$name]??'';if($s==='')return '';if(!is_string($s)||!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$s))throw new AirError('Invalid date');$d=DateTimeImmutable::createFromFormat('!Y-m-d',$s,new DateTimeZone('UTC'));if(!$d||$d->format('Y-m-d')!==$s)throw new AirError('Invalid date');return $s;};
+        $from=$date('from');$to=$date('to');if($from!==''&&$to!==''&&$from>$to)throw new AirError('Choose a valid date period');
+        $staff=str_starts_with($kind,'staff_');if($staff)$this->staff($u);if(in_array($kind,['staff_deposits','staff_audit','staff_accounts','staff_catalog'],true))$this->owner($u);
+        $k=$staff?substr($kind,6):$kind;$where=[];$args=[];$search=[];$states=[];$stateExpr='';$dateExpr='r.created_at';
+        $account=$staff&&$u['role']==='owner'?'r.user_id,':'';
+        if($k==='orders'){$table='requests r';$cols='r.id,'.$account.'r.service_name,r.units,'.($staff&&$u['role']!=='owner'?'NULL AS total,':'r.total,').'r.state,r.created_at';$search=['CAST(r.id AS TEXT)','r.service_name'];$states=['submitted','in_progress','delivered','revision','complete','cancelled'];$stateExpr='r.state';}
+        elseif($k==='tickets'){$table='tickets r';$cols='r.id,'.$account.'r.subject,r.request_id,r.state,r.created_at';$search=['CAST(r.id AS TEXT)','r.subject'];$states=['open','closed'];$stateExpr='r.state';}
+        elseif($k==='ledger'){$table='ledger r';$cols='r.id,r.kind,r.amount,r.reference,r.created_at';$search=['CAST(r.id AS TEXT)','r.kind','r.reference'];$states=['sandbox_credit','manual_credit','reservation','release','refund'];$stateExpr='r.kind';}
+        elseif($k==='deposits'){$table='deposits r';$cols='r.id,'.$account.($staff?'r.payment_ref,':'').'r.amount,r.state,r.created_at';$search=['CAST(r.id AS TEXT)'];if($staff)$search[]='r.payment_ref';$states=['pending','approved','rejected'];$stateExpr='r.state';}
+        elseif($k==='audit'){$table='audit r';$cols='r.id,r.actor_id,r.action,r.entity,r.entity_id,r.created_at';$search=['CAST(r.id AS TEXT)','r.action','r.entity','CAST(r.actor_id AS TEXT)'];}
+        elseif($k==='accounts'){$table='users r';$cols='r.id,r.name,r.role,r.active,r.verified_at,r.created_at';$search=['CAST(r.id AS TEXT)','r.name','r.role'];$states=['customer','operator','owner'];$stateExpr='r.role';}
+        else{$table='services r JOIN catalog_categories c ON c.category=r.category LEFT JOIN catalog_service_order o ON o.service_id=r.id';$cols='r.id,r.name,r.description,r.category,r.price,r.enabled,r.version,c.display_name AS category_label';$search=['CAST(r.id AS TEXT)','r.name','r.description','c.display_name'];$states=['Content','Design','Strategy'];$stateExpr='r.category';$dateExpr='';}
+        if(!$staff&&$k!=='catalog'){$where[]='r.user_id=?';$args[]=$uid;}
+        if(!$staff&&$k==='catalog')$where[]='r.enabled=1';
+        if($state!=='all'){if(!in_array($state,$states,true))throw new AirError('Invalid record filter');$where[]=$stateExpr.'=?';$args[]=$state;}
+        if($q!==''){$term=ltrim($q,'#');$where[]='('.implode(' OR ',array_map(fn($v)=>'instr(lower('.$v.'),lower(?))>0',$search)).')';foreach($search as $_)$args[]=$term;}
+        if($dateExpr){if($from!==''){$where[]=$dateExpr.'>=?';$args[]=$from.' 00:00:00';}if($to!==''){$where[]=$dateExpr.'<=?';$args[]=$to.' 23:59:59';}}
+        elseif($from!==''||$to!=='')throw new AirError('Date filter is unavailable for catalog');
+        $predicate=$where?' WHERE '.implode(' AND ',$where):'';
+        $n=(int)$this->row('SELECT COUNT(*) n FROM '.$table.$predicate,$args)['n'];$pages=max(1,(int)ceil($n/$size));$page=min($page,$pages);
+        $order=$k==='catalog'?'c.sort_order,c.category,COALESCE(o.sort_order,100),r.name,r.id':'r.id DESC';
+        $rows=$this->rows('SELECT '.$cols.' FROM '.$table.$predicate.' ORDER BY '.$order.' LIMIT '.$size.' OFFSET '.(($page-1)*$size),$args);
+        if(!$staff&&$k==='catalog')foreach($rows as &$r){$r['price']=$this->effectiveCatalogPrice($uid,(int)$r['id'],(int)$r['price']);}unset($r);
+        // Operator order queues need a total for order detail parity, but never receive wallet or financial history.
+        return ['kind'=>$kind,'rows'=>$rows,'page'=>$page,'page_size'=>$size,'pages'=>$pages,'total'=>$n];
+    }
+
     public function dispatch(string $action,array $p):array{
         if($action==='session')return ['user'=>$this->user(),'csrf'=>$_SESSION['csrf'],'mode'=>$this->config['mode'],'settings'=>$this->settings(),'support_contacts'=>$this->supportContacts(),'branding'=>$this->brandPublic(),'announcements'=>$this->activeBroadcasts($this->user()),'finance_display'=>$this->adminFinanceDisplay(),'insights'=>$this->insights($this->user()!==null||(int)$this->settings()['public_catalog']===1),'faq'=>$this->publicFaq(),'public_reviews'=>$this->publishedReviews(),'public_services'=>(int)$this->settings()['public_catalog']?$this->organizedServices(true):[],'manual_payment'=>$this->config['mode']==='sandbox'||$this->config['manual_payment_enabled'],'payment_instructions'=>$this->config['mode']==='sandbox'?'Fictional payment reference only. Do not send money.':($this->user()?$this->config['payment_instructions']:''),'policy_url'=>$this->config['policy_url'],'privacy_url'=>$this->config['privacy_url']];
         if($action==='service_insights'){$this->throttle('insights',(string)($_SERVER['REMOTE_ADDR']??'local'),60,60);return ['insights'=>$this->insights($this->user()!==null||(int)$this->settings()['public_catalog']===1),'faq'=>$this->publicFaq()];}
         if(in_array($action,['login','register','forgot','resend','verify','reset'],true))return $this->auth($action,$p);
         $u=$this->mustUser();$uid=(int)$u['id'];$this->throttle('user',$uid.'',180,60);
+        if($action==='records_page')return $this->recordWindow($u,$p);
+        if(str_starts_with($action,'exercise_'))return $this->providerExercise($action,$p,$u);
         if(str_starts_with($action,'adm_accounts_'))return $this->adminAccounts($action,$p,$u);
         if(str_starts_with($action,'adm_operations_'))return $this->adminOperations($action,$p,$u);
         if(str_starts_with($action,'adm_catalog_'))return $this->adminCatalog($action,$p,$u);

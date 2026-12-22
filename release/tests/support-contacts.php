@@ -27,7 +27,7 @@ try{
  foreach($bad as $i=>[$key,$value])$test('reject_'.$i,fn()=>$deny(fn()=>$app->dispatch('support_contacts_save',array_replace($good,[$key=>$value])))&&!$exists());
  $test('unknown_fields_rejected',fn()=>$deny(fn()=>$app->dispatch('support_contacts_save',$good+['extra'=>'https://evil.test']))&&!$exists());
  $test('missing_fields_rejected',fn()=>$deny(fn()=>$app->dispatch('support_contacts_save',['telegram'=>$good['telegram']]))&&!$exists());
- $test('owner_save_creates_optional_table',fn()=>$app->dispatch('support_contacts_save',$good)['ok']&&$exists()&&$app->dispatch('settings_get',[])['support_contacts']===$good&&(int)$app->db->query('PRAGMA user_version')->fetchColumn()===5);
+ $test('owner_save_creates_optional_table',fn()=>$app->dispatch('support_contacts_save',$good)['ok']&&$exists()&&$app->dispatch('settings_get',[])['support_contacts']===$good&&(int)$app->db->query('PRAGMA user_version')->fetchColumn()===6);
  $test('public_session_exposes_only_safe_public_links',fn()=>$app->dispatch('session',[])['support_contacts']===$good);
  $test('persists_and_audited',function()use($cfg,$good,$app){return (new AirApp($cfg))->supportContacts()===$good&&(int)$app->row("SELECT COUNT(*) n FROM audit WHERE action='support_contacts:save'")['n']===1;});
  $test('valid_messenger_and_facebook_profile_urls',function()use($app,$good){$next=array_replace($good,['facebook'=>'https://facebook.com/profile.php?id=12345678','messenger'=>'https://www.messenger.com/t/air.fixture']);return $app->dispatch('support_contacts_save',$next)['ok']&&$app->supportContacts()===$next;});

@@ -18,7 +18,7 @@ class Element {
   find(pred){if(pred(this))return this;for(const n of this.children){const found=n.find(pred);if(found)return found;}return null;}
 }
 (async()=>{
- const document=new Element('document');document.body=new Element('body');document.createElement=tag=>new Element(tag);document.visibilityState='visible';
+ const document=new Element('document');document.body=new Element('body');document.createElement=tag=>new Element(tag);document.visibilityState='visible';document.querySelector=()=>null;
  const window=new Element('window'),location={hash:''};let timers=new Map(),next=0,calls=[],drafts=[];
  let c={identity:1,balance:85000,requests:[],tickets:[],deposits:[],paused:false,services:[{id:1},{id:2},{id:3},{id:4,enabled:0}],insights:{as_of:new Date().toISOString(),window_days:30,min_samples:3,services:[{id:1,name:'Design review',median_minutes:120,completed_count:4},{id:2,name:'Caption writing',median_minutes:30,completed_count:5},{id:3,name:'Sparse sample',median_minutes:1,completed_count:1},{id:4,name:'Disabled service',median_minutes:1,completed_count:9},{id:5,name:'Hidden service',median_minutes:1,completed_count:9}]},faq:[{intent:'guide',question:'What is the revision policy?',keyword:'revision policy',answer:'Review the delivered draft before accepting.'}]};
  window.AirContext=()=>c;window.AirRefreshInsights=({signal})=>{calls.push(signal);return new Promise(()=>{});};window.AirDraftSupport=(body,id)=>drafts.push({body,id});

@@ -1,0 +1,4094 @@
+{
+  "scope": "Air v9 protected staging candidate, local synthetic PHP/SQLite only; no external provider or real funds.",
+  "php": {
+    "admin-rewards": {
+      "suite": "Air sample promotions and referrals",
+      "passed": 26,
+      "total": 26,
+      "all_passed": true,
+      "checks": {
+        "guest denied": true,
+        "operator denied admin": true,
+        "operator denied customer credit": true,
+        "customer denied admin": true,
+        "invalid amount": true,
+        "invalid expiry": true,
+        "draft default": true,
+        "duplicate code": true,
+        "draft denied": true,
+        "apply coupon": true,
+        "idempotent coupon": true,
+        "redemption limit enforced": true,
+        "no cross account credit": true,
+        "code stable": true,
+        "self referral denied": true,
+        "attribution persists": true,
+        "attribution replay idempotent": true,
+        "referral cannot be rewritten": true,
+        "no reward before actual completed work": true,
+        "approved reward posts once": true,
+        "duplicate review denied": true,
+        "append-only entries preserved": true,
+        "customer own status no other customer details": true,
+        "production promotional credit denied": true,
+        "production owner reward mutation denied": true,
+        "temporary DB removed": true
+      }
+    },
+    "provider-exercise": {
+      "passed": 34,
+      "total": 34,
+      "all_passed": true,
+      "checks": {
+        "owner_only": true,
+        "mode_gated": true,
+        "unknown_action_denied": true,
+        "no_external_fields": true,
+        "safe_fictional_catalog": true,
+        "schema_idempotent": true,
+        "bad_quantity_denied": true,
+        "bad_service_denied": true,
+        "bad_key_denied": true,
+        "submit_atomic": true,
+        "duplicate_charge_blocked": true,
+        "conflicting_key_denied": true,
+        "fixed_revision_advance": true,
+        "existing_quote_persists": true,
+        "stale_revision_denied": true,
+        "insufficient_credits_denied": true,
+        "illegal_skip_denied": true,
+        "working_transition": true,
+        "failed_refunded_once": true,
+        "terminal_transition_denied": true,
+        "new_price_authoritative": true,
+        "fulfilled_keeps_charge": true,
+        "cancel_releases_once": true,
+        "events_pagination": true,
+        "jobs_pagination": true,
+        "journal_pagination": true,
+        "page_limit_bounded": true,
+        "unknown_job_denied": true,
+        "reconcile_totals": true,
+        "diagnostics_read_only": true,
+        "no_existing_business_table_changed_except_auth_throttle": true,
+        "reconcile_detects_journal_corruption": true,
+        "reconcile_detects_event_corruption": true,
+        "transaction_rolls_back_partial_charge": true
+      }
+    },
+    "creative-renderer": {
+      "passed": 49,
+      "total": 49,
+      "all_passed": true,
+      "checks": {
+        "ready_mock_config": true,
+        "default_disabled": true,
+        "disabled_setting": true,
+        "header_injection_key_denied": true,
+        "template_url_denied": true,
+        "nontext_element_path_denied": true,
+        "budget_bounds_enforced": true,
+        "positive_service_required": true,
+        "disabled_calls_never_contact_transport": true,
+        "blank_copy_denied": true,
+        "long_copy_denied": true,
+        "control_copy_denied": true,
+        "invalid_utf8_denied": true,
+        "nonce_path_denied": true,
+        "create_valid": true,
+        "post_fixed_host_and_headers": true,
+        "post_only_approved_text_dimensions_nonce": true,
+        "status_path_injection_denied": true,
+        "status_success_jpg": true,
+        "get_fixed_host_path_no_body": true,
+        "status_success_png": true,
+        "state_planned_hides_url_and_details": true,
+        "state_waiting_hides_url_and_details": true,
+        "state_transcribing_hides_url_and_details": true,
+        "state_rendering_hides_url_and_details": true,
+        "state_failed_hides_url_and_details": true,
+        "response_id_must_match": true,
+        "unknown_status_denied": true,
+        "nonimage_pending_denied": true,
+        "unexpected_template_denied": true,
+        "url_denied_insecure": true,
+        "url_denied_wrong_host": true,
+        "url_denied_userinfo": true,
+        "url_denied_query": true,
+        "url_denied_fragment": true,
+        "url_denied_wrong_id": true,
+        "url_denied_video": true,
+        "url_denied_subpath": true,
+        "image_format_mismatch_denied": true,
+        "redirect_response_denied": true,
+        "malformed_response_denied": true,
+        "response_cap_enforced": true,
+        "response_list_denied": true,
+        "provider_error_details_hidden": true,
+        "provider_warnings_denied": true,
+        "transport_error_details_hidden": true,
+        "template_metadata_check_fixed_endpoint": true,
+        "missing_approved_template_denied": true,
+        "malformed_template_list_denied": true
+      }
+    },
+    "guards": {
+      "suite": "HTTP gate checks in PHP 8.2",
+      "passed": 12,
+      "total": 12,
+      "all_passed": true,
+      "checks": [
+        {
+          "name": "missing private configuration blocked",
+          "passed": true,
+          "status": 503,
+          "expected": 503
+        },
+        {
+          "name": "disabled mode blocked",
+          "passed": true,
+          "status": 503,
+          "expected": 503
+        },
+        {
+          "name": "non-HTTPS blocked",
+          "passed": true,
+          "status": 503,
+          "expected": 503
+        },
+        {
+          "name": "wrong host denied",
+          "passed": true,
+          "status": 403,
+          "expected": 403
+        },
+        {
+          "name": "missing outer sandbox auth denied",
+          "passed": true,
+          "status": 403,
+          "expected": 403
+        },
+        {
+          "name": "production gates incomplete blocked",
+          "passed": true,
+          "status": 503,
+          "expected": 503
+        },
+        {
+          "name": "missing database blocked",
+          "passed": true,
+          "status": 503,
+          "expected": 503
+        },
+        {
+          "name": "wrong origin denied",
+          "passed": true,
+          "status": 403,
+          "expected": 403
+        },
+        {
+          "name": "wrong content type denied",
+          "passed": true,
+          "status": 403,
+          "expected": 403
+        },
+        {
+          "name": "GET denied",
+          "passed": true,
+          "status": 405,
+          "expected": 405
+        },
+        {
+          "name": "missing CSRF denied",
+          "passed": true,
+          "status": 403,
+          "expected": 403
+        },
+        {
+          "name": "protected sandbox session allowed",
+          "passed": true,
+          "status": 200,
+          "expected": 200
+        }
+      ]
+    },
+    "admin-accounts": {
+      "suite": "Integrated account administration",
+      "passed": 35,
+      "total": 35,
+      "all_passed": true,
+      "checks": {
+        "guest denied": true,
+        "customer denied": true,
+        "cross account denied": true,
+        "operator directory denied": true,
+        "operator ledger denied": true,
+        "pagination": true,
+        "search exact": true,
+        "literal wildcard": true,
+        "injection filtered": true,
+        "unverified filter": true,
+        "suspended filter": true,
+        "invalid page denied": true,
+        "invalid section denied": true,
+        "unknown target denied": true,
+        "own orders only": true,
+        "own tickets only": true,
+        "ledger scoped": true,
+        "credentials excluded": true,
+        "confirmation required": true,
+        "stale name": true,
+        "only name changes": true,
+        "owner protected": true,
+        "notes private scope": true,
+        "no owner promotion": true,
+        "limited role and revision": true,
+        "reset revoked verify unaffected": true,
+        "stale revision denied": true,
+        "old session denied": true,
+        "revoke persists": true,
+        "owner revoke denied": true,
+        "suspended denied": true,
+        "audit persisted": true,
+        "notes not exposed to customer": true,
+        "ledger unchanged": true,
+        "fixture removed": true
+      }
+    },
+    "integration": {
+      "suite": "Air release candidate integration",
+      "passed": 102,
+      "total": 102,
+      "all_passed": true,
+      "checks": {
+        "public_session_no_identity": true,
+        "no_customer_without_login": true,
+        "real_email_rejected_in_sandbox": true,
+        "register_customer": true,
+        "unique_account": true,
+        "hashed_password": true,
+        "invalid_password_denied": true,
+        "login_valid": true,
+        "customer_denied_staff": true,
+        "profile_persists": true,
+        "owner_catalog_create": true,
+        "insufficient_balance": true,
+        "deposit_pending_no_credit": true,
+        "duplicate_deposit_denied": true,
+        "customer_cannot_credit": true,
+        "owner_approval_credits_once": true,
+        "repeated_review_denied": true,
+        "server_authoritative_reservation": true,
+        "request_retry_idempotent": true,
+        "conflicting_key_denied": true,
+        "customer_cannot_deliver": true,
+        "second_identity_no_balance_or_requests": true,
+        "cross_account_request_denied": true,
+        "cross_account_ticket_link_denied": true,
+        "linked_ticket_created": true,
+        "cross_account_ticket_denied": true,
+        "owner_assigns_operator": true,
+        "owner_is_protected": true,
+        "operator_cannot_approve_payment": true,
+        "operator_processes_request": true,
+        "operator_delivers_request": true,
+        "operator_replies": true,
+        "customer_requests_revision": true,
+        "operator_redelivers": true,
+        "customer_accepts_delivery": true,
+        "completion_no_extra_debit": true,
+        "ticket_close": true,
+        "closed_ticket_no_reply": true,
+        "new_request_cancel_release": true,
+        "catalog_change_preserves_old_quote": true,
+        "stale_quote_denied": true,
+        "invalid_batch_rollback": true,
+        "duplicate_batch_rollback": true,
+        "valid_batch_reservation": true,
+        "batch_retry_idempotent": true,
+        "batch_cancellation_releases_each_once": true,
+        "customer_cannot_change_workspace_settings": true,
+        "customer_cannot_review_provider_examples": true,
+        "customer_cannot_read_owner_finance_report": true,
+        "owner_settings_persist_and_hide_public_catalog": true,
+        "paused_request_denied": true,
+        "existing_request_replay_survives_pause": true,
+        "owner_quantity_limit_enforced": true,
+        "owner_offline_review_never_changes_real_catalog_or_ledger": true,
+        "offline_unavailable_scenario_and_review_history": true,
+        "offline_simulation_disallowed_in_production": true,
+        "aggregate_report_matches_ledger": true,
+        "customer_cannot_sync_fictional_mirror": true,
+        "customer_cannot_review_unowned_or_incomplete_work": true,
+        "customer_review_requires_consent_for_publication": true,
+        "duplicate_review_denied": true,
+        "cross_account_review_withdraw_denied": true,
+        "owner_review_moderation_publishes_anonymous_low_rating": true,
+        "customer_withdrawal_removes_public_review": true,
+        "withdrawn_review_cannot_republish": true,
+        "fictional_mirror_preview_does_not_store_or_change_catalog": true,
+        "fictional_sync_creates_only_mirror": true,
+        "mirror_retry_is_idempotent": true,
+        "mirror_stale_preview_denied": true,
+        "mirror_changed_scope_revision": true,
+        "mirror_unavailable_revision_isolated": true,
+        "mirror_disabled_in_production": true,
+        "single_use_recovery_token": true,
+        "owner_announcement": true,
+        "owner_revokes_session": true,
+        "persisted_after_reopen": true,
+        "audit_events_persist": true,
+        "customer_cannot_read_admin_faq": true,
+        "customer_cannot_render_external_artwork": true,
+        "insufficient_delivery_samples_not_ranked": true,
+        "owner_faq_creation_and_publication": true,
+        "draft_faq_hidden_from_assistant": true,
+        "sandbox_renderer_cannot_connect": true,
+        "measured_delivery_median_and_sample_threshold": true,
+        "other_services_not_ranked_without_distinct_customers": true,
+        "configured_renderer_lists_eligible_design_requests": true,
+        "render_requires_checked_template": true,
+        "genuine_template_metadata_sync_mock": true,
+        "render_requires_explicit_approval": true,
+        "one_approved_creative_render_uses_fixed_provider": true,
+        "render_duplicate_denied_no_second_post": true,
+        "render_daily_cap_enforced": true,
+        "render_refresh_throttled": true,
+        "render_status_mock_succeeds_no_automatic_delivery": true,
+        "render_output_private_until_owner_releases": true,
+        "render_delivery_requires_explicit_review_approval": true,
+        "reviewed_artwork_delivered_to_owned_request": true,
+        "render_delivery_cannot_duplicate": true,
+        "released_original_image_visible_to_customer": true,
+        "ambiguous_external_render_never_auto_retries": true,
+        "customer_cannot_view_provider_job_or_template": true,
+        "temporary_db_removed": true
+      }
+    },
+    "records-scale": {
+      "passed": 32,
+      "total": 32,
+      "checks": {
+        "guest cannot view orders": true,
+        "2600 orders counted, default 20 rows": true,
+        "pages deterministic and disjoint": true,
+        "50 records": true,
+        "100 records": true,
+        "out of range clamps": true,
+        "server search finds record outside recent 100": true,
+        "state filter counts all records": true,
+        "date filter spans original records": true,
+        "no wildcard injection": true,
+        "other customer order not visible": true,
+        "tickets isolated": true,
+        "ledger isolated": true,
+        "customer deposit excludes payment reference": true,
+        "invalid page size denied": true,
+        "invalid date denied": true,
+        "invalid status denied": true,
+        "customer staff list denied": true,
+        "customer finance list denied": true,
+        "catalog private rate": true,
+        "other customer base price": true,
+        "Bob own single order": true,
+        "operator staff queue count": true,
+        "operator total/account not exposed": true,
+        "operator finance denied": true,
+        "operator accounts denied": true,
+        "owner staff order count": true,
+        "owner payments reference search": true,
+        "owner accounts page": true,
+        "owner operations 100": true,
+        "owner finance 50 option": true,
+        "owner accounts 100 option": true
+      }
+    },
+    "admin-windows": {
+      "suite": "Specialist owner archives pagination",
+      "passed": 19,
+      "total": 19,
+      "checks": {
+        "bounded_services": true,
+        "bounded_history": true,
+        "bounded_customers": true,
+        "bounded_customer_rates": true,
+        "bounded_customer_history": true,
+        "history_second_100": true,
+        "oldest_customer_search": true,
+        "older_service_found": true,
+        "literal_search_safe": true,
+        "oldest_notice_found": true,
+        "archive_page_clamped": true,
+        "coupons_and_referrals_bounded": true,
+        "old_coupon_search": true,
+        "referral_page_50": true,
+        "invalid_page_size": true,
+        "invalid_windows_shape": true,
+        "operator_catalog_denied": true,
+        "operator_broadcasts_denied": true,
+        "operator_rewards_denied": true
+      }
+    }
+  },
+  "browser": {
+    "qa-v9-light-release": {
+      "runtime": "8.2.36",
+      "results": [
+        {
+          "name": "HTTP wrong origin fails closed",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "HTTP missing CSRF fails closed",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "HTTP GET rejected",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "separate admin entry has dedicated authenticated sign-in",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "home @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "home @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "home @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "home @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "original landing music off by default",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "original embedded audio plays only after explicit click",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "assistant @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "assistant @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "assistant @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "assistant @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "landing audio stops outside home",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "reviews @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "reviews @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "reviews @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "reviews @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "login @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "login @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "login @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "login @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "register @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "register @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "register @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "register @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "forgot @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "forgot @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "forgot @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "forgot @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "resend @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "resend @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "resend @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "resend @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "help @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "help @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "help @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "help @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "Concierge panel fits @320",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge panel fits @390",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge panel fits @768",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge panel fits @1440",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "guest Concierge never exposes wallet data or makes API call",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge recommends measured creative service with real sample counts",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "local brief helper extracts three sentences",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "register route returns to login",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "customer login actual PHP",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "customer direct admin denied without administrative chrome",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "order page avoids duplicate quick links, retains dock and Ari",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "customer admin link not rendered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mobile approved brand mark sits next to menu",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "marquee has plain label",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "favicon explicit",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "unconfigured social links not rendered as disabled cards",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "one-tap header theme toggles",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "device theme survives reload",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "restored phone navigation opens with scrim",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "navigation closes and restores focus",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "announcement pause toggle",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "announcement resume toggle",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "approved Manrope font loaded",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "floating central request action opens saved-service workbench",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "central quick action focuses existing order form",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "deposit pending, no credit",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "admin document noindex",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner direct admin entry opens separate management console",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "admin exit returns to hidden-admin customer view",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "authorized old admin bookmark redirects to private entry",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner approves reviewed reference",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "credited balance persisted",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "service search empty state",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "restored request search filters real catalog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "restored category filter matches published service",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "order review displays accurate total without submitting",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "order review cancel preserves the brief",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "request saved through UI",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "real pending order API shows accessible loading state",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "loading clears on completed real response",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "request persists on browser reload",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "notifications contain actual saved order only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "notification refresh retrieves actual own records",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "notification Escape restores bell focus",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge reads only saved local request without network request",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge shows actual saved balance",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge handoff fills draft without submitting",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "ticket linked to request",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "comparison uses equal quantities",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "batch saved through UI",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "catalog search filters real paged results",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "orders filter hides unmatched rows",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "overview @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",449]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "overview @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "overview @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "overview @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "mobile menu expands",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mobile navigation closes via outside tap",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "catalog @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "catalog @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "catalog @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "catalog @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "new-request @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "new-request @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "new-request @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "new-request @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "batch @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "batch @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "batch @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "batch @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "compare @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "compare @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "compare @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "compare @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "orders @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "orders @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "orders @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "orders @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "request/4 @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "request/4 @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "request/4 @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "request/4 @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "wallet @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "wallet @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "wallet @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "wallet @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "rewards @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "rewards @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "rewards @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "rewards @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "tickets @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "tickets @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "tickets @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "tickets @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "ticket/1 @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "ticket/1 @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "ticket/1 @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "ticket/1 @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "updates @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "updates @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "updates @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "updates @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "analytics @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "analytics @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "analytics @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "analytics @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "activity @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "activity @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "activity @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "activity @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "account @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "account @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "account @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "account @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "customer denied staff screen",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "staff @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-requests @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-requests @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-requests @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-requests @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-request/4 @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-request/4 @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-request/4 @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-request/4 @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-tickets @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-tickets @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-tickets @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-tickets @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-ticket/1 @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-ticket/1 @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-ticket/1 @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-ticket/1 @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-catalog @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-catalog @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-catalog @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-catalog @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-payments @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-payments @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-payments @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-payments @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-users @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-users @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-users @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-users @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-audit @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-audit @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-audit @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-audit @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-settings @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-settings @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-settings @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-settings @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-providers @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-providers @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-providers @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-providers @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-integrations @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-integrations @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-integrations @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-integrations @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-reports @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-reports @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-reports @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-reports @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-reviews @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-reviews @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-reviews @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-reviews @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-performance @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-performance @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-performance @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-performance @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-faq @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-faq @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-faq @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-faq @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-rendering @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-rendering @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-rendering @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-rendering @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-accounts-plus @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-accounts-plus @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-accounts-plus @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-accounts-plus @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-ops-plus @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-ops-plus @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-ops-plus @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-ops-plus @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-catalog-plus @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-catalog-plus @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-catalog-plus @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-catalog-plus @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-finance-plus @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-finance-plus @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-finance-plus @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-finance-plus @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-brand-plus @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-brand-plus @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-brand-plus @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-brand-plus @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-rewards-plus @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-rewards-plus @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-rewards-plus @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-rewards-plus @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.613134070461065,5.641351709881142,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "measured performance shows median and completed records",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "creative provider is disabled in sandbox",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner publishes approved FAQ response",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "offline review displays synthetic changes",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "fictional review history persists after reload",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "latest review summary restored after refresh",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mirror preview has no applied revision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "fixture synchronization applies isolated mirror",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "offline preview shows fictional changed estimate",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "offline mirror revision persists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "aggregate CSV downloads without customer addresses",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "staff queue search exposes matching row",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner-configured support contacts persist",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner settings persist after refresh",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public catalog visibility setting honored",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "customer sees paused-request state",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "configured contact shortcuts use approved external links",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge automatically answers owner-approved FAQ",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "manual cost estimate uses gross margin arithmetic",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "catalog edit form loads selected record",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner edits service price",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "browser run completed",
+          "passed": false,
+          "detail": "page.waitForFunction: Timeout 30000ms exceeded."
+        }
+      ],
+      "screens": [
+        "home-320.png",
+        "home-390.png",
+        "home-768.png",
+        "home-1440.png",
+        "assistant-320.png",
+        "assistant-390.png",
+        "assistant-768.png",
+        "assistant-1440.png",
+        "reviews-320.png",
+        "reviews-390.png",
+        "reviews-768.png",
+        "reviews-1440.png",
+        "login-320.png",
+        "login-390.png",
+        "login-768.png",
+        "login-1440.png",
+        "register-320.png",
+        "register-390.png",
+        "register-768.png",
+        "register-1440.png",
+        "forgot-320.png",
+        "forgot-390.png",
+        "forgot-768.png",
+        "forgot-1440.png",
+        "resend-320.png",
+        "resend-390.png",
+        "resend-768.png",
+        "resend-1440.png",
+        "help-320.png",
+        "help-390.png",
+        "help-768.png",
+        "help-1440.png",
+        "concierge-public-320.png",
+        "concierge-public-390.png",
+        "concierge-public-768.png",
+        "concierge-public-1440.png",
+        "concierge-fast-service-390.png",
+        "admin-entry-390.png",
+        "admin-entry-1440.png",
+        "order-review-1440.png",
+        "order-review-390.png",
+        "loading-order-390.png",
+        "notifications-390.png",
+        "concierge-customer-390.png",
+        "overview-320.png",
+        "overview-390.png",
+        "overview-768.png",
+        "overview-1440.png",
+        "mobile-menu-390.png",
+        "catalog-320.png",
+        "catalog-390.png",
+        "catalog-768.png",
+        "catalog-1440.png",
+        "new-request-320.png",
+        "new-request-390.png",
+        "new-request-768.png",
+        "new-request-1440.png",
+        "batch-320.png",
+        "batch-390.png",
+        "batch-768.png",
+        "batch-1440.png",
+        "compare-320.png",
+        "compare-390.png",
+        "compare-768.png",
+        "compare-1440.png",
+        "orders-320.png",
+        "orders-390.png",
+        "orders-768.png",
+        "orders-1440.png",
+        "request-4-320.png",
+        "request-4-390.png",
+        "request-4-768.png",
+        "request-4-1440.png",
+        "wallet-320.png",
+        "wallet-390.png",
+        "wallet-768.png",
+        "wallet-1440.png",
+        "rewards-320.png",
+        "rewards-390.png",
+        "rewards-768.png",
+        "rewards-1440.png",
+        "tickets-320.png",
+        "tickets-390.png",
+        "tickets-768.png",
+        "tickets-1440.png",
+        "ticket-1-320.png",
+        "ticket-1-390.png",
+        "ticket-1-768.png",
+        "ticket-1-1440.png",
+        "updates-320.png",
+        "updates-390.png",
+        "updates-768.png",
+        "updates-1440.png",
+        "analytics-320.png",
+        "analytics-390.png",
+        "analytics-768.png",
+        "analytics-1440.png",
+        "activity-320.png",
+        "activity-390.png",
+        "activity-768.png",
+        "activity-1440.png",
+        "account-320.png",
+        "account-390.png",
+        "account-768.png",
+        "account-1440.png",
+        "staff-denied-390.png",
+        "staff-320.png",
+        "staff-390.png",
+        "staff-768.png",
+        "staff-1440.png",
+        "staff-requests-320.png",
+        "staff-requests-390.png",
+        "staff-requests-768.png",
+        "staff-requests-1440.png",
+        "staff-request-4-320.png",
+        "staff-request-4-390.png",
+        "staff-request-4-768.png",
+        "staff-request-4-1440.png",
+        "staff-tickets-320.png",
+        "staff-tickets-390.png",
+        "staff-tickets-768.png",
+        "staff-tickets-1440.png",
+        "staff-ticket-1-320.png",
+        "staff-ticket-1-390.png",
+        "staff-ticket-1-768.png",
+        "staff-ticket-1-1440.png",
+        "staff-catalog-320.png",
+        "staff-catalog-390.png",
+        "staff-catalog-768.png",
+        "staff-catalog-1440.png",
+        "staff-payments-320.png",
+        "staff-payments-390.png",
+        "staff-payments-768.png",
+        "staff-payments-1440.png",
+        "staff-users-320.png",
+        "staff-users-390.png",
+        "staff-users-768.png",
+        "staff-users-1440.png",
+        "staff-audit-320.png",
+        "staff-audit-390.png",
+        "staff-audit-768.png",
+        "staff-audit-1440.png",
+        "staff-settings-320.png",
+        "staff-settings-390.png",
+        "staff-settings-768.png",
+        "staff-settings-1440.png",
+        "staff-providers-320.png",
+        "staff-providers-390.png",
+        "staff-providers-768.png",
+        "staff-providers-1440.png",
+        "staff-integrations-320.png",
+        "staff-integrations-390.png",
+        "staff-integrations-768.png",
+        "staff-integrations-1440.png",
+        "staff-reports-320.png",
+        "staff-reports-390.png",
+        "staff-reports-768.png",
+        "staff-reports-1440.png",
+        "staff-reviews-320.png",
+        "staff-reviews-390.png",
+        "staff-reviews-768.png",
+        "staff-reviews-1440.png",
+        "staff-performance-320.png",
+        "staff-performance-390.png",
+        "staff-performance-768.png",
+        "staff-performance-1440.png",
+        "staff-faq-320.png",
+        "staff-faq-390.png",
+        "staff-faq-768.png",
+        "staff-faq-1440.png",
+        "staff-rendering-320.png",
+        "staff-rendering-390.png",
+        "staff-rendering-768.png",
+        "staff-rendering-1440.png",
+        "staff-accounts-plus-320.png",
+        "staff-accounts-plus-390.png",
+        "staff-accounts-plus-768.png",
+        "staff-accounts-plus-1440.png",
+        "staff-ops-plus-320.png",
+        "staff-ops-plus-390.png",
+        "staff-ops-plus-768.png",
+        "staff-ops-plus-1440.png",
+        "staff-catalog-plus-320.png",
+        "staff-catalog-plus-390.png",
+        "staff-catalog-plus-768.png",
+        "staff-catalog-plus-1440.png",
+        "staff-finance-plus-320.png",
+        "staff-finance-plus-390.png",
+        "staff-finance-plus-768.png",
+        "staff-finance-plus-1440.png",
+        "staff-brand-plus-320.png",
+        "staff-brand-plus-390.png",
+        "staff-brand-plus-768.png",
+        "staff-brand-plus-1440.png",
+        "staff-rewards-plus-320.png",
+        "staff-rewards-plus-390.png",
+        "staff-rewards-plus-768.png",
+        "staff-rewards-plus-1440.png",
+        "faq-published-1440.png",
+        "mirror-synchronized-1440.png",
+        "support-contact-390.png",
+        "concierge-auto-answer-390.png"
+      ],
+      "errors": [],
+      "screenshots_sha256": {
+        "account-1440.png": "a281ff32b8d0a310e1971af40af4298bfc73101abf20e0d3bf82874fe622a1cd",
+        "account-320.png": "600d3c89c4d4fce072e58c6030735352dd0f6b6c9863b206611dd1bceecc7821",
+        "account-390.png": "d06539989c2d2b3f0bc82d85824e27240fbc22c7bc2262dac631294b6e09ceed",
+        "account-768.png": "2ce9ef736b98c6dc2f42f21b47b07c02b72da3f2a34fbb34c0985b2732d69d3e",
+        "activity-1440.png": "4aff1036f27ab772c24c93d0a3ac769084e1a2be6e8fd9fd6dd7eb60b589dfcd",
+        "activity-320.png": "7b41ebf2a33accf05af0d7fb14b559d9477fa9c9356420a1904a38ead50c70c6",
+        "activity-390.png": "9a7c2fb2aa6840edc4f6d4241bf20cbf04ba8fdcd59bcaf66cf991d6a113c386",
+        "activity-768.png": "8e00869aec50536eb012761bb3f11fa7b000168d616c9926e7a49c11af0df266",
+        "admin-entry-1440.png": "60d958bfac2376f7c4da0d494a23708d896aa8708a06471f02d61ce2999f05d2",
+        "admin-entry-390.png": "1bea3a06f5f6999ccf52c3d589aaa454f11845082e97af9afccf3e689b66a23a",
+        "analytics-1440.png": "6eb9d1615e16b5cfe59181a53219034bb8cb755a0e526fa83a8c13db5fd60a24",
+        "analytics-320.png": "87d7554b91544a2e503f6262a1231a03fc3112e46d2b3ac340fb8f123fd1cd01",
+        "analytics-390.png": "610cdcbd03cbedc5397c9afaf8ffec243a9c3e773189d38cfb53752d1da191a2",
+        "analytics-768.png": "74c303ce939e607ba473c167acc75ee2a9a1c7c6d2e326b690fefe57335d1b91",
+        "assistant-1440.png": "7761e93c2891b3f01cbd55d54eed21d631a9ae5025dfe918813c574e711416cf",
+        "assistant-320.png": "d5729385ac69de87ed00b960865b3023dd04c54b936dad0f6aab8b5b8d6fc042",
+        "assistant-390.png": "1730bcf9dd5cc4be6893ef32b5891999f8fece0b070d60ca6b771f5b5838b425",
+        "assistant-768.png": "92f6b7c719a9b18880553435205ab07293ed924b7fb40252c325a356a333743e",
+        "batch-1440.png": "d5741f0222f94a4df2309f0dd2d055f97a6883bf0332eebc1dedc0e7565d98ae",
+        "batch-320.png": "8fc3ad24f873aa0bece43bec588ff7cae9338eb784f0d0eefeca119fd3b229e3",
+        "batch-390.png": "fc9e3bc651b1ef0ec076bcd548c6fd2111f3388e124ad8730d94579ab8f6ed4b",
+        "batch-768.png": "941af120b8e500a1c90ebf5bfc54d3d3699265f1960955a30257d746bb4abd6c",
+        "catalog-1440.png": "b66b0449e48fef7b5c2ea0759db01740ab61ca13f7a9ce9227c349cddd65767a",
+        "catalog-320.png": "9d64949ed912030cdd97a30227b015d88dab6ef447684a1cbeaf8d37c9c42b52",
+        "catalog-390.png": "843a8b662bd7bb00ab97cb35429bea09da6fb34244aabd3b8e333dd1d7189b26",
+        "catalog-768.png": "555387eb8e7cba40f8e9a946532a4e9537f6f3b997019d604afa374235784083",
+        "compare-1440.png": "0ec9db4b0e42f3436a65fcc155bab55725056ea1d79ab940157ffcdc7fb64f9c",
+        "compare-320.png": "e1d1b5e16745cab35635bff35ded0376576615341ba738dcbecd3058eeb834e9",
+        "compare-390.png": "332168fb681f474c0ef4f4a58b9fe527cf1defc245c1aaaf6d225380152f82c9",
+        "compare-768.png": "306093437ea0bd6bd11e2ba76f27379f1996dd7c985377f7a53b3d80e806337c",
+        "concierge-auto-answer-390.png": "559461687c26f111eadaa5e4ee2451b956c73743539c9b9201d6bca9914a7516",
+        "concierge-customer-390.png": "fd912a72cc565ef3f23da1e8aeb5e33c508a683d2f4b2bbeea7474c90febac21",
+        "concierge-fast-service-390.png": "a1965afab062edd406bd211015e0d9850e1b81ec3b743328032ed7c7e87f62b0",
+        "concierge-public-1440.png": "916120eae50c1ff025e9334caa796611924010605a05b5ad7d45a26c5ad0329b",
+        "concierge-public-320.png": "8e518e2ac0ddf82fc78db1ab678dab510fe917919ae9040aa481ec892cdaebc1",
+        "concierge-public-390.png": "3b8d453a2d1f093724219f57fa32381decbc43d7a7ab1c1ec76216f5d377c86e",
+        "concierge-public-768.png": "1d34fe95e03aefa8e0ff9a2617daf9a784023515fe1f0c8fa14586f038cd8aa6",
+        "faq-published-1440.png": "cbc0dc1fcc1806082e322ab8abc3b8a79ae33f1fca73fa40b686c15613fdc30d",
+        "forgot-1440.png": "be3753e3f66af9bfa44fd12dc53bc3ac2574340317fcfea90258bad47637a69a",
+        "forgot-320.png": "38b37b6372a35747b996781ad11aa1352cdc7bdacf765db1b4d757435ef8b48a",
+        "forgot-390.png": "835475b136dccd671eafaf22b49cc4843cbbbf3308f003aafb028868082cb9c3",
+        "forgot-768.png": "2edc92633f16ca7d7a077390581cf3c2ce8222883d539461e87e6f7900789ad1",
+        "help-1440.png": "1305b83cd84557e2135d189511513627dbe80f3214363174f26cf32cd4677c73",
+        "help-320.png": "0ef72e4a7e63f0cc6496bee80401aaac726be6e060e42f39fecda2394aafba99",
+        "help-390.png": "a57ad1f4b7c7ebb3c910334cc1e20571db891fe04b0d4e05cfc36941743e5463",
+        "help-768.png": "b436fd721e3f87910d9dff8f6434be1ba28f17843e696fcba909e0d38ab68b35",
+        "home-1440.png": "35ef2e3f687e747b98c680f01573ac383ce8336be5a5bf7b31c690928ed09abd",
+        "home-320.png": "d5acadc66523db8d9ff612027ee465c1ae6450346b2cffb2db5d5e41b336371a",
+        "home-390.png": "a82dc3f45183b8c9fb0ebe39b6aa972c1f23623b06f085f4bac7fbfcd7ffee53",
+        "home-768.png": "5dca0a2f7d6f7ed1356e55d942cff294e367e3f72937716c52164df81f79b8ef",
+        "loading-order-390.png": "70309563ef675bce99cf4388fe43af99589b4ad965278df8d70107438b44d5f8",
+        "login-1440.png": "9e7cb9070d21bf2f77d66c4c458678b396ccd610b3d68ed86e71fe092b30bb75",
+        "login-320.png": "f68bd45854123c2737a32cffc8a06eb1164424eb2959821041b9a6959279f4a5",
+        "login-390.png": "98e87e50629197176b03cc92eec2d8db4b986d58aa8d611ee6e9a92c2eb30eb3",
+        "login-768.png": "bc439a13b76f550ee4155d76f5eafe35b598aa0f86f54e60b33464306957d0e8",
+        "mirror-synchronized-1440.png": "94ea3b441b9f6c28c39ebacca924c0eca38708b1a3381597ce6916905d77b780",
+        "mobile-menu-390.png": "043715e2c7f91929a14ebe466cfbf7aeb12308eb435504d097f8713d0cd056b6",
+        "new-request-1440.png": "cc3fc22bf0d0cf0e5369f9eb77bafe56628c0cdb3881bfa7fe7b0296f86b010f",
+        "new-request-320.png": "0e051e89d4b7b048b3bc891e75138ff336215551365c81975a69eee89d88ad8b",
+        "new-request-390.png": "3a096e74e69d5a38b7d52e7a895d9327db183b1a18fbd8fe32fa8dced5780741",
+        "new-request-768.png": "71d8d24bcc4c5ff8a9176798eb18ba0f8f12d4a38139a1afd3063eeb62841d93",
+        "notifications-390.png": "87f821966d7cd9fc532196f71dd9aaab848e786cb9d28917f1f7a82b9a0bf582",
+        "order-review-1440.png": "28e6c0efe5296c7758f77e1581f32061fe3897af5709d30089a6ab108e5abf51",
+        "order-review-390.png": "23889f805192d316be5d396f6da4f86ca9966db9f321c33bf25b5685c0ab2ac6",
+        "orders-1440.png": "652cdf8867254b6960366a51210a3090c1276a10ac94cb9b1eb53cb7eb5c2527",
+        "orders-320.png": "7f6cd3e4b81755eddca11cf62bb53e31bf5c8479b282f5e767659216b180778f",
+        "orders-390.png": "2b5084599990836a92fb369ffbe1b07e11b7223cc36fe30f505cb6912240c9c8",
+        "orders-768.png": "80ffbbf6c1530bf1c30bf29cb20e947f3f5f3bc9e5ccef702346761489f28ba9",
+        "overview-1440.png": "0d1f15c0f6d968c782806ed12500747cb5839d3a5b904773fa166c7f233b65e1",
+        "overview-320.png": "11613b0e3ca27b2e23f15b6e7257d53212b8b690ab84d85ae1a0bb149aa88ea3",
+        "overview-390.png": "b82378dc85ed8954e9571be05fd3ce1678a5ffef6e4bff43c51ca75405968b25",
+        "overview-768.png": "fe41276be6e7e42b33d1e37520d8381a8a34bd338e49bb00ff383f0a4186c0cf",
+        "register-1440.png": "001d8d539c4e64e7550d0075ea67d55c247d4b077b38cda177e417549f9cfd53",
+        "register-320.png": "d87f372d2c76a1308e629e08ef728ff3aa546ceb3ce2da18e9535ed78ba705f3",
+        "register-390.png": "0d1a33f7a06490d59cd3ff31cb389204e5d1bfef3f2c3686d4c131affe8f32bf",
+        "register-768.png": "4d8649f5cd70bbedc0f5cfebec832bde08465b15c7cfbfa382c8cac49d82243d",
+        "request-4-1440.png": "4bddc81964b48153c478beef0aee04101b263e20c14b8926b2063af1c3bd5e75",
+        "request-4-320.png": "6e9ccbf1337fd3d00f5ec6cbd68821045bb5fd533fa1a1f7d0a62b2a1bf3ea84",
+        "request-4-390.png": "52faf131eb844c4b6b6bcae7eec2b8488c33a42fa250f0d83f14d18096f9b30f",
+        "request-4-768.png": "d7fdfdb73e0e979bc61430b70edf95fe2ca41a91d22f5e88e527c1f13867ed32",
+        "resend-1440.png": "5d4df9f4d18d8581f25f104b7fa4ce02dd1cd1f8d248c625302dfc3823a63707",
+        "resend-320.png": "9661885e460a0e3c7f5b04d7eba409f8fbc06424e4a7e72f012b657b698348e7",
+        "resend-390.png": "709acdd1c45459480bf266c1b6455338fc7d529655a522e46b9165673a2b63ae",
+        "resend-768.png": "7ce840b447b9f6d03989551dfda26ac242dff515f72df90818cb9b05da2570fa",
+        "reviews-1440.png": "0e822bd6f37db12af66ed7ea7d7df45b75b6f49c9ac0f2acecb9c24fe932b03b",
+        "reviews-320.png": "4e010fb5b25677707e037ed5ee5f410518bc4b90101b7e110d2f6ec6a09f0037",
+        "reviews-390.png": "760eefe250a877093864da616e436a6a8ddfb8c6009a0cb9a204f3f811cc3439",
+        "reviews-768.png": "c559914ed6d53686ef21b48200dae14ce46b3f0198d1fa3f787bf53db728df1c",
+        "rewards-1440.png": "01a2de8b357bc014d46b62b1c28048d2871b032df87400957a2289c66e5076af",
+        "rewards-320.png": "0da161619a6cc1392bee6a5d737141904cf4ca6d8fe379aa274347797b6aaae2",
+        "rewards-390.png": "d84695b366ed1b071ff1ab13c2c2a34a5b828dd4b3999d56bb30f2bc01db9055",
+        "rewards-768.png": "1b0b3c988d8b871bc308ffeab9fa8948ccc5d7bb43ab648e715ecea68da9f553",
+        "staff-1440.png": "ac0a56616aef4ef3d7533111347b2a47788b75b3d273fce22029760b2621a330",
+        "staff-320.png": "04dd7b757b5b88d9139d8c620c067ab8f75f9396db80745c9825156e5dfefe69",
+        "staff-390.png": "ffa3836c1d148c386be6bd9a7bf1b3886e5adce2c7b4e9dd83415e19ba8b8299",
+        "staff-768.png": "7e7386a016cfbf866fbecd7c9ef8b751fd0d62b3f115fb7077d130b604b606b4",
+        "staff-accounts-plus-1440.png": "f83fc63bf29761de172f32b646c227e477050e5d93a32028e25f03be64f4427d",
+        "staff-accounts-plus-320.png": "31dfb4a5cf39f0672296382c4172045cd16e8e4520d9d5cb9ca2304920998cba",
+        "staff-accounts-plus-390.png": "25d945fcf05056c57e39d2c0fee9cab819e9d499585ca6446201b323b43f18fd",
+        "staff-accounts-plus-768.png": "d1e28acb485e29216192b5ad2388d32e122735501232992a85d8ac82c3bf045f",
+        "staff-audit-1440.png": "32d311163cc2deb0744c93093abd80a4d8495981fc0b4685741d241362d06642",
+        "staff-audit-320.png": "89d3cae7ac48f2c76e2b0c8cafac1c3928ce8499861c3b8aa16caef2745204c7",
+        "staff-audit-390.png": "ce2740b306768451aca1269c0c2c77213596f2cf366065ae4bf7df8aec490bbf",
+        "staff-audit-768.png": "dd279e7cfba6cc4200ad305c2db81b7bdc9ff63a31b4fc1a735bdb3f831dbce6",
+        "staff-brand-plus-1440.png": "b5d314104592a623b2c045478b520737de54f0b91963553a47e0efc843210592",
+        "staff-brand-plus-320.png": "5ce163a26832e2a143f5e79034bd31c1afbd54d1f06cd1c0416837656c32f3ab",
+        "staff-brand-plus-390.png": "ff90f681deca76b962af25bdbaaac43c283c0d7e44f2cd4bb6ed59f4fd8efdc8",
+        "staff-brand-plus-768.png": "27c727737329ec7011c2fe7db9bddf2414811b0f9747d474be05ca13bff5898e",
+        "staff-catalog-1440.png": "443996fb4487e0b06a591164bcd40b8c705f6d3c3bc616afb24f3ce1887fba5c",
+        "staff-catalog-320.png": "bcad6604e8c454b808d11883b5476235e0b7223d9f2c7f866623248d9e39ce56",
+        "staff-catalog-390.png": "c19ab22b0a9fe58112bdb9fc551af5afb7f128fc4fc0b96921a5fb023e2d4cc9",
+        "staff-catalog-768.png": "a79f957dcd043ef394a4a34c92a530b3d4868213f40678b8618f063914cac3b4",
+        "staff-catalog-plus-1440.png": "5cf853c0ea90418203b00f76f8e2e08056c584fbe09a1d3f3ddc9fb369c1146b",
+        "staff-catalog-plus-320.png": "37045141cb90497edf181e1669364fcd9f4dda1d4ac828ef8a28edad5863e0f5",
+        "staff-catalog-plus-390.png": "be081678d8cf2a4d3cecaa6e564e93a6c33ac1beb5fee4563300b84a37e68ed6",
+        "staff-catalog-plus-768.png": "b448a21f5da465d12d6f0e9190d57cec1ad8ad531d8159ecedb1188bae7d3377",
+        "staff-denied-390.png": "f359e2e37342f356a7c0ec7662e020bc2bbc75fac4355cca23da9be75d410841",
+        "staff-faq-1440.png": "fb35d3f34f1a45f5809481fa8419ba34faa1b807d0a82e4fb217fb196bc35814",
+        "staff-faq-320.png": "c3a241bb08c1b296886bcfad5ba6ba4cf443afba5b75ea6e8a3f59f8a7e751a8",
+        "staff-faq-390.png": "7f7a630685064900fe7bf3fe3ad4aaa7673e31aa474da7f44674bffba1eece5b",
+        "staff-faq-768.png": "b0a28a1a6dbcc8f29358dd698d38babbf8c63e333b7100b7bb70e8dd72771423",
+        "staff-finance-plus-1440.png": "ce2889ea4e6ed50405a6d28b544182f5a1cf187ed2fa8078fe3cf6cf866cde5c",
+        "staff-finance-plus-320.png": "078fb175d0fa5183bdf4d10f28c20d4adcc9f2ad35de7c0e043647c2061dd485",
+        "staff-finance-plus-390.png": "939e44a7d4afc31efbe1a26c782470c24e1d447ca024730d188f7972f19fb2d7",
+        "staff-finance-plus-768.png": "0412a8d68d9c21fb304035132d5cd723f505c5857f14b925ac13d4cef52c432f",
+        "staff-integrations-1440.png": "95d36bafef85893c8f364aae27f643238f4dddcd7b9253ba97ffcd650f7560a2",
+        "staff-integrations-320.png": "340df6afa07ef666cae79d4ea669e938f25e90aafb4da130a91d2fab46fd30c1",
+        "staff-integrations-390.png": "032ad43265102cf3db90cd5dea91586e946374e2da51d3e3f94d2db3dd68fbd1",
+        "staff-integrations-768.png": "48772099b51e4ee0494467a156d9d11c7c84d5515d3a1d7f7956e4190fe782bf",
+        "staff-ops-plus-1440.png": "66dd632cc52d20961faa7414493f76ddd331abede4cb3656da357dbd94290a60",
+        "staff-ops-plus-320.png": "03f1461aa87e1a15b5cc6a382805257d4e30cefcc4ec0dd6785b7698b27cc1e9",
+        "staff-ops-plus-390.png": "2f3ebbb849941196f7759ba3c26bc48952546c0035d2eaa0f57f7387ef248683",
+        "staff-ops-plus-768.png": "d17d55dc88d021d9082f20a57f33675b174db41f6d4ff01bae891f6c468cc012",
+        "staff-payments-1440.png": "a6c7b829c9a63ffb7793f58f1cf387cb10888c6b57e0e3f3642d793663c4949d",
+        "staff-payments-320.png": "d8b8671dccea49318bd51cd205dacab1a6b39ae140d6a3fa18a4b5cc1f254f7b",
+        "staff-payments-390.png": "02e559875af05c7f09473678fc0667e8a74eef17a0dd6446d1d81caf8f3aa390",
+        "staff-payments-768.png": "e826cdaf6b18df9d8dd552cb8639cfcef05d3ab50175ab006ec9c49c1f2c278d",
+        "staff-performance-1440.png": "76490aaec13866861fc019fc845475de05f42362aa998343a9f252ee2a126177",
+        "staff-performance-320.png": "fe90ec5eaf203ecc18c4a320136651ad02f6bb34ce3590d0d8c0d7ba90ac48af",
+        "staff-performance-390.png": "8bb86a9f62966440f6a18f7314152340b1b35879f8f19c4c686eee92ea8940b5",
+        "staff-performance-768.png": "1c02dc4b48ba1c6b940992f10fe9c5563c88fe50401349e86e273b2c96838200",
+        "staff-providers-1440.png": "35ef9357ffdf8eea92385dffd667cbe0bd6f05b06844c0c1a5e5d354107df406",
+        "staff-providers-320.png": "ce3428d31be464be01bdbb0cb5a7a347a7950360a406855fe90850492c8bf084",
+        "staff-providers-390.png": "7300be1db7903ab48266626bfa3e8404ab39e7aa0f33b4963398f514ce0945b9",
+        "staff-providers-768.png": "3da14a92aded2b557ea90e8afe8b7750c3f73b7491a39a6041f2b9cbeca503df",
+        "staff-rendering-1440.png": "8043974556d93dd94e0534ea953892b3084896a36e621d018f744c31263abfc2",
+        "staff-rendering-320.png": "cedb9f911d610b198d668a45eca66a15d6afc5f3e390ed80458309d0d4885ec9",
+        "staff-rendering-390.png": "d25705e7a33d1a827d726ff77bf1190200b93270ac611a4b63b13fa4c316e111",
+        "staff-rendering-768.png": "f029a4d1aa236a4f7b0b4b62c1589161e61854f0c434c252936b543dc64e1403",
+        "staff-reports-1440.png": "cf2bb52545e1c1b25eaba1ed475ec36251cc11b7d18047f255613bd1cab91a67",
+        "staff-reports-320.png": "6b07017d6288973ad6b2aaf91ec0223d15310df49375093d107439e78301dfbc",
+        "staff-reports-390.png": "c676307212bfc452927659041c5dd3c905be38435146f60400504e4984999cac",
+        "staff-reports-768.png": "1900a23c2a660fc5c4cf73a5bf7fe6706634656f75c00ce72c5e70e57c3289d2",
+        "staff-request-4-1440.png": "4dc7f679a5712fe0dd96d79cf33013b33518faa2a6dbd3bc9c068b49fc42a9c1",
+        "staff-request-4-320.png": "9c61b6d40131e35076187bdba7dc34f09c6b19fc967e5f66e0c145c908bae835",
+        "staff-request-4-390.png": "65e7ac78073ba53b56300da51a1015c940f5ef52eb6ac07807d64ebe1cfb612b",
+        "staff-request-4-768.png": "8b5261a381ed7637feb60410ea72ae1da0a092e57ded6a51cd6a334196dc2275",
+        "staff-requests-1440.png": "58e2442497cbb02e77b6f22f7529f1115d93542a6d992c9b0c10daf284fee3d0",
+        "staff-requests-320.png": "7dfae795ce30506e22a4aff97167f201ebeeaf61ff13673fc1b0464dafa80b7a",
+        "staff-requests-390.png": "9755b5acd3a5d7f7769a016f0015024e48d33d41e671f0a458e2fcfee489402c",
+        "staff-requests-768.png": "15c8952ba8b549dcfa874c1d8c462070250a5c9e56ce4280fbc32af75b314fbd",
+        "staff-reviews-1440.png": "d11ce6d89ff5d93c425cfb67a492dc181b2ab3e09d0a530ffc7a1e552c53bd06",
+        "staff-reviews-320.png": "d7037c7e5d4c1eef8a5cbec872fec22b923ace549565c0a270b87b120e32b3d6",
+        "staff-reviews-390.png": "c5b37bb22ae14ff1d8874a767fe92df77cf83bf8cdde397436bf7c9ed50e3b5b",
+        "staff-reviews-768.png": "24dee4dc8db948c87c434b60bcbec6905b7c5624530733a9ff3d22dfe41febab",
+        "staff-rewards-plus-1440.png": "6dd8f3c14febd86fc31c7a42eb9a239087accb5c1d57ab5632bd88f0d3c3d1a2",
+        "staff-rewards-plus-320.png": "b87932d0adbc08d3136e40a6203917b71e0b5725d934822a6890632bd7f6e2da",
+        "staff-rewards-plus-390.png": "82d04fd8ad3bd387f64dd7bf5cc37ed48a77e0699ca27ee747011d060663e67f",
+        "staff-rewards-plus-768.png": "239fd55e0365038c9caee86206ac847805076c8c30ee5458581e577c4a56b5f2",
+        "staff-settings-1440.png": "56d06d49dc07d76507804f1e1a3d65967ed4f9dd63ee9fc4c87907aa689bdf23",
+        "staff-settings-320.png": "999f38b725f87d66a8d9fe2bad9ef7bd0c1029814669d510db8b852421a7d143",
+        "staff-settings-390.png": "9ee309f6d426a430c83f11eb09839c80352f7aa4af44238b314fdaded2ec955b",
+        "staff-settings-768.png": "82cf0552db43a31ce1fee33ab9ee1d38f8e61779d53309edd2616778b4347398",
+        "staff-ticket-1-1440.png": "0ec58e867659edfe0875de8e12a7aa715d7384a5c67016b2906863e2bb4bf7c1",
+        "staff-ticket-1-320.png": "a42b949c9eceb28d88891ef531286735464bbbba2afc670f5ff6e5a2cd5ce9c3",
+        "staff-ticket-1-390.png": "09ad1c35fb9b3ee4e1dbb0c0d12574d638df696f173f543a6d16c4146214bfca",
+        "staff-ticket-1-768.png": "b7b07e65571c3295ee905728bcfa8cb91e44b51f1121f6a97defdc4ce3e19e33",
+        "staff-tickets-1440.png": "40a64376d438640bb29bb7d017ba6deddc0274696d0c11e5663af5d74ead7aae",
+        "staff-tickets-320.png": "0e951a90e863d7e9aa7b1f80e2b65f30ec704f61e59e54d97219104eac3c9844",
+        "staff-tickets-390.png": "7a951d92bbfcf47a853f07453a239d43357709f28fd4316a77b3f01677916521",
+        "staff-tickets-768.png": "e2881a709e981568e8c9f07b372520db316ca8939d24c223392b9570b925646e",
+        "staff-users-1440.png": "7b42d7d6a6b10f69e3c1cdd34046d0679fc40a4c6b45c128deddbe87fece6c29",
+        "staff-users-320.png": "fd85a3b710a15cc7c44e86d2de4b5c209cf95db81993cd60a3933c477338d8d3",
+        "staff-users-390.png": "2358ce82d73ad5dbc274e1b13910545a4c5c93117ac167c6fa1694492a02e06f",
+        "staff-users-768.png": "2213b3c3831aa405906a774e10680362827110e839ba439aa89e92282de32fa1",
+        "support-contact-390.png": "c92d5409283b679c762ed4abd92cc90710a4197664fb080f40501b656ec67504",
+        "ticket-1-1440.png": "405632ca5e0ec87da0fac2a67a25cc8d2bc4a6738218f19006d7c94909266abb",
+        "ticket-1-320.png": "63b3e3b97aa407b3f4e1c328073b9a2cc7bcf3d95c6d0079976e5e6bf516ca11",
+        "ticket-1-390.png": "2ef139c705950a0ea914a68bbcbf7ccd7d01a5a9d85fbf0e83fa70cab3b57529",
+        "ticket-1-768.png": "4ddef0159a461f002ed0845d094c5862da0ac5ac79b5022c6246806d57c665a3",
+        "tickets-1440.png": "2b2b649de3ca091b3fd4c0639658a3ff631ed2dfba519edf9c6ed66b7f5c5ab3",
+        "tickets-320.png": "0336c5996a55b64cda10e66c3e900a814954ff8cff15fa32cde5b63143ea7ccb",
+        "tickets-390.png": "43df3c4942db8b33cf587f59a5f336ae7aea467a70b2b1c4e0164749b6ef7183",
+        "tickets-768.png": "1f2ef76d70d7256c0c55f3fe35eeff0c406bd5bc3c4dbb13e99a7d3dd795ec46",
+        "updates-1440.png": "e9bb281e0fec37f26c5ae5443309393ea83ed1daabe4596a409a7d60f357d58c",
+        "updates-320.png": "d93fd122591cb04fad1136c5ca78ef354ddc4a4d4825454d8ea8fdec0eb3f7f4",
+        "updates-390.png": "957e58eb0fafed9a91795875d3d6002c2ffd16188f8b1bf0fc250b9c742004a8",
+        "updates-768.png": "565ffc9179bd7a1a257b3b58445fd29293b5d122d570154c5a1ba260f3631998",
+        "wallet-1440.png": "1ed979c55f64c5efa50f0535332cb5820058a1bbab00a47b0f29ae5841130ecd",
+        "wallet-320.png": "2ec1663f48a201880ead48ef2d6aa6dc9ff6931867a536fabac19e5db740455f",
+        "wallet-390.png": "1cb88b400e4a20fd0622038bef88258045012cf62f57f14a2fee99bdd0d1ff04",
+        "wallet-768.png": "84cf513eb436bc3626a57ea9b81abd7560b9fb69fff86580b23d5209b2752dfb"
+      }
+    },
+    "qa-v9-dark": {
+      "runtime": "8.2.36",
+      "results": [
+        {
+          "name": "HTTP wrong origin fails closed",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "HTTP missing CSRF fails closed",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "HTTP GET rejected",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "separate admin entry has dedicated authenticated sign-in",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "home @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "home @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "original landing music off by default",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "original embedded audio plays only after explicit click",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "assistant @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",509]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "assistant @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "landing audio stops outside home",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "reviews @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "reviews @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "login @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "login @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "register @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "register @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "forgot @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "forgot @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "resend @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "resend @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "help @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "help @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "Concierge panel fits @320",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge panel fits @390",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge panel fits @768",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge panel fits @1440",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "guest Concierge never exposes wallet data or makes API call",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge recommends measured creative service with real sample counts",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "local brief helper extracts three sentences",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "register route returns to login",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "customer login actual PHP",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "customer direct admin denied without administrative chrome",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "order page avoids duplicate quick links, retains dock and Ari",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "customer admin link not rendered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mobile approved brand mark sits next to menu",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "marquee has plain label",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "favicon explicit",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "unconfigured social links not rendered as disabled cards",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "one-tap header theme toggles",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "device theme survives reload",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "restored phone navigation opens with scrim",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "navigation closes and restores focus",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "announcement pause toggle",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "announcement resume toggle",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "approved Manrope font loaded",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "floating central request action opens saved-service workbench",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "central quick action focuses existing order form",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "deposit pending, no credit",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "admin document noindex",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner direct admin entry opens separate management console",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "admin exit returns to hidden-admin customer view",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "authorized old admin bookmark redirects to private entry",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner approves reviewed reference",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "credited balance persisted",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "service search empty state",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "restored request search filters real catalog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "restored category filter matches published service",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "order review displays accurate total without submitting",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "order review cancel preserves the brief",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "request saved through UI",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "real pending order API shows accessible loading state",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "loading clears on completed real response",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "request persists on browser reload",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "notifications contain actual saved order only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "notification refresh retrieves actual own records",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "notification Escape restores bell focus",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge reads only saved local request without network request",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge shows actual saved balance",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge handoff fills draft without submitting",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "ticket linked to request",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "comparison uses equal quantities",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "batch saved through UI",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "catalog search filters real paged results",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "orders filter hides unmatched rows",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "overview @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",460]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "overview @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "mobile menu expands",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mobile navigation closes via outside tap",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "catalog @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "catalog @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "new-request @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "new-request @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "batch @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "batch @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "compare @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "compare @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "orders @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "orders @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "request/4 @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "request/4 @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "wallet @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "wallet @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "rewards @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "rewards @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "tickets @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "tickets @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "ticket/1 @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "ticket/1 @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "updates @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "updates @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "analytics @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "analytics @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "activity @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "activity @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "account @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "account @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.374577545657147,7.412603842996309,7.003059207149411],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.907718409654464,8.164864758466207,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "customer denied staff screen",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "staff @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-requests @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-requests @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-request/4 @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-request/4 @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-tickets @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-tickets @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-ticket/1 @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-ticket/1 @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-catalog @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-catalog @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-payments @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-payments @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-users @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-users @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-audit @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-audit @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-settings @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-settings @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-providers @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-providers @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-integrations @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-integrations @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-reports @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-reports @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-reviews @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-reviews @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-performance @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-performance @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-faq @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-faq @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-rendering @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-rendering @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-accounts-plus @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-accounts-plus @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-ops-plus @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-ops-plus @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-catalog-plus @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-catalog-plus @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-finance-plus @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-finance-plus @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-brand-plus @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-brand-plus @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-rewards-plus @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "staff-rewards-plus @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[13.235838302230174,8.372419220255464,5.609467894615775],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "measured performance shows median and completed records",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "creative provider is disabled in sandbox",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner publishes approved FAQ response",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "offline review displays synthetic changes",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "fictional review history persists after reload",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "latest review summary restored after refresh",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mirror preview has no applied revision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "fixture synchronization applies isolated mirror",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "offline preview shows fictional changed estimate",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "offline mirror revision persists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "aggregate CSV downloads without customer addresses",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "staff queue search exposes matching row",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner-configured support contacts persist",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner settings persist after refresh",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public catalog visibility setting honored",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "customer sees paused-request state",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "configured contact shortcuts use approved external links",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge automatically answers owner-approved FAQ",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "manual cost estimate uses gross margin arithmetic",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "catalog edit form loads selected record",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner edits service price",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "browser run completed",
+          "passed": false,
+          "detail": "page.waitForFunction: Timeout 30000ms exceeded."
+        }
+      ],
+      "screens": [
+        "home-390-dark.png",
+        "home-1440-dark.png",
+        "assistant-390-dark.png",
+        "assistant-1440-dark.png",
+        "reviews-390-dark.png",
+        "reviews-1440-dark.png",
+        "login-390-dark.png",
+        "login-1440-dark.png",
+        "register-390-dark.png",
+        "register-1440-dark.png",
+        "forgot-390-dark.png",
+        "forgot-1440-dark.png",
+        "resend-390-dark.png",
+        "resend-1440-dark.png",
+        "help-390-dark.png",
+        "help-1440-dark.png",
+        "concierge-public-320.png",
+        "concierge-public-390.png",
+        "concierge-public-768.png",
+        "concierge-public-1440.png",
+        "concierge-fast-service-390.png",
+        "admin-entry-390.png",
+        "admin-entry-1440.png",
+        "order-review-1440.png",
+        "order-review-390.png",
+        "loading-order-390.png",
+        "notifications-390.png",
+        "concierge-customer-390.png",
+        "overview-390-dark.png",
+        "overview-1440-dark.png",
+        "mobile-menu-390.png",
+        "catalog-390-dark.png",
+        "catalog-1440-dark.png",
+        "new-request-390-dark.png",
+        "new-request-1440-dark.png",
+        "batch-390-dark.png",
+        "batch-1440-dark.png",
+        "compare-390-dark.png",
+        "compare-1440-dark.png",
+        "orders-390-dark.png",
+        "orders-1440-dark.png",
+        "request-4-390-dark.png",
+        "request-4-1440-dark.png",
+        "wallet-390-dark.png",
+        "wallet-1440-dark.png",
+        "rewards-390-dark.png",
+        "rewards-1440-dark.png",
+        "tickets-390-dark.png",
+        "tickets-1440-dark.png",
+        "ticket-1-390-dark.png",
+        "ticket-1-1440-dark.png",
+        "updates-390-dark.png",
+        "updates-1440-dark.png",
+        "analytics-390-dark.png",
+        "analytics-1440-dark.png",
+        "activity-390-dark.png",
+        "activity-1440-dark.png",
+        "account-390-dark.png",
+        "account-1440-dark.png",
+        "staff-denied-390-dark.png",
+        "staff-390-dark.png",
+        "staff-1440-dark.png",
+        "staff-requests-390-dark.png",
+        "staff-requests-1440-dark.png",
+        "staff-request-4-390-dark.png",
+        "staff-request-4-1440-dark.png",
+        "staff-tickets-390-dark.png",
+        "staff-tickets-1440-dark.png",
+        "staff-ticket-1-390-dark.png",
+        "staff-ticket-1-1440-dark.png",
+        "staff-catalog-390-dark.png",
+        "staff-catalog-1440-dark.png",
+        "staff-payments-390-dark.png",
+        "staff-payments-1440-dark.png",
+        "staff-users-390-dark.png",
+        "staff-users-1440-dark.png",
+        "staff-audit-390-dark.png",
+        "staff-audit-1440-dark.png",
+        "staff-settings-390-dark.png",
+        "staff-settings-1440-dark.png",
+        "staff-providers-390-dark.png",
+        "staff-providers-1440-dark.png",
+        "staff-integrations-390-dark.png",
+        "staff-integrations-1440-dark.png",
+        "staff-reports-390-dark.png",
+        "staff-reports-1440-dark.png",
+        "staff-reviews-390-dark.png",
+        "staff-reviews-1440-dark.png",
+        "staff-performance-390-dark.png",
+        "staff-performance-1440-dark.png",
+        "staff-faq-390-dark.png",
+        "staff-faq-1440-dark.png",
+        "staff-rendering-390-dark.png",
+        "staff-rendering-1440-dark.png",
+        "staff-accounts-plus-390-dark.png",
+        "staff-accounts-plus-1440-dark.png",
+        "staff-ops-plus-390-dark.png",
+        "staff-ops-plus-1440-dark.png",
+        "staff-catalog-plus-390-dark.png",
+        "staff-catalog-plus-1440-dark.png",
+        "staff-finance-plus-390-dark.png",
+        "staff-finance-plus-1440-dark.png",
+        "staff-brand-plus-390-dark.png",
+        "staff-brand-plus-1440-dark.png",
+        "staff-rewards-plus-390-dark.png",
+        "staff-rewards-plus-1440-dark.png",
+        "faq-published-1440.png",
+        "mirror-synchronized-1440.png",
+        "support-contact-390.png",
+        "concierge-auto-answer-390.png"
+      ],
+      "errors": [],
+      "screenshots_sha256": {
+        "account-1440-dark.png": "a693096b14e5b32b87ab45d1578dae5a683289de909106819e394e15407a2c77",
+        "account-390-dark.png": "85b4a5400bc2e375abbd0d516f6430bb9e939af5d11b106f0e24cac32584254c",
+        "activity-1440-dark.png": "28ef87b7bcbd1780cd16809e28c6f2016176cb99c8f1db4a5b5f70804800d9b1",
+        "activity-390-dark.png": "6fa584372bed0fc9d3fc7e18ea62bc27488e43fdea8b033b83a07e2c31606f38",
+        "admin-entry-1440.png": "fce3bd06aec60e69f14e3eb26ea5b39ad251329168f5908b1f1c076f50facec8",
+        "admin-entry-390.png": "7f034cb4aff95cf2102a4febc617fb2f2afb7568862d99d2c31ab039aa831d9f",
+        "analytics-1440-dark.png": "63e244949f2f63cd4b47cd099e3f8b720de153b108f97ddb9b3f4810fbab8fca",
+        "analytics-390-dark.png": "31659401d8498943e09016bca27e0906ac4af058b2f0052487e32140186a9265",
+        "assistant-1440-dark.png": "3d82b6684ff7969a26a94f152b180d9175ba97bee155603f3ae36adc0608dc12",
+        "assistant-390-dark.png": "309eb42e1354613992ebc793f4bb0d365a54d7163e6022d9aa1ffc409c8edbd0",
+        "batch-1440-dark.png": "a7daafcdb147f095547ba7edca136f637c5afc442202f4aebdffb6ddc2214b02",
+        "batch-390-dark.png": "6cbf3046fd2600837621c454ae82baf98d667448004be84c588328d342d89814",
+        "catalog-1440-dark.png": "90352959511fa64f7373e52a7af2be94d777107a92e9dd58fc1bc9dcf40a0bf8",
+        "catalog-390-dark.png": "1ad6a51c4f9b72a3e1aa68be87920ec5a293dd0f0882d63e0cb13cffacc8b133",
+        "compare-1440-dark.png": "b47a71285e51ff9faf5beb7661fc0f7b084f617e8683c1ba3fa4c10d70a0ddfe",
+        "compare-390-dark.png": "d04d18b99bf72b12a7f46caf0ac1242d95f18e431fa485e66580048e8235d8ac",
+        "concierge-auto-answer-390.png": "cd97463ae15b8e5b72a8485f8807f4ceff959bc6a2ba223a60fa6c9752195d71",
+        "concierge-customer-390.png": "88d4d8f2341c2ec30e646aee6388e5704b20fd817092fcdada1e0d9b22fe1064",
+        "concierge-fast-service-390.png": "aaa301dc969bf9e8c1a8e52782fd189ee9d06ae74403763ce3141dcb0a39aa6d",
+        "concierge-public-1440.png": "b3fb9283e9c32ef835f116de06913003596d59a7f4d0d8e53ff993deb4bbc878",
+        "concierge-public-320.png": "13267ec8ed22933d2b9fd0b4d88642749b1505af9f11c2f1e7383fa0ab4b944f",
+        "concierge-public-390.png": "e05183bbcc5288efe21f125f69be9d603bdd18b192c3fa54a3dcfa978b2edceb",
+        "concierge-public-768.png": "caeb5abed14952da876663884d7495a8de9085d07f0b85303b2dc9802d87a290",
+        "faq-published-1440.png": "d2c049c0177eef3c94e62c3765928e8a01cf13371ca5d8c8222cf563b8f0b949",
+        "forgot-1440-dark.png": "9a9af594f1f0659fb7724d64de06a44da3ddb7545e697b074906f8d3b92ffb72",
+        "forgot-390-dark.png": "3d731292c5d8e766261be7281b8edaef4a6cd550d83e4aa703978ccf9fa063a6",
+        "help-1440-dark.png": "7bfcaf90d15195d6c98c9d2854b4c275f598262b565cc52cb25600471ccadead",
+        "help-390-dark.png": "4bc27332ec1be21b1e464c7cfb716a5549c7826a3a98afa9713a1586e8a39e4d",
+        "home-1440-dark.png": "5fcad9c20d0911153e4ee2079ed4392de49117d7aee3e9156ee1fef1676d6e11",
+        "home-390-dark.png": "b8128aede05caf1b99dba578e35a0acbd054d3756f4d43bcb01d813f1f1acd72",
+        "loading-order-390.png": "f8415b625bbd67f50e6674bcf2f06eec6af09c0de0c17c9429a1680c038c94fc",
+        "login-1440-dark.png": "d841cb0adaf975111756142ff713494134daeb7bd65393dc8380f973213db4c2",
+        "login-390-dark.png": "1dfdf46daefae13d83f5dbbeabc29b25e92dd1d05af557c0f01ee366c5120442",
+        "mirror-synchronized-1440.png": "4fc29a3034acc134f98befba163f3131b5799a3d5f67fe3186490691a60c6d02",
+        "mobile-menu-390.png": "635fca1b11fde72e6d5851774a56be4887b745c426e26bfe3ccdb4ac888a9bfe",
+        "new-request-1440-dark.png": "7df988a064387de618399b528db017fde18156d76740570f89767bbd4f8ff847",
+        "new-request-390-dark.png": "a7e1304802bd32f87b568e13d56aef766b5b642f83477394a28bab85fc0f36a9",
+        "notifications-390.png": "180d5c4c8cbcbb0df798469b99ea00ca7df46a157d82c3a3f73d87163b5952bc",
+        "order-review-1440.png": "48468dd19004f88a01c6a44f4c1764428c8ed87cb47aecb319b7725677660c52",
+        "order-review-390.png": "5ab0604d6339bc1c5fcd5e258009a8ab8dd72e9989f8d90723db2cff05264328",
+        "orders-1440-dark.png": "6837842a75f59b216b29888b88f37c333a52d1bedaee2c53e79d5befef2332ab",
+        "orders-390-dark.png": "dfc36c8521de27c3a6cd837c9059701481ff51dc28419f94bd36fc08d13d5ada",
+        "overview-1440-dark.png": "62ceefe97224d1b3f0350ad9212116d871ead84f00126503fbad7e2f0f22785d",
+        "overview-390-dark.png": "5e5e30b760250b014fa786507e9add5d2e49ca0c57537d48e779bb009a8e20b3",
+        "register-1440-dark.png": "0754a46f5ae4f270febc1a71f070b48ef4fad99b318a5f61a6ebe86175bf0b2b",
+        "register-390-dark.png": "eef75a74820fd56dea51d6c46058f5c72e8f265509d82c8cb9207d6fd4878c75",
+        "request-4-1440-dark.png": "3184c472dfac9afd5638961c6e9b2a9d9fdaa7e48240f372f8fa3b533b768d08",
+        "request-4-390-dark.png": "c3b901aeda3a9fa2363c01039400353f466f049ad5d710116ab7360113c30a9c",
+        "resend-1440-dark.png": "3cd70f4a1471240e5c9785f879c8b426d8d1e65743502b4352facde780474157",
+        "resend-390-dark.png": "f771e0077e8ee6cc235195967870fafbea394210a220066c1b418d41ffa96e0f",
+        "reviews-1440-dark.png": "c298c57ba617b3d854441e2d8ab09c56ae089d5e4440714cfafd53517efe228f",
+        "reviews-390-dark.png": "12245909243d0e71314c3c6150a5c6caa1b4dcc9a00d4b9312d3ea1e940774b2",
+        "rewards-1440-dark.png": "d809563984a6bc3730c949af0f01d19a5e48dbecfc32dbf90ea6316c6c2eb972",
+        "rewards-390-dark.png": "3a0a56317dc8c25f4513ee252b4effdfa5e32ffdf3ddd66dd22c4f54f2955156",
+        "staff-1440-dark.png": "e8a8467006321a359135d23480cb4c9818ebffefffd0b84d1b5af93dcff21dd0",
+        "staff-390-dark.png": "7b8fac98ac5321c15d68b263fc9d9ebac6258b00647c0e7cc4be5740e89c727a",
+        "staff-accounts-plus-1440-dark.png": "e20762d8d5f499429d7cda61d802530ea280372e89d4c9707b5867a46659b35a",
+        "staff-accounts-plus-390-dark.png": "3568d182369dcf6d73a2ac7062bd5bf75768d64c1da3f1d017be6544cd8c8909",
+        "staff-audit-1440-dark.png": "4c6699c3a9ffae7b442f9e155fa1d657b209befe75d577fb8b75a9dbda87aae2",
+        "staff-audit-390-dark.png": "7c9e433dca0e8af226e22365de796a3e73fe31d5290d89813b072471ac233dcb",
+        "staff-brand-plus-1440-dark.png": "50c2da5429f0e2e8d9ae61d4a4b0b3b889d3981c6d4c33f5f77b463861bfa385",
+        "staff-brand-plus-390-dark.png": "884e1749da0969e0a34d892083377ca3a6c760b176e5a96f6c373eb058932aa4",
+        "staff-catalog-1440-dark.png": "bad18f80b04dfa4cf737cd679a67a00fa67619a411742254e0ca9518ae13ac93",
+        "staff-catalog-390-dark.png": "61b6739ee359be9abc891920b0440c60334bdc9854e5186d2c514b45391652eb",
+        "staff-catalog-plus-1440-dark.png": "8295b8ea5a9c4c37d18ca2c42b1a71143f05220e223d3ab3a9922956817a391f",
+        "staff-catalog-plus-390-dark.png": "75ac1ffbfd6a126355c9598d126469ddbbcd1b692adf9a190f6010c37d50d324",
+        "staff-denied-390-dark.png": "de2f555bcc7c0455df68428f37ef2d48772f1eb9a66e4154962a6db4bb059686",
+        "staff-faq-1440-dark.png": "3beb2941b4690082747f8bc9649e497731a2d50bdaf21f685e8254e83857784e",
+        "staff-faq-390-dark.png": "103cc42ab97de46fe345c692396ee8efdb3afc9c2cbb10bd5996784ce3d19726",
+        "staff-finance-plus-1440-dark.png": "813370443184795afb951508c50c6fce206e8a77f4c1cdf1c4da58c9f49f1651",
+        "staff-finance-plus-390-dark.png": "3bf44787950f22f0a9ede264ab8c6a0985b434da581e650bad05712703b782c4",
+        "staff-integrations-1440-dark.png": "0a9b4266b8632eb88cd12eccd6eadb7e57a1e0a17f6a79960e708f508389cf45",
+        "staff-integrations-390-dark.png": "5ce62cba11ad4e4bc88b3e554cd374677e591ecbf02728dfe36b504d45114c2d",
+        "staff-ops-plus-1440-dark.png": "9ed31cd2d572ea820af75b8ba57c42d17b13a39ebd157dcc7f5fd04a47b05c11",
+        "staff-ops-plus-390-dark.png": "1fd13665d8d002ec96f6dcf2b9fccab94e9b444d8b2ae1e4780a369709c29f20",
+        "staff-payments-1440-dark.png": "72497ed6d3d6ed3ecff6e437a4ab2cced9e147ac37a0d981ccb360c5ec786b5a",
+        "staff-payments-390-dark.png": "11f8c9f41de3eb0848319834f9b0f837e50c395d27617138b4dc6992e408014c",
+        "staff-performance-1440-dark.png": "18c5dff38d03c43b37bd51a1895c69ce3caa8fba32f51ddfdc1f5a2a537a19fd",
+        "staff-performance-390-dark.png": "e790a8e2da50c84a53768c8d415dfa60c9ff79a6159b0c2890b7269d52b30b09",
+        "staff-providers-1440-dark.png": "13ebec35b9471b02073b3ffb22585716edbcf9878261da4899f13bd5bc0b4bd2",
+        "staff-providers-390-dark.png": "511a7548d5a0bbc777f7b81cd1c108eab1a1635a646101802cafb031ddedcb31",
+        "staff-rendering-1440-dark.png": "ffc2ac2c5dd8b0acfa32e830c5a06838321acadacfa3b597713e633af84a808f",
+        "staff-rendering-390-dark.png": "ac6d4fbf4421396b767887fde11f31a0f60444c803a04a26ec672995bb6f0460",
+        "staff-reports-1440-dark.png": "c98b42132436ea02eb8444c3fb0e6f94d17d538120d6dccf602791a389d19982",
+        "staff-reports-390-dark.png": "0ea3c748609da59d5e4640e1a039d213f1e3838a75280c791fc9a686dbc37750",
+        "staff-request-4-1440-dark.png": "4c3f63b3aa6cf966040d0e34e88d78641329abb0b415ec4d70e6e151c80e62d5",
+        "staff-request-4-390-dark.png": "b30d28b1157eaebb53760a045d4cfccb4b5bfc56f097c54cd69902ef69100b4a",
+        "staff-requests-1440-dark.png": "5e152a256ab4946478e9cf2b0817c6c9057f0cdcb509cc935ed0852febe773ba",
+        "staff-requests-390-dark.png": "505f32bf3f5b62874186f5cde164a2531e85e1d645de0e0c292891ae4eeaccef",
+        "staff-reviews-1440-dark.png": "3f7a9f64eb5648aee7ef744669176c12baa76ef5a981b400ed9ea6c1faa2150a",
+        "staff-reviews-390-dark.png": "001059a2dc07d08eafe40ba19f1088dcc1399f0baa42c0d6ec6315dbf8860fb0",
+        "staff-rewards-plus-1440-dark.png": "cb0e58c21745318629f295a2294efe90cb38838f1939d59eecd6199903b43400",
+        "staff-rewards-plus-390-dark.png": "4c565010d76606ac6f27ba6f24866edbffbaa0c5fd070c7714f0428d9c8dbd5c",
+        "staff-settings-1440-dark.png": "8df3bda59e11d132de4718375b875d6319122e472836f222fc1b2684b4584669",
+        "staff-settings-390-dark.png": "fe48350488c274dbf65183dede5239f2cacc32da6dca403da61494a7589969fd",
+        "staff-ticket-1-1440-dark.png": "ef479f6f37d3d90c671ca9498f78043d753ea0b2ba93a1afd4a78b8f12ed217a",
+        "staff-ticket-1-390-dark.png": "1eeac59af922193aa721dfb1fb8444fc5d6cb7cacfc1a9211c8fe690a248cff9",
+        "staff-tickets-1440-dark.png": "7b9a37b4587959e256ea86371e3754d8bcb43deffbfd34f472b207f801378803",
+        "staff-tickets-390-dark.png": "0ff936f74ae6a99e83dc19db6b19428e3a18160f9fb041f0763c3110fb2d36ab",
+        "staff-users-1440-dark.png": "532059a36041b68728d5be9f1fea370762c3dea0eb5c03100743923c55af996c",
+        "staff-users-390-dark.png": "0d6743f01d94ddccbb8e59e09e5fba41096380007cac427b5b849b3b1522277f",
+        "support-contact-390.png": "5c9e1eae7aa36e9ef2048c39a74c53c9f9dedca739e1ceaea1bbd7041b6cb21b",
+        "ticket-1-1440-dark.png": "e3fb5e9dfe6e3a1c8bc975ca04c2bb507aee21d6401845fae73e79e33a542aed",
+        "ticket-1-390-dark.png": "d88d4b5aa3f59c570e9badfa1847a77d5b172d6a671b86fae344c54d03f637cc",
+        "tickets-1440-dark.png": "71ea63c48866f5b4ca80e96118736ccd49118c55fec57762ab47ce192d5327c0",
+        "tickets-390-dark.png": "e2387e00ad473bece42fdfe15c0f1dac5e6611eeeb78dbad3aa0dcdd1a83ef77",
+        "updates-1440-dark.png": "68d90d7f038e93a81a78f36bc483e94191edfc8703546716f6624178041ca383",
+        "updates-390-dark.png": "415d6dc0d6e8d1ea10788621bcfb47a737506344e6da6ade8e91669216841d82",
+        "wallet-1440-dark.png": "1e94a4989339fff24577f62dc72e3295ae62ae7a6f96352391815530dfe1752c",
+        "wallet-390-dark.png": "acd6d265c4fc479170b6ddbba980ce1101972d71b18bb773ab804f9d29868301"
+      }
+    },
+    "qa-v9-action-retest": {
+      "runtime": "8.2.36",
+      "results": [
+        {
+          "name": "HTTP wrong origin fails closed",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "HTTP missing CSRF fails closed",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "HTTP GET rejected",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "separate admin entry has dedicated authenticated sign-in",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "original landing music off by default",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "original embedded audio plays only after explicit click",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "landing audio stops outside home",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge panel fits @320",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge panel fits @390",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge panel fits @768",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge panel fits @1440",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "guest Concierge never exposes wallet data or makes API call",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge recommends measured creative service with real sample counts",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "local brief helper extracts three sentences",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "register route returns to login",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "customer login actual PHP",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "customer direct admin denied without administrative chrome",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "order page avoids duplicate quick links, retains dock and Ari",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "customer admin link not rendered",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mobile approved brand mark sits next to menu",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "marquee has plain label",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "favicon explicit",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "unconfigured social links not rendered as disabled cards",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "one-tap header theme toggles",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "device theme survives reload",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "restored phone navigation opens with scrim",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "navigation closes and restores focus",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "announcement pause toggle",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "announcement resume toggle",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "approved Manrope font loaded",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "floating central request action opens saved-service workbench",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "central quick action focuses existing order form",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "deposit pending, no credit",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "admin document noindex",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner direct admin entry opens separate management console",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "admin exit returns to hidden-admin customer view",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "authorized old admin bookmark redirects to private entry",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner approves reviewed reference",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "credited balance persisted",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "service search empty state",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "restored request search filters real catalog",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "restored category filter matches published service",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "order review displays accurate total without submitting",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "order review cancel preserves the brief",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "request saved through UI",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "real pending order API shows accessible loading state",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "loading clears on completed real response",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "request persists on browser reload",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "notifications contain actual saved order only",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "notification refresh retrieves actual own records",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "notification Escape restores bell focus",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge reads only saved local request without network request",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge shows actual saved balance",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge handoff fills draft without submitting",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "ticket linked to request",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "comparison uses equal quantities",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "batch saved through UI",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "catalog search filters real paged results",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "orders filter hides unmatched rows",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mobile menu expands",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mobile navigation closes via outside tap",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "customer denied staff screen",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "measured performance shows median and completed records",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "creative provider is disabled in sandbox",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner publishes approved FAQ response",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "offline review displays synthetic changes",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "fictional review history persists after reload",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "latest review summary restored after refresh",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "mirror preview has no applied revision",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "fixture synchronization applies isolated mirror",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "offline preview shows fictional changed estimate",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "offline mirror revision persists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "aggregate CSV downloads without customer addresses",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "staff queue search exposes matching row",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner-configured support contacts persist",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner settings persist after refresh",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "public catalog visibility setting honored",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "customer sees paused-request state",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "configured contact shortcuts use approved external links",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Concierge automatically answers owner-approved FAQ",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "manual cost estimate uses gross margin arithmetic",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "catalog edit form loads selected record",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner edits service price",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "announcement appears globally",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "staff delivers real saved request",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "staff reply saved",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "customer accepts delivery",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "completed customer submits consented review",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner publishes consented low rating",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "verified review is displayed without customer name",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "review withdrawal removes public display",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "dark theme persists",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "ticket closure saved and reply removed",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "operator separate admin role hides owner controls",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "operator direct owner-only admin URL denied",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "recovery token changes password through browser",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no uncaught browser Javascript errors",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "browser made no external HTTP requests",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "screens": [
+        "concierge-public-320.png",
+        "concierge-public-390.png",
+        "concierge-public-768.png",
+        "concierge-public-1440.png",
+        "concierge-fast-service-390.png",
+        "admin-entry-390.png",
+        "admin-entry-1440.png",
+        "order-review-1440.png",
+        "order-review-390.png",
+        "loading-order-390.png",
+        "notifications-390.png",
+        "concierge-customer-390.png",
+        "mobile-menu-390.png",
+        "faq-published-1440.png",
+        "mirror-synchronized-1440.png",
+        "support-contact-390.png",
+        "concierge-auto-answer-390.png",
+        "review-published-390.png",
+        "password-reset-390.png"
+      ],
+      "errors": [],
+      "screenshots_sha256": {
+        "admin-entry-1440.png": "fce3bd06aec60e69f14e3eb26ea5b39ad251329168f5908b1f1c076f50facec8",
+        "admin-entry-390.png": "7f034cb4aff95cf2102a4febc617fb2f2afb7568862d99d2c31ab039aa831d9f",
+        "concierge-auto-answer-390.png": "72655b3b7ffd3c4c70aa472815125e2453bcf75e3c1984998c1e4845b755a896",
+        "concierge-customer-390.png": "6124433c141df37ebca6deb552dcb410a45741a58f2bf58265a45f803c22f69c",
+        "concierge-fast-service-390.png": "5cdcd2552078189b85cf6e4e84927368fa2544dcaac2f87643eca7b901318a34",
+        "concierge-public-1440.png": "c42eca307856da9b1575bccf7c796f6d07a2b6594344cdd5da0f2b77a11b0148",
+        "concierge-public-320.png": "519c1b45c1af9e386e377692067388bf924e271eab3cc16dca29ac4e0700a88e",
+        "concierge-public-390.png": "ee6c4a58d465fc75058a1b90ce0d04f438b812e1853b9d55f508ef0fcc80a45d",
+        "concierge-public-768.png": "52742e5a826fd200c39098b40e6c310feb603605f541836d9feec971e82ce3d3",
+        "faq-published-1440.png": "bc6f54f51df415c50fd7430668dfa925d3515449f7ad264998be9b7b2f797e1d",
+        "loading-order-390.png": "70309563ef675bce99cf4388fe43af99589b4ad965278df8d70107438b44d5f8",
+        "mirror-synchronized-1440.png": "dbb6ed0a43c91a9f668911de97c5b87d9f50810dd445d27711d18fb7c9164253",
+        "mobile-menu-390.png": "d7f26b0f9a07a568b975d81743fd409c23f52688b1f98574de4e4ad8cf75fdb3",
+        "notifications-390.png": "984821f1333dbba1b99cf10de215f78036693b172d4cea8015b719b078af8a77",
+        "order-review-1440.png": "46d2be1d6229593c9bebacbf8d637a056cb623a2345c26c403d0a4f555631e43",
+        "order-review-390.png": "23889f805192d316be5d396f6da4f86ca9966db9f321c33bf25b5685c0ab2ac6",
+        "password-reset-390.png": "9432678e161e4c62b6cb070db7a57e0e48e995a15dd72169995a7f73df5e489a",
+        "review-published-390.png": "29c88d5904b64bd58781440d4a3eefe92a0189985fc45cd532e4288583d3e613",
+        "support-contact-390.png": "c92d5409283b679c762ed4abd92cc90710a4197664fb080f40501b656ec67504"
+      }
+    },
+    "qa-v9-scale-final": {
+      "runtime": "8.2.36",
+      "results": [
+        {
+          "name": "orders @320 layout",
+          "passed": true,
+          "detail": "{\"width\":320,\"viewport\":320,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",501]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "orders @390 layout",
+          "passed": true,
+          "detail": "{\"width\":390,\"viewport\":390,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[[\"SPAN\",\"\",599]],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "orders @768 layout",
+          "passed": true,
+          "detail": "{\"width\":768,\"viewport\":768,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "orders @1440 layout",
+          "passed": true,
+          "detail": "{\"width\":1440,\"viewport\":1440,\"contrast\":[12.861589865635517,5.75247607572926,7.474335722313497],\"overflow\":[],\"duplicates\":[],\"unlabelled\":[]}"
+        },
+        {
+          "name": "only 20 visible rows out of real 2600",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "next page real records",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "real 100-row page size",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "search found old order outside dashboard cache",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "status applies across full 2600",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "order form visible above fold",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Ari header launcher does not cover form",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Ari uses actual recent own records",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "Ari closes by Escape",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "new order review and PHP persistence unchanged",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "new order increases full history count",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "wallet uses separate real pagers",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "ID linking works for previously saved order",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "legacy staff queue now paged",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "admin does not display customer Ari launcher",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "admin finance review paged",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner page size control available",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner integration readiness visible, no live configuration mutation",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "fictional exercise job stored",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "fictional failure and journal refund persist",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "fictional status event history available",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "fictional rate revision advanced",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner category tab stays reachable",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner custom-rate selectors searchable and paged",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "owner price history paged",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "brand announcement archive paged",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "promotion and referral archives paged separately",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no uncaught JavaScript errors",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "no external HTTP requests",
+          "passed": true,
+          "detail": ""
+        }
+      ],
+      "screens": [
+        "orders-320.png",
+        "orders-390.png",
+        "orders-768.png",
+        "orders-1440.png"
+      ],
+      "errors": [],
+      "screenshots_sha256": {
+        "orders-1440.png": "4d343663e99b3ef3156832299ad9047cd586a7c53252c5c9b0e546887e9746ec",
+        "orders-320.png": "3e2ce9326cf9c7ea87620cc4eed7a0f310aaba3c1fde7d5180531454704861ff",
+        "orders-390.png": "d073d133895646d42fe86ae08c9ed94fae3398b6be97ab5f05637af0d90af04b",
+        "orders-768.png": "90dff6d82fddb199625e9e8d84fe0f3c2a26cbb535916bfee4285732a7015d84"
+      }
+    }
+  },
+  "migration": {
+    "rehearsal": {
+      "from": 5,
+      "to": 6,
+      "legacy_tables_unchanged": {
+        "users": true,
+        "access_tokens": true,
+        "throttles": true,
+        "services": true,
+        "ledger": true,
+        "requests": true,
+        "request_events": true,
+        "deposits": true,
+        "tickets": true,
+        "ticket_messages": true,
+        "audit": true,
+        "announcements": true,
+        "workspace_settings": true,
+        "demo_catalog_reviews": true,
+        "demo_mirror_snapshots": true,
+        "reviews": true,
+        "faq_entries": true,
+        "creative_render_jobs": true,
+        "creative_provider_state": true,
+        "support_contacts": true,
+        "admin_account_notes": true,
+        "adm_ops_order_assignments": true,
+        "adm_ops_ticket_assignments": true,
+        "adm_ops_private_notes": true,
+        "adm_ops_tasks": true,
+        "catalog_categories": true,
+        "catalog_service_order": true,
+        "catalog_price_history": true,
+        "catalog_customer_rates": true,
+        "catalog_customer_rate_history": true,
+        "admin_finance_methods": true,
+        "admin_finance_adjustments": true,
+        "adm_brand_profile": true,
+        "adm_broadcasts": true,
+        "air_coupons": true,
+        "air_coupon_claims": true,
+        "air_referral_codes": true,
+        "air_referrals": true
+      },
+      "integrity": "ok",
+      "foreign_key_errors": [],
+      "exercise_sample_balance": 10000
+    },
+    "upgrade-script-v4": {
+      "schema": 6,
+      "integrity": "ok",
+      "historical_orders": 1,
+      "ledger": 5000,
+      "members_only_notice": "members",
+      "sample_exercise_balance": 10000,
+      "config_api_auth_preserved": true,
+      "exact_public_assets": true
+    }
+  },
+  "concierge": {
+    "exit": 0,
+    "result": "Ranking, freshness, FAQ, no automatic send, visibility, abort and identity reset passed."
+  },
+  "harness_correction": "Light/dark sweeps: all 278 layout checks passed. Both initial functional sequences timed out after confirmation was automatically dismissed by Playwright. Explicitly accepted confirmation in final browser harness; full 98-check action retest passed. Earlier batch selector and strict locator issues also corrected in test harness. These original failures are retained, not silently removed."
+}
