@@ -5,7 +5,7 @@ class LabBuildTests(unittest.TestCase):
     def test_deployment_files(self):
         subprocess.run(['python3','scripts/build_lab.py'],cwd=root,check=True)
         dist=root/'dist'/'air-lab'
-        self.assertEqual({p.name for p in dist.iterdir()},{'index.php','guard.php','api.php','lab.js','verify.php','verify-identity.php'})
+        self.assertEqual({p.name for p in dist.iterdir()},{'index.php','guard.php','api.php','lab.js','verify.php','verify-identity.php','verify-staff.php'})
         api=(dist/'api.php').read_text()
         self.assertEqual(api.count('<?php'),1)
         self.assertIn('function airLabAuthorized()',api)

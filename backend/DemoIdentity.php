@@ -46,6 +46,10 @@ final class AirDemoIdentity
     {
         return password_hash($password,defined('PASSWORD_ARGON2ID')?PASSWORD_ARGON2ID:PASSWORD_DEFAULT);
     }
+    public function listDemoAccounts(): array
+    {
+        return $this->db->query('SELECT id,username FROM demo_identity ORDER BY id LIMIT 3')->fetchAll();
+    }
     public function lookup(int $id): ?array
     {
         $q=$this->db->prepare('SELECT id,username,db_key,credential_version FROM demo_identity WHERE id=?');$q->execute([$id]);

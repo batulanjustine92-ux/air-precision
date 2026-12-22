@@ -105,13 +105,27 @@ try {
     $creative=new AirCreativeRequests($path);
     $ledger=new AirSampleLedger($path);
     $ledger->seed(1001);
-    $receipt=null;
+    $receipt=null;$staff=null;
     if ($method==='POST') {
         switch ($action) {
             case 'identity-register':
             case 'identity-login':
             case 'identity-logout':
             case 'identity-password':
+                break;
+            case 'staff-overview':
+            case 'staff-inspect':
+            case 'staff-act':
+                if($identity!==null)respond(403,['error'=>'Named demo accounts cannot access the operator console']);
+                $operator=new AirStaffConsole($dir,$identityStore,true);
+                $staff=['accounts'=>$operator->accounts(),'selected'=>null];
+                if($action!=='staff-overview'){
+                    if(!is_int($input['identity']??null)||$input['identity']<=0)respond(400,['error'=>'Invalid sample identity']);
+                    if($action==='staff-act'){
+                        if(!is_string($input['operation']??null)||!is_int($input['record']??null))respond(400,['error'=>'Invalid operator action']);
+                        $staff['selected']=$operator->act($input['identity'],$input['operation'],$input['record']);
+                    }else $staff['selected']=$operator->inspect($input['identity']);
+                }
                 break;
             case 'preferences':
                 foreach (['theme','currency','locale'] as $k) if (!is_string($input[$k]??null)) respond(400,['error'=>'Invalid preferences']);
@@ -153,7 +167,7 @@ try {
     }
     @touch($path);
     $tickets=array_map(fn($t)=>$store->ticket(1001,(int)$t['id']),$store->listTickets(1001));
-    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'catalog'=>AirCreativeRequests::CATALOG,'creative_requests'=>$creative->all(1001),'creative_report'=>$creative->report(1001),'wallet'=>$ledger->summary(1001),'identity'=>$identity===null?null:['name'=>$identity['username']],'receipt'=>$receipt,'mode'=>'synthetic-only']);
+    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'catalog'=>AirCreativeRequests::CATALOG,'creative_requests'=>$creative->all(1001),'creative_report'=>$creative->report(1001),'wallet'=>$ledger->summary(1001),'identity'=>$identity===null?null:['name'=>$identity['username']],'staff'=>$staff,'receipt'=>$receipt,'mode'=>'synthetic-only']);
 } catch (InvalidArgumentException|JsonException $e) {
     respond(400,['error'=>isset($action)&&is_string($action)&&str_starts_with($action,'identity-')?'Use a demo-username and a 12–72 byte fictional password.':'Invalid sample data']);
 } catch (DomainException $e) {
