@@ -45,9 +45,11 @@ final class AirCreativeRenderer
             throw new RuntimeException('Invalid approved creative input.');
         }
 
+        // Recheck the exact template immediately before submitting a paid render.
+        $approved = $this->approvedTemplate();
         $payload = json_encode([
             'template_id' => $this->settings['template_id'],
-            'modifications' => [$this->settings['text_element'] . '.text' => $approvedCopy],
+            'modifications' => [$this->settings['text_element'] . '.text' => $approvedCopy, 'output_format' => $approved['output_format']],
             'max_width' => 1080,
             'max_height' => 1080,
             'metadata' => $nonce,
@@ -70,15 +72,77 @@ final class AirCreativeRenderer
     public function checkApprovedTemplate(): array
     {
         $this->assertReady();
-        $rows=$this->request('GET','https://api.creatomate.com/v2/templates',null,200,true);
-        if(count($rows)>1000)throw new RuntimeException('Invalid creative template response.');
-        foreach($rows as $r){
-            if(!is_array($r)||($r['id']??null)!==$this->settings['template_id'])continue;
-            $name=$r['name']??null;$updated=$r['updated_at']??null;
-            if(!is_string($name)||trim($name)===''||strlen($name)>160||!preg_match('//u',$name)||!is_string($updated)||!preg_match('/^\d{4}-\d{2}-\d{2}T[0-9:.]+Z$/D',$updated))throw new RuntimeException('Invalid creative template metadata.');
-            return ['id'=>$r['id'],'name'=>$name,'updated_at'=>$updated];
+        $result = $this->approvedTemplate();
+        unset($result['output_format']);
+        return $result;
+    }
+
+    private function approvedTemplate(): array
+    {
+        $id = $this->settings['template_id'];
+        $r = $this->request('GET', 'https://api.creatomate.com/v2/templates/' . $id, null, 200);
+        if (($r['id'] ?? null) !== $id) {
+            throw new RuntimeException('Approved creative template not found.');
         }
-        throw new RuntimeException('Approved creative template not found.');
+        $name=$r['name']??null;$updated=$r['updated_at']??null;
+        if(!is_string($name)||trim($name)===''||strlen($name)>160||!preg_match('//u',$name)||
+            preg_match('/[\x00-\x1F\x7F]/',$name)||!is_string($updated)||
+            !preg_match('/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z\z/D',$updated)) {
+            throw new RuntimeException('Invalid creative template metadata.');
+        }
+        $source=$r['source']??null;
+        if(!is_array($source)||!in_array($source['output_format']??null,['jpg','png'],true)) {
+            throw new RuntimeException('Approved template must explicitly produce an image.');
+        }
+        // Static text and image templates only. Disallow nested generation,
+        // transcription and arbitrary third-party assets.
+        $matches=0;$count=0;
+        $this->inspectTemplateElements($source['elements']??null,$matches,$count,0);
+        if($matches!==1)throw new RuntimeException('Approved template requires one named text element.');
+        if(isset($source['fonts'])){
+            if(!is_array($source['fonts'])||!array_is_list($source['fonts'])||count($source['fonts'])>30)
+                throw new RuntimeException('Unsupported creative template assets.');
+            foreach($source['fonts'] as $font){
+                if(!is_array($font)||!self::staticAsset($font['source']??null))
+                    throw new RuntimeException('Unsupported creative template assets.');
+            }
+        }
+        return ['id'=>$id,'name'=>$name,'updated_at'=>$updated,'output_format'=>$source['output_format']];
+    }
+
+    private function inspectTemplateElements(mixed $elements,int &$matches,int &$count,int $depth):void
+    {
+        if(!is_array($elements)||!array_is_list($elements)||$depth>10) {
+            throw new RuntimeException('Unsupported creative template elements.');
+        }
+        foreach($elements as $element){
+            if(++$count>200||!is_array($element)||!in_array($element['type']??null,['text','shape','image','composition'],true)||
+                isset($element['provider'])||isset($element['transcript_source'])) {
+                throw new RuntimeException('Unsupported creative template elements.');
+            }
+            $type=$element['type'];
+            $name=$element['name']??null;
+            if(is_string($name)&&strcasecmp($name,$this->settings['text_element'])===0){
+                if($type!=='text')throw new RuntimeException('Approved template requires one named text element.');
+                ++$matches;
+            }
+            if($type==='image'&&!self::staticAsset($element['source']??null)) {
+                throw new RuntimeException('Unsupported creative template assets.');
+            }
+            if($type==='composition'){
+                $this->inspectTemplateElements($element['elements']??null,$matches,$count,$depth+1);
+            }elseif(isset($element['elements'])){
+                throw new RuntimeException('Unsupported creative template elements.');
+            }
+        }
+    }
+
+    private static function staticAsset(mixed $value):bool
+    {
+        // Uploaded file GUIDs, or an exact Creatomate CDN origin and simple
+        // static path; never query parameters, credentials or dot traversal.
+        return self::uuid($value)||(is_string($value)&&strlen($value)<=512&&
+            preg_match('~\Ahttps://cdn\.creatomate\.com/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.[A-Za-z0-9]{1,8}\z~D',$value)===1);
     }
 
     private static function uuid(mixed $value): bool
@@ -93,7 +157,7 @@ final class AirCreativeRenderer
         }
     }
 
-    private function request(string $method, string $url, ?string $json, int $expectedStatus,bool $expectList=false): array
+    private function request(string $method, string $url, ?string $json, int $expectedStatus): array
     {
         $headers = [
             'Authorization: Bearer ' . $this->settings['api_key'],
@@ -109,7 +173,7 @@ final class AirCreativeRenderer
                 throw new RuntimeException();
             }
             $decoded = json_decode($response['body'], true, 32, JSON_THROW_ON_ERROR);
-            if (!is_array($decoded) || array_is_list($decoded)!==$expectList || (!$expectList&&(!empty($decoded['errors']) || !empty($decoded['warnings'])))) {
+            if (!is_array($decoded) || array_is_list($decoded) || !empty($decoded['errors']) || !empty($decoded['warnings'])) {
                 throw new RuntimeException();
             }
             return $decoded;

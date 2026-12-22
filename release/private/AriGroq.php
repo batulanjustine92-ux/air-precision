@@ -1,21 +1,82 @@
 <?php
 declare(strict_types=1);
+/** Fixed private sidecar. An existing invalid/disabled sidecar masks legacy configuration. */
+final class AirAriGroqSecret {
+    public const FILE='ari-groq.secret.json';
+    public const DISABLED=['enabled'=>false,'allow_sandbox'=>false,'api_key'=>''];
+    public static function validKey(mixed $key):bool{return is_string($key)&&preg_match('/^gsk_[A-Za-z0-9_-]{16,160}$/D',$key)===1;}
+    public static function deploymentAllowed(array $config,array $ari):bool{
+        $mode=$config['mode']??null;
+        if($mode==='production')return ($config['owner_approved']??false)===true;
+        return $mode==='sandbox'&&($config['origin']??null)==='https://air-staging.suavetaps.xyz'&&($ari['allow_sandbox']??false)===true;
+    }
+    private static function safeDir(string $dir):bool{
+        $p=@fileperms($dir);return is_dir($dir)&&$p!==false&&($p&0022)===0;
+    }
+    public static function read(string $dir):?array{
+        $path=rtrim($dir,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.self::FILE;clearstatcache(true,$path);
+        if(is_link($path))return self::DISABLED;
+        if(!file_exists($path))return null;
+        $p=@fileperms($path);$size=@filesize($path);
+        if(!self::safeDir($dir)||!is_file($path)||$p===false||($p&0777)!==0600||$size===false||$size<2||$size>512)return self::DISABLED;
+        $raw=@file_get_contents($path,false,null,0,513);if(!is_string($raw)||strlen($raw)>512)return self::DISABLED;
+        try{$v=json_decode($raw,true,4,JSON_THROW_ON_ERROR);}catch(Throwable $e){return self::DISABLED;}
+        if(!is_array($v)||count($v)!==3||!is_bool($v['enabled']??null)||!is_bool($v['allow_sandbox']??null)||!is_string($v['api_key']??null))return self::DISABLED;
+        return $v['enabled']&&self::validKey($v['api_key'])?$v:self::DISABLED;
+    }
+    public static function effective(array $config,string $dir):array{
+        $sidecar=self::read($dir);if($sidecar!==null)return $sidecar;
+        return is_array($config['ari_groq']??null)?$config['ari_groq']:self::DISABLED;
+    }
+    /** Only the private CLI calls mutation. No shell or network requests. */
+    public static function store(string $dir,array $config,bool $enable,string $key=''):void{
+        if(!self::safeDir($dir))throw new RuntimeException('Private directory is missing or writable by other accounts.');
+        $candidate=self::DISABLED;
+        if($enable){
+            $candidate=['enabled'=>true,'allow_sandbox'=>($config['mode']??null)==='sandbox','api_key'=>$key];
+            if(!self::validKey($key))throw new RuntimeException('Invalid Groq key format.');
+            if(!self::deploymentAllowed($config,$candidate))throw new RuntimeException('Activation is not allowed on this host or release mode.');
+        }
+        $path=rtrim($dir,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.self::FILE;
+        if(is_link($path)||file_exists($path)&&!is_file($path))throw new RuntimeException('Refusing unsafe sidecar path.');
+        $oldMask=umask(0077);$temp=null;$fp=null;
+        try{
+            $temp=$dir.DIRECTORY_SEPARATOR.'.ari-groq-'.bin2hex(random_bytes(12)).'.tmp';
+            $fp=@fopen($temp,'x+b');if(!is_resource($fp)||!@chmod($temp,0600))throw new RuntimeException('Private sidecar could not be created.');
+            $encoded=json_encode($candidate,JSON_THROW_ON_ERROR)."\n";
+            if(@fwrite($fp,$encoded)!==strlen($encoded)||!@fflush($fp))throw new RuntimeException('Private sidecar write failed.');
+            fclose($fp);$fp=null;
+            if(is_link($path)||!@rename($temp,$path))throw new RuntimeException('Private sidecar replacement failed.');
+            $temp=null;
+        }finally{
+            if(is_resource($fp))fclose($fp);
+            if($temp!==null&&is_file($temp))@unlink($temp);
+            umask($oldMask);
+        }
+    }
+    public static function status(array $config,string $dir):array{
+        $ari=self::effective($config,$dir);$keyOk=self::validKey($ari['api_key']??null);
+        $enabled=($ari['enabled']??false)===true;$host=self::deploymentAllowed($config,$ari);$curl=function_exists('curl_init');
+        return ['enabled'=>$enabled,'valid_key_format'=>$keyOk,'allowed_host'=>$host,'curl_available'=>$curl,'ready'=>$enabled&&$keyOk&&$host&&$curl,'key_source'=>self::read($dir)!==null?'private sidecar':'legacy configuration','network_tested'=>false];
+    }
+}
+
 /** Optional Ari-only completion service. No credentials, conversations or personal records are sent. */
 trait AirAriGroq {
     private const ARI_GROQ_URL='https://api.groq.com/openai/v1/chat/completions';
     private const ARI_GROQ_MODEL='openai/gpt-oss-20b';
     private const ARI_GROQ_INTENTS=['getting_started','creative_brief','delivery_insights'];
-    private function ariDeploymentAllowed():bool{
-        $mode=$this->config['mode']??null;
-        if($mode==='production')return ($this->config['owner_approved']??false)===true;
-        return $mode==='sandbox'&&($this->config['origin']??null)==='https://air-staging.suavetaps.xyz'&&($this->config['ari_groq']['allow_sandbox']??false)===true;
+    private function ariResolvedConfig():array{
+        // Test-only injected transports use their isolated fixture config, never a live host sidecar.
+        if($this->ariTransport!==null)return is_array($this->config['ari_groq']??null)?$this->config['ari_groq']:AirAriGroqSecret::DISABLED;
+        return AirAriGroqSecret::effective($this->config,__DIR__);
     }
+    private function ariDeploymentAllowed(?array $ari=null):bool{return AirAriGroqSecret::deploymentAllowed($this->config,$ari??$this->ariResolvedConfig());}
     public function ariAiReady():bool{
-        $c=$this->config['ari_groq']??[];
-        if(!is_array($c)||($c['enabled']??false)!==true||!is_string($c['api_key']??null)||!preg_match('/^gsk_[A-Za-z0-9_-]{16,160}$/D',$c['api_key']))return false;
-        // The production HTTP entry never supplies an injected transport; explicit sandbox fixture tests may.
+        $c=$this->ariResolvedConfig();
+        if(($c['enabled']??false)!==true||!AirAriGroqSecret::validKey($c['api_key']??null))return false;
         if($this->ariTransport!==null&&($this->config['mode']??null)==='sandbox')return true;
-        return $this->ariDeploymentAllowed()&&($this->ariTransport!==null||function_exists('curl_init'));
+        return $this->ariDeploymentAllowed($c)&&($this->ariTransport!==null||function_exists('curl_init'));
     }
     private function ariQuota(int $uid):bool{
         // Four persistent hashed counters. Consume every attempted provider request, including failures.
@@ -53,7 +114,9 @@ trait AirAriGroq {
         return ['goal'=>'Explain how anonymous measured delivery history can help compare creative services without making a guarantee.','facts'=>[($this->config['mode']??null)==='sandbox'?'Fictional staging analytics, not real customer measurements.':'Measured public creative delivery history.','Thirty-day window. Each included anonymous service has at least five completed orders from five distinct customers.','First delivery median is historical, not a promise; scope and availability vary.','Ari’s local panel displays current named service recommendations.'],'anonymous_aggregates'=>$rows];
     }
     private function ariGroqRequest(array $facts):?string{
-        $c=$this->config['ari_groq'];
+        $c=$this->ariResolvedConfig();
+        // Recheck enablement immediately before the external request; a removed key fails closed.
+        if(($c['enabled']??false)!==true||!AirAriGroqSecret::validKey($c['api_key']??null)||($this->ariTransport===null&&!$this->ariDeploymentAllowed($c)))return null;
         $payload=['model'=>self::ARI_GROQ_MODEL,'messages'=>[
             ['role'=>'system','content'=>'You are Ari, a friendly brief guide to genuine creative services. Answer only the supplied generic goal and facts. Use at most two concise plain-text sentences. Do not add details, numbers, names, order status, links, markdown, financial or other commitments. Avoid guarantees, speculation and instructions to buy artificial engagement. Never request private data, secrets or credentials. No tools.'],
             ['role'=>'user','content'=>json_encode($facts,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES)]

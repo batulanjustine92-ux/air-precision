@@ -12,6 +12,8 @@ return [
  'policy_url' => '',
  'privacy_url' => '',
  'owner_approved' => false,
+ // Recommended: private CLI ari-groq-config.php creates a separate 0600 sidecar.
+ // An installed sidecar takes precedence over this legacy configuration.
  'ari_groq' => [
    'enabled' => false, // only after approval of Groq data terms and private host setup
    'allow_sandbox' => false, // explicit opt-in only on the exact protected air-staging.suavetaps.xyz origin

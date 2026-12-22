@@ -9,6 +9,6 @@ try{
  $db=new PDO('sqlite:'.$source,null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);$db->exec('PRAGMA busy_timeout=5000');
  // VACUUM INTO makes a consistent SQLite snapshot without copying an active WAL file.
  $db->exec('VACUUM INTO '.$db->quote($dest));chmod($dest,0600);$copy=new PDO('sqlite:'.$dest,null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
- if($copy->query('PRAGMA integrity_check')->fetchColumn()!=='ok'||!in_array((int)$copy->query('PRAGMA user_version')->fetchColumn(),[1,2,3,4,5,6],true)||$copy->query('PRAGMA foreign_key_check')->fetch()!==false)throw new RuntimeException('Integrity check failed');
+ if($copy->query('PRAGMA integrity_check')->fetchColumn()!=='ok'||!in_array((int)$copy->query('PRAGMA user_version')->fetchColumn(),[1,2,3,4,5,6,7],true)||$copy->query('PRAGMA foreign_key_check')->fetch()!==false)throw new RuntimeException('Integrity check failed');
  echo json_encode(['mode'=>$argv[1],'integrity'=>'ok','schema_version'=>(int)$copy->query('PRAGMA user_version')->fetchColumn(),'sha256'=>hash_file('sha256',$dest),'size'=>filesize($dest)],JSON_PRETTY_PRINT)."\n";
 }catch(Throwable $e){fwrite(STDERR,"Backup/restore rehearsal failed; do not use incomplete output.\n");exit(1);}

@@ -20,7 +20,7 @@ test -f "$W/.htaccess" && test ! -L "$W/.htaccess" || { echo "Existing protected
 for path in admin dashboard services new-order bulk-orders compare orders wallet tickets account updates analytics activity rewards assistant reviews support login register forgot-password verify-email reset-password; do
  test ! -e "$W/$path" || { echo "Existing path conflicts with clean routes: $path" >&2; exit 1; }
 done
-B=$(mktemp -d "$D/air-v11-backup.XXXXXX")
+B=$(mktemp -d "$D/air-v12-backup.XXXXXX")
 mkdir -m 700 "$B/new-private" "$B/new-public" "$B/old-private" "$B/old-public"
 cp -p "$W/.htaccess" "$B/old-public/.htaccess"
 git --git-dir="$R" show "$S:release/routing.htaccess" > "$B/new-public/routing.htaccess"
@@ -33,7 +33,7 @@ awk '
 ' "$W/.htaccess" > "$B/new-public/base.htaccess"
 cat "$B/new-public/routing.htaccess" "$B/new-public/base.htaccess" > "$B/new-public/.htaccess"
 
-private="App.php AriGroq.php AirProviderExercise.php AdminAccounts.php AdminOperations.php AdminCatalog.php AdminFinance.php AdminBrand.php AdminRewards.php CreativeRenderer.php schema.sql migration-2.sql migration-3.sql migration-4.sql migration-5.sql migration-6.sql migrate.php install.php backup.php"
+private="App.php AriGroq.php ari-groq-config.php AirProviderExercise.php AdminAccounts.php AdminOperations.php AdminCatalog.php AdminFinance.php AdminBrand.php AdminRewards.php CreativeRenderer.php schema.sql migration-2.sql migration-3.sql migration-4.sql migration-5.sql migration-6.sql migration-7.sql migrate.php install.php backup.php"
 public="air.css air.js concierge.js admin-plus.js favicon.svg favicon.png index.html admin.html"
 for f in $private; do
  git --git-dir="$R" show "$S:release/private/$f" > "$B/new-private/$f"
@@ -48,7 +48,7 @@ done
 "$PHP_CMD" "$B/new-private/backup.php" backup "$DB" "$B/air.sqlite"
 # Migrate using the staged script and sibling SQL files; old code remains until migration succeeds.
 "$PHP_CMD" "$B/new-private/migrate.php" "$P/config.php"
-"$PHP_CMD" -r '$d=new PDO("sqlite:".$argv[1]);if((int)$d->query("PRAGMA user_version")->fetchColumn()!==6||$d->query("PRAGMA integrity_check")->fetchColumn()!=="ok"||$d->query("PRAGMA foreign_key_check")->fetch()!==false)exit(1);' "$DB"
+"$PHP_CMD" -r '$d=new PDO("sqlite:".$argv[1]);if((int)$d->query("PRAGMA user_version")->fetchColumn()!==7||$d->query("PRAGMA integrity_check")->fetchColumn()!=="ok"||$d->query("PRAGMA foreign_key_check")->fetch()!==false)exit(1);' "$DB"
 # App.php last among private files, entry HTML last among public files.
 for f in $private; do
  test "$f" = App.php || install -m 600 "$B/new-private/$f" "$P/$f"
@@ -60,4 +60,4 @@ H=$(mktemp "$W/.air-route.XXXXXX")
 cp -p "$W/.htaccess" "$H"
 cat "$B/new-public/.htaccess" > "$H"
 mv -f "$H" "$W/.htaccess"
-echo "Air v11 installed on protected staging. Private backup: $B"
+echo "Air v12 installed on protected staging. Private backup: $B"
