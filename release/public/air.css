@@ -580,3 +580,39 @@ body[data-theme=dark]{--clay-accent:linear-gradient(145deg,#48749f,#416c9b 65%,#
 
 .air-notice-refresh-row{display:flex;align-items:center;gap:8px;padding:6px 12px 2px}.air-notice-refresh-row small{font-size:11px;color:var(--muted)}
 .top .head .air-notice-refresh-row button{font-size:11px;min-height:36px;padding:6px 10px;border-radius:9px;flex:none}
+/* v7 privacy and brand balance: only the authorized administration has its own exit. */
+.mobile-brandmark{display:none}
+.marquee>span:first-child{letter-spacing:.095em;white-space:nowrap;font-weight:760}
+.rating-value{font-variant-numeric:tabular-nums;font-size:14px;font-weight:800;color:var(--deep)}
+/* Administration has a more measured, neutral operational material system.
+   Customer-facing Air retains the original warm porcelain treatment. */
+body[data-workspace-mode=admin],body[data-entry=admin]{
+ --canvas:#eef2f5;--paper:#fbfcfd;--surface:#e9eff3;--line:#d6e0e7;--ink:#233545;--muted:#526777;
+ --blue:#3a647e;--deep:#284d65;--chrome:#f5f8fa;--clay-recess:#e8eef2;--panel:linear-gradient(150deg,#fcfdfe,#f3f6f8);
+ --shadow:0 5px 14px #243d5510,inset 0 1px 0 #ffffff9c;--clay-shallow:0 2px 7px #27415812;--clay-tile:0 2px 7px #27415816,inset 0 1px 0 #ffffffa0;
+ --clay-accent:linear-gradient(145deg,#426983,#315873 65%,#294b62);--clay-action-depth:0 4px 8px #2a435a29,inset 0 1px 1px #ffffff35;
+ background:radial-gradient(ellipse at 100% 0%,#e2edf4,transparent 32rem),var(--canvas)
+}
+body[data-workspace-mode=admin][data-theme=dark],body[data-entry=admin][data-theme=dark]{
+ --canvas:#13212c;--paper:#1b2c38;--surface:#233541;--line:#3a505d;--ink:#edf4f8;--muted:#b5c6d0;
+ --blue:#54839e;--deep:#b8d5e5;--chrome:#1b2e3b;--clay-recess:#142733;--panel:linear-gradient(150deg,#203541,#1b2c38);
+ --shadow:0 5px 14px #06111c45,inset 0 1px 0 #ffffff10;--clay-shallow:0 2px 7px #06131e40;--clay-tile:0 3px 8px #06131d4a,inset 0 1px 0 #ffffff15;
+ --clay-accent:linear-gradient(145deg,#426c8a,#315873 65%,#294b62);--clay-action-depth:0 4px 8px #07172255,inset 0 1px 1px #ffffff25;
+ background:var(--canvas)
+}
+body[data-workspace-mode=admin] .admin-kpi,body[data-workspace-mode=admin] .admin-tool-card{background:var(--paper);border-radius:13px;box-shadow:var(--clay-shallow)}
+body[data-workspace-mode=admin] .admin-kpi .air-tile,body[data-workspace-mode=admin] .admin-tool-card .air-tile{border-radius:10px}
+body[data-workspace-mode=admin] .admin-kpi{border-top:2px solid var(--blue)}
+body[data-workspace-mode=admin] .shell nav h3{font-size:10px;letter-spacing:.095em}
+body[data-workspace-mode=admin] .workspace-mode-label strong{letter-spacing:-.025em}
+body[data-workspace-mode=admin] .workspace-mode-label>.ic{color:var(--blue)}
+body[data-entry=admin] .brand .muted{font-weight:620}
+@media(max-width:850px){
+ body[data-surface=workspace] .mobile-brandmark,body[data-entry=admin][data-surface=public] .mobile-brandmark{display:grid;place-items:center;width:33px;height:33px;flex:none;border-radius:11px;background:var(--clay-accent);box-shadow:var(--clay-action-depth);color:white}
+ .mobile-brandmark>.ic{width:20px;height:20px;stroke-width:1.65}
+ body[data-entry=admin][data-surface=public] .top .brand{display:none}
+ body[data-entry=admin][data-surface=public] .top #page-title{display:block}
+ body[data-surface=public]:not([data-entry=admin]) .top .menu{order:-1}
+ body[data-workspace-mode=admin] .top #page-title{font-size:13px}
+}
+@media(max-width:370px){body[data-surface=workspace] .mobile-brandmark,body[data-entry=admin][data-surface=public] .mobile-brandmark{width:29px;height:29px;border-radius:9px}.mobile-brandmark>.ic{width:18px;height:18px}}

@@ -64,3 +64,11 @@ No forced schema migration, new database or new owner is required. A new optiona
 Header appearance switching is a device-specific preference; the Account page continues to save the persistent account appearance default. Notifications show current authorized records and announcements, not an unread count or push service. The panel can refresh from the same-origin dashboard endpoint while open, and cancels stale refreshes when closed or identity changes. The customer-facing UI calls genuine creative submissions orders; the database/API route identifiers remain unchanged. Individual orders require a review and explicit confirmation; actual server pricing/balance/idempotency checks remain in force. No external purchase or live vendor integration is triggered.
 
 Do not activate production or reconfigure payment/provider credentials as part of this UI update. Existing secure staging and future real provider acceptance are independent.
+
+## v7 private-navigation and brand refinement (UI-only)
+
+Customer screens no longer contain a visible admin shortcut, including when the owner is browsing as a customer. Administration is entered at the separate `admin.html` URL. Authorized legacy staff bookmarks on the customer entry redirect to the admin entry; ordinary customers still receive the existing server-side authorization denial. Owner/operator permissions remain unchanged, and the admin-only Customer workspace exit is retained. The administration document has a noindex/nofollow/noarchive directive; this is not an access-control mechanism. Keep the existing protected staging authorization and server-side role checks.
+
+Customer pages retain warm porcelain styling. Admin receives a cooler operational palette and denser KPI treatment, with the same identity mark. The approved brand glyph sits beside the mobile menu. The marquee has a plain text label. Favicon SVG and PNG fallback/touch icon are included, using the approved Air mark. Entry HTML references content-hash-versioned assets.
+
+Upgrade existing v6 staging by replacing only `public/index.html`, `public/admin.html`, `public/air.css`, `public/air.js`, `public/favicon.svg`, and `public/favicon.png`. Back up replaced files privately; no SQLite, configuration, PHP API, private layer, or provider modification is required. Keep both files and directory protection intact.
