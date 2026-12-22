@@ -167,17 +167,17 @@ final class AirCreativeRequests
         $q->execute([$account]);
         return $q->fetchAll();
     }
-    public function create(int $account,string $service,int $units,string $key): void
+    public function create(int $account,string $service,int $units,string $key): int
     {
         if(!isset(self::CATALOG[$service]) || $units<1 || $units>10 || !preg_match('/^[a-f0-9-]{36}$/D',$key))throw new InvalidArgumentException('Invalid sample request');
         $this->db->beginTransaction();
         try {
-            $q=$this->db->prepare('SELECT service_code,units FROM creative_requests WHERE account_id=? AND request_key=?');
+            $q=$this->db->prepare('SELECT id,service_code,units FROM creative_requests WHERE account_id=? AND request_key=?');
             $q->execute([$account,$key]);
             $old=$q->fetch();
             if($old!==false) {
                 if($old['service_code']!==$service || (int)$old['units']!==$units)throw new DomainException('Request key conflict');
-                $this->db->commit();return;
+                $this->db->commit();return (int)$old['id'];
             }
             $q=$this->db->prepare('SELECT count(*) FROM creative_requests WHERE account_id=?');
             $q->execute([$account]);
@@ -185,7 +185,9 @@ final class AirCreativeRequests
             $price=self::CATALOG[$service]['unit_cents'];
             $q=$this->db->prepare("INSERT INTO creative_requests(account_id,request_key,service_code,units,unit_cents,quote_cents,status) VALUES(?,?,?,?,?,?,'requested')");
             $q->execute([$account,$key,$service,$units,$price,$price*$units]);
+            $id=(int)$this->db->lastInsertId();
             $this->db->commit();
+            return $id;
         } catch(Throwable $e) {if($this->db->inTransaction())$this->db->rollBack();throw $e;}
     }
     public function transition(int $account,int $id,string $target): void
@@ -287,6 +289,7 @@ try {
     if (!chmod($path,0600)) throw new RuntimeException('Storage permissions');
     if ($new) { $store->install($schema); $store->seed(1001); }
     $creative=new AirCreativeRequests($path);
+    $receipt=null;
     if ($method==='POST') {
         $raw=file_get_contents('php://input',false,null,0,2049);
         if ($raw===false || strlen($raw)>2048) respond(413,['error'=>'Request too large']);
@@ -311,7 +314,8 @@ try {
                 break;
             case 'creative-create':
                 if (!is_string($input['service']??null)||!is_int($input['units']??null)||!is_string($input['key']??null)) respond(400,['error'=>'Invalid sample request']);
-                $creative->create(1001,$input['service'],$input['units'],$input['key']);
+                $createdId=$creative->create(1001,$input['service'],$input['units'],$input['key']);
+                foreach ($creative->all(1001) as $record) if ((int)$record['id']===$createdId) {$receipt=$record;break;}
                 break;
             case 'creative-transition':
                 if (!is_int($input['id']??null)||$input['id']<=0||!is_string($input['status']??null)) respond(400,['error'=>'Invalid request status']);
@@ -322,7 +326,7 @@ try {
     }
     @touch($path);
     $tickets=array_map(fn($t)=>$store->ticket(1001,(int)$t['id']),$store->listTickets(1001));
-    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'catalog'=>AirCreativeRequests::CATALOG,'creative_requests'=>$creative->all(1001),'creative_report'=>$creative->report(1001),'mode'=>'synthetic-only']);
+    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'catalog'=>AirCreativeRequests::CATALOG,'creative_requests'=>$creative->all(1001),'creative_report'=>$creative->report(1001),'receipt'=>$receipt,'mode'=>'synthetic-only']);
 } catch (InvalidArgumentException|JsonException $e) {
     respond(400,['error'=>'Invalid sample data']);
 } catch (DomainException $e) {

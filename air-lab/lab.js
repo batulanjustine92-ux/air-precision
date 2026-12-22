@@ -3,7 +3,7 @@
   const endpoint='/air-lab/api.php';
   const topics={'creative-review':'Creative review','invoice-question':'Invoice question','account-help':'Account help'};
   const events={'created':'Ticket opened','sample-reply':'Sample response added','closed':'Ticket closed'};
-  let state=null, loading=false, failure='', mutation=false, pendingCreative=null;
+  let state=null, loading=false, failure='', mutation=false, pendingCreative=null, lastSaved=null;
   const money=cents=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(cents)/100); 
   const panels=()=>[...document.querySelectorAll('[data-air-server-panel]')];
   function errorText(error){return error?.message||'Staging server unavailable.';}
@@ -14,7 +14,7 @@
     const r=await fetch(endpoint,init);
     let data; try{data=await r.json();}catch{throw Error('Server returned an unexpected response.');}
     if(!r.ok||data.mode!=='synthetic-only')throw Error(data.error||'Staging request failed.');
-    state=data;failure='';
+    state=data;failure='';if(action?.action==='creative-create'&&data.receipt)lastSaved=data.receipt;
   }
   async function refresh(action){
     if(loading||mutation)return;
@@ -34,10 +34,15 @@
     const mode=panel.dataset.airServerPanel;
     panel.replaceChildren();
     const heading=node('div',null,'account-card-head');
-    heading.append(node('h3',({account:'Server-backed preferences',tickets:'Server-backed sample tickets',catalog:'Server-backed creative catalog',requests:'Server-backed creative requests',history:'Server-backed request history',report:'Server-backed reporting'})[mode]),node('span','Staging test','account-badge'));
+    heading.append(node('h3',({account:'Server-backed preferences',tickets:'Server-backed sample tickets',catalog:'Server-backed creative catalog',requests:'Server-backed creative requests',history:'Server-backed request history',report:'Server-backed reporting',bulk:'Batch requests'})[mode]),node('span','Staging test','account-badge'));
     panel.append(heading,node('p','Synthetic records only. This private test is separate from the public offline demo.'));
     const status=node('p',loading?'Loading…':mutation?'Saving…':failure||(!state?'Not connected yet.':'Connected to staging database.'),'account-status');
     status.setAttribute('role','status');panel.append(status);
+    if(mode==='bulk'){
+      panel.append(node('p','Batch submission is not connected in this staging build.'));
+      const link=node('a','Create a single request','primary'); link.href='#/order';panel.append(link);
+      return;
+    }
     if(!state){panel.append(button('Connect to staging',()=>refresh()));return;}
     if(mode==='account'){
       const f=node('form');
@@ -84,10 +89,15 @@
         if(!pendingCreative||pendingCreative.service!==svc||pendingCreative.units!==u)pendingCreative={service:svc,units:u,key:crypto.randomUUID()};
         refresh({action:'creative-create',...pendingCreative});
       },'primary'));
-      panel.append(node('p',String((state.creative_requests||[]).length)+' saved sample requests. See Orders for the server-backed request history.'));
+      if(lastSaved){const saved=node('p','Saved to server · Request #'+lastSaved.id+' · '+money(lastSaved.quote_cents),'account-sample');saved.setAttribute('role','status');panel.append(saved);}
+      const actions=node('div',null,'air-lab-actions');
+      const history=node('a','View saved requests','secondary');history.href='#/orders';actions.append(history);
+      const catalogLink=node('a','Browse service catalog','secondary');catalogLink.href='#/services';actions.append(catalogLink);
+      panel.append(actions,node('p',String((state.creative_requests||[]).length)+' server-saved requests in this session.'));
     }else if(mode==='history'){
       const requests=state.creative_requests||[];
       if(!requests.length)panel.append(node('p','No server-backed creative requests yet.'));
+      const newRequest=node('a','Create request','primary');newRequest.href='#/order';panel.append(newRequest,button('Refresh saved requests',()=>refresh()));
       for(const item of requests){
         const card=node('article',null,'account-card');
         const service=state.catalog?.[item.service_code]?.label||'Creative review';
@@ -111,7 +121,7 @@
   function mount(){
     const a=document.querySelector('#accountModule');
     const s=document.querySelector('[data-screen="support"]');
-    for(const [target,mode] of [[a,'account'],[s,'tickets'],[document.querySelector('[data-screen="services"]'),'catalog'],[document.querySelector('[data-screen="order"]'),'requests'],[document.querySelector('[data-screen="orders"]'),'history'],[document.querySelector('[data-screen="analytics"]'),'report']]){
+    for(const [target,mode] of [[a,'account'],[s,'tickets'],[document.querySelector('[data-screen="services"]'),'catalog'],[document.querySelector('[data-screen="order"]'),'requests'],[document.querySelector('[data-screen="orders"]'),'history'],[document.querySelector('[data-screen="analytics"]'),'report'],[document.querySelector('[data-screen="bulk"]'),'bulk']]){
       if(!target||target.hidden||target.querySelector('[data-air-server-panel]'))continue;
       const card=node('section',null,'account-card panel');
       card.dataset.airServerPanel=mode;card.setAttribute('aria-label','Server-backed staging test');
