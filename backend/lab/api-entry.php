@@ -109,7 +109,8 @@ try {
     $creative=new AirCreativeRequests($path,$catalogSettings->catalog());
     $ledger=new AirSampleLedger($path);
     $ledger->seed(1001);
-    $receipt=null;$staff=null;
+    $inbox=new AirWorkspaceInbox($path);
+    $receipt=null;$batchReceipt=null;$staff=null;
     if ($method==='POST') {
         switch ($action) {
             case 'identity-register':
@@ -141,6 +142,15 @@ try {
                     }else $staff['selected']=$operator->inspect($input['identity']);
                 }
                 break;
+            case 'inbox-preferences':
+                foreach(['request_events','ticket_events','wallet_events'] as $k)if(!is_bool($input[$k]??null))respond(400,['error'=>'Invalid inbox preferences']);
+                $inbox->save(1001,$input['request_events'],$input['ticket_events'],$input['wallet_events']);
+                break;
+            case 'inbox-mark':
+                if(isset($input['key'])&&!is_string($input['key']))respond(400,['error'=>'Invalid sample event']);
+                $visible=$inbox->feed(1001,$creative->all(1001),array_map(fn($t)=>$store->ticket(1001,(int)$t['id']),$store->listTickets(1001)),$ledger->summary(1001));
+                $inbox->mark(1001,$visible['events'],$input['key']??null);
+                break;
             case 'preferences':
                 foreach (['theme','currency','locale'] as $k) if (!is_string($input[$k]??null)) respond(400,['error'=>'Invalid preferences']);
                 $store->updatePreferences(1001,$input['theme'],$input['currency'],$input['locale']);
@@ -148,7 +158,8 @@ try {
             case 'create':
                 if (!is_string($input['topic']??null)) respond(400,['error'=>'Invalid topic']);
                 if (count($store->listTickets(1001))>=50) respond(409,['error'=>'Sample ticket limit reached']);
-                $store->createTicket(1001,$input['topic']);
+                if(isset($input['request_id'])&&(!is_int($input['request_id'])||$input['request_id']<=0))respond(400,['error'=>'Invalid linked sample request']);
+                $store->createTicket(1001,$input['topic'],$input['request_id']??null);
                 break;
             case 'reply':
             case 'close':
@@ -160,6 +171,11 @@ try {
                 if (!is_string($input['service']??null)||!is_int($input['units']??null)||!is_string($input['key']??null)||!is_int($input['expected_unit_cents']??null)) respond(400,['error'=>'Invalid sample request']);
                 $createdId=$creative->create(1001,$input['service'],$input['units'],$input['key'],$input['expected_unit_cents']);
                 foreach ($creative->all(1001) as $record) if ((int)$record['id']===$createdId) {$receipt=$record;break;}
+                break;
+            case 'creative-batch':
+                if(!is_array($input['rows']??null)||!is_string($input['key']??null))respond(400,['error'=>'Invalid sample batch']);
+                $ids=$creative->createBatch(1001,$input['rows'],$input['key']);
+                $batchReceipt=array_values(array_filter($creative->all(1001),fn($row)=>in_array((int)$row['id'],$ids,true)));
                 break;
             case 'creative-transition':
                 if (!is_int($input['id']??null)||$input['id']<=0||!is_string($input['status']??null)) respond(400,['error'=>'Invalid request status']);
@@ -181,11 +197,11 @@ try {
     }
     @touch($path);
     $tickets=array_map(fn($t)=>$store->ticket(1001,(int)$t['id']),$store->listTickets(1001));
-    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'catalog'=>$catalogSettings->catalog(),'catalog_labels'=>AirCreativeRequests::CATALOG,'managed_catalog'=>$identity===null?$catalogSettings->catalog(true):null,'notice'=>$catalogSettings->notice(),'creative_requests'=>$creative->all(1001),'creative_report'=>$creative->report(1001),'wallet'=>$ledger->summary(1001),'identity'=>$identity===null?null:['name'=>$identity['username']],'staff'=>$staff,'receipt'=>$receipt,'mode'=>'synthetic-only']);
+    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'catalog'=>$catalogSettings->catalog(),'catalog_labels'=>AirCreativeRequests::CATALOG,'managed_catalog'=>$identity===null?$catalogSettings->catalog(true):null,'notice'=>$catalogSettings->notice(),'creative_requests'=>$creative->all(1001),'creative_report'=>$creative->report(1001),'wallet'=>$ledger->summary(1001),'inbox'=>$inbox->feed(1001,$creative->all(1001),$tickets,$ledger->summary(1001)),'identity'=>$identity===null?null:['name'=>$identity['username']],'staff'=>$staff,'receipt'=>$receipt,'batch_receipt'=>$batchReceipt,'mode'=>'synthetic-only']);
 } catch (InvalidArgumentException|JsonException $e) {
     respond(400,['error'=>isset($action)&&is_string($action)&&str_starts_with($action,'identity-')?'Use a demo-username and a 12–72 byte fictional password.':'Invalid sample data']);
 } catch (DomainException $e) {
-    respond(409,['error'=>($action??null)==='creative-create'?'Service unavailable or quote changed. Refresh the catalog before saving.':(isset($action)&&is_string($action)&&str_starts_with($action,'identity-')?'Demo identity action unavailable; check limits or try again later.':(in_array($action??'', ['catalog-update','notice-update'],true)?'Settings changed or invalid. Refresh before saving.':'Sample action unavailable: check status, limits or available test credits.'))]);
+    respond(409,['error'=>in_array($action??null,['creative-create','creative-batch'],true)?'Service unavailable or quote changed. Refresh the catalog before saving.':(isset($action)&&is_string($action)&&str_starts_with($action,'identity-')?'Demo identity action unavailable; check limits or try again later.':(in_array($action??'', ['catalog-update','notice-update'],true)?'Settings changed or invalid. Refresh before saving.':'Sample action unavailable: check status, limits or available test credits.'))]);
 } catch (Throwable $e) {
     respond(503,['error'=>'Staging storage unavailable; no private details exposed']);
 }

@@ -66,22 +66,40 @@ final class AirDemoStore
         $q = $this->db->prepare('SELECT event_type, created_at FROM support_events WHERE ticket_id=? ORDER BY id');
         $q->execute([$id]);
         $row['timeline'] = $q->fetchAll();
+        $row['request_id']=null;
+        if($this->db->query("SELECT name FROM sqlite_master WHERE type='table' AND name='ticket_request_links'")->fetchColumn()!==false){
+            $link=$this->db->prepare('SELECT request_id FROM ticket_request_links WHERE ticket_id=?');$link->execute([$id]);
+            $request=$link->fetchColumn();if($request!==false)$row['request_id']=(int)$request;
+        }
         return $row;
     }
 
-    public function createTicket(int $trustedAccount, string $topic): int
+    public function createTicket(int $trustedAccount, string $topic, ?int $requestId=null): int
     {
         if (!in_array($topic, ['creative-review','invoice-question','account-help'], true)) {
             throw new InvalidArgumentException('Unknown fixture topic');
         }
         $this->preferences($trustedAccount);
+        if($requestId!==null){
+            $this->db->exec("CREATE TABLE IF NOT EXISTS ticket_request_links (
+                ticket_id INTEGER PRIMARY KEY REFERENCES support_tickets(id),
+                request_id INTEGER NOT NULL REFERENCES creative_requests(id)
+            )");
+        }
         $this->db->beginTransaction();
         try {
+            if($requestId!==null){
+                $req=$this->db->prepare('SELECT id FROM creative_requests WHERE id=? AND account_id=?');$req->execute([$requestId,$trustedAccount]);
+                if($req->fetchColumn()===false)throw new DomainException('Sample request unavailable');
+            }
             $q = $this->db->prepare("INSERT INTO support_tickets (account_id, topic, status) VALUES (?, ?, 'open')");
             $q->execute([$trustedAccount, $topic]);
             $id = (int)$this->db->lastInsertId();
             $q = $this->db->prepare("INSERT INTO support_events (ticket_id, event_type) VALUES (?, 'created')");
             $q->execute([$id]);
+            if($requestId!==null){
+                $link=$this->db->prepare('INSERT INTO ticket_request_links(ticket_id,request_id) VALUES(?,?)');$link->execute([$id,$requestId]);
+            }
             $this->db->commit();
             return $id;
         } catch (Throwable $e) {

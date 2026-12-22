@@ -35,7 +35,7 @@ test('lab bridge saves and reloads sample state without replacing public preview
     await account.getByText('Connected to staging database.').waitFor({timeout:12000});
     await account.getByLabel('Theme').selectOption('dark');await account.getByLabel('Currency').selectOption('USD');
     await account.getByRole('button',{name:'Save to server'}).click();
-    await account.getByText('Connected to staging database.').waitFor();
+    await account.getByText('Saved to staging.').waitFor();
     assert.equal(prefs.currency,'USD');
     await page.reload();
     await account.getByText('Connected to staging database.').waitFor();
