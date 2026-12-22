@@ -1,0 +1,20 @@
+import fs from 'node:fs';import path from 'node:path';import {createRequire} from 'node:module';import {pathToFileURL,fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),deps=process.env.AIR_QA_DEPS||'/tmp/air-qa-runtime',require=createRequire(path.join(deps,'package.json'));const {PHP,FileLockManagerInMemory}=await import(pathToFileURL(require.resolve('@php-wasm/universal'))),{loadNodeRuntime}=await import(pathToFileURL(require.resolve('@php-wasm/node')));const php=new PHP(await loadNodeRuntime('8.2',{fileLockManager:new FileLockManagerInMemory(),emscriptenOptions:{processId:1}}));php.mkdirTree('/air/public');php.mkdirTree('/air/private');for(const f of ['App.php','schema.sql'])php.writeFile('/air/private/'+f,fs.readFileSync(path.join(root,'private',f)));php.writeFile('/air/public/api.php',fs.readFileSync(path.join(root,'public/api.php')));
+await php.run({code:"<?php $db=new PDO('sqlite:/air/private/air.sqlite');$db->exec(file_get_contents('/air/private/schema.sql'));"});
+const base={mode:'sandbox',origin:'https://air.example.test',db:'/air/private/air.sqlite',mail_enabled:false,mail_from:'',manual_payment_enabled:false,payment_instructions:'',policy_url:'',privacy_url:'',owner_approved:false};
+const server={HTTPS:'on',HTTP_HOST:'air.example.test',DOCUMENT_ROOT:'/air/public',AUTH_TYPE:'Basic',REMOTE_USER:'fixture',REMOTE_ADDR:'127.0.0.1',REQUEST_METHOD:'POST',HTTP_ORIGIN:'https://air.example.test',CONTENT_TYPE:'application/json'};
+const results=[];
+async function test(name,expect,c=base,s=server,configPath='/air/private/config.php',method='POST',action='session',headers={}){const phpConfig='<?php return json_decode('+JSON.stringify(JSON.stringify(c))+',true);';php.writeFile('/air/private/config.php',phpConfig);const r=await php.run({...(s.HTTPS==='off'?{code:"<?php $_SERVER['HTTPS']='off'; require '/air/public/api.php';"}:{scriptPath:'/air/public/api.php'}),relativeUri:'/api.php',protocol:s.HTTPS==='off'?'http':'https',method,headers:{'content-type':s.CONTENT_TYPE||'',origin:s.HTTP_ORIGIN||'',...headers},body:new Uint8Array(Buffer.from(JSON.stringify({action}))),env:{AIR_CONFIG:configPath},$_SERVER:s});results.push({name,passed:r.httpStatusCode===expect,status:r.httpStatusCode,expected:expect});}
+await test('missing private configuration blocked',503,base,server,'/air/private/nonexistent.php');
+await test('disabled mode blocked',503,{...base,mode:'disabled'});
+await test('non-HTTPS blocked',503,base,{...server,HTTPS:'off'});
+await test('wrong host denied',403,base,{...server,HTTP_HOST:'different.example.test'});
+await test('missing outer sandbox auth denied',403,base,{...server,AUTH_TYPE:'',REMOTE_USER:''});
+await test('production gates incomplete blocked',503,{...base,mode:'production'});
+await test('missing database blocked',503,{...base,db:'/air/private/not-created.sqlite'});
+await test('wrong origin denied',403,base,{...server,HTTP_ORIGIN:'https://outside.example.test'});
+await test('wrong content type denied',403,base,{...server,CONTENT_TYPE:'text/plain'});
+await test('GET denied',405,base,{...server,REQUEST_METHOD:'GET'},'/air/private/config.php','GET');
+await test('missing CSRF denied',403,base,server,'/air/private/config.php','POST','register');
+await test('protected sandbox session allowed',200);
+console.log(JSON.stringify({suite:'HTTP gate checks in PHP 8.2',passed:results.filter(r=>r.passed).length,total:results.length,all_passed:results.every(r=>r.passed),checks:results},null,2));php.exit?.();process.exit(results.every(r=>r.passed)?0:1);

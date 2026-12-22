@@ -1,0 +1,22 @@
+# Release candidate deployment (not production approval)
+
+This is a new isolated application for legitimate human-led creative and marketing work, not the old synthetic lab, not an import of the legacy SMM script, and not an automated social-engagement provider. PHP 8.2+ with PDO SQLite is required. The current protected beta and public Sites preview remain intact.
+
+## Staging
+
+1. Choose a dedicated staging application document root. Preserve all existing sites and databases. Create a sibling private directory named `air-private` outside public_html.
+2. Extract the archive OFF the webroot, then copy **only** contents of `public/` into the new document root. Copy `private/` contents into the private directory. Never upload this archive into a public directory. Remove the archive after extraction.
+3. From the server terminal copy `config.example.php` to `config.php`, set mode sandbox, set exact HTTPS origin, set a new absolute database path in the private directory. Keep Basic directory authentication for the entire candidate in staging. All sandbox accounts must use fictional .test emails. Use no real payment details.
+4. Run `php install.php /absolute/air-private/config.php` in the private directory to create a new database; it refuses any existing database. Provision the single owner with `php bootstrap-owner.php /absolute/air-private/config.php owner@example.test` and enter a unique fictional password via secure stdin. Do not paste passwords in chat or commit them. The owner can approve fictional credit references and provision/revoke operators.
+5. Test login, credit review, request, delivery, acceptance, ticket and profile once end-to-end. Verify HTTPS, directory protection, private source inaccessible, session cookie security, no actual payment, backup and restore. Keep rollback to the previous artifact.
+6. Public Sites can host the offline UI simulation; the PHP candidate needs the actual PHP host. Do not deploy the candidate as a Sites Worker or expose its PHP source.
+
+## Production gates
+
+Do NOT change production DNS, deploy to the main site, enable external fulfillment or accept payments yet. Production config fails closed until owner_approved, valid mail sender, mail enabled, HTTPS and approved terms/privacy URLs. Verify actual mail transport and delivery rather than simply enabling a flag. No new signup carries real funds until the real business services, payment and refund policies are approved. Manual reference review is implemented; automated merchant checkout, signed webhooks, refunds/withdrawals, provider OAuth, MFA, Google identity and real marketing service delivery integrations are not configured and need separately approved integrations. Sandbox credits are not real money.
+
+Create a separate fresh production database and owner; do not promote sandbox authentication, balances, or sample records. Configure production secrets and files outside public_html. Set file permissions, HTTPS, server rate limits and security headers; run real browser and host acceptance. Confirm owner authorization before go-live. The application records text-based human fulfillment and revisions; file attachment delivery and external fulfillment are out of scope pending approved storage/operations.
+
+## Backups / recovery
+
+Use `php backup.php backup /private/air.sqlite /private/backups/new-unique-name.sqlite`. Use restricted directories and encrypted/off-server storage chosen by the owner. Rehearse `php backup.php restore-check /private/backups/name.sqlite /private/rehearsal/new.sqlite`. It never overwrites existing files and checks SQLite integrity, schema version and foreign keys. A restore cutover requires stopping writes, verifying the snapshot, and an explicitly approved database configuration change. Never replace or delete other databases. Retain logs without sensitive records and establish retention, incident response and data deletion policy before publication.

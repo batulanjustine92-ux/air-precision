@@ -1,0 +1,10 @@
+{
+  "runtime": "PHP 8.2.36",
+  "new_database_initialized": true,
+  "backup_integrity": "ok",
+  "restore_integrity": "ok",
+  "schema_version": 1,
+  "foreign_key_check": "ok",
+  "restored_catalog_matches": true,
+  "existing_databases_modified": false
+}
