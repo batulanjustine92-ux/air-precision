@@ -1,0 +1,244 @@
+<?php
+declare(strict_types=1);
+
+
+function airLabAuthorized(): bool {
+    return (strtolower((string)($_SERVER['HTTPS'] ?? '')) === 'on' || (string)($_SERVER['SERVER_PORT'] ?? '') === '443')
+        && strtolower((string)($_SERVER['HTTP_HOST'] ?? '')) === 'air-staging.suavetaps.xyz'
+        && strtolower((string)($_SERVER['AUTH_TYPE'] ?? '')) === 'basic'
+        && isset($_SERVER['REMOTE_USER']) && $_SERVER['REMOTE_USER'] !== '';
+}
+
+
+
+/** Pure persistence layer for synthetic accounts and support fixture topics.
+ *  Account IDs must come from trusted authentication in any future integration,
+ *  never directly from HTTP input. No HTTP route is included here.
+ */
+final class AirDemoStore
+{
+    private PDO $db;
+
+    public function __construct(string $path)
+    {
+        $this->db = new PDO('sqlite:' . $path, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+        $this->db->exec('PRAGMA foreign_keys = ON');
+        $this->db->exec('PRAGMA busy_timeout = 3000');
+    }
+
+    public function install(string $schema): void
+    {
+        $this->db->exec($schema);
+    }
+
+    public function seed(int $trustedAccount): void
+    {
+        $q = $this->db->prepare("INSERT INTO account_preferences (account_id, theme, currency, locale) VALUES (?, 'system', 'PHP', 'en')");
+        $q->execute([$trustedAccount]);
+    }
+
+    public function preferences(int $trustedAccount): array
+    {
+        $q = $this->db->prepare('SELECT theme, currency, locale FROM account_preferences WHERE account_id = ?');
+        $q->execute([$trustedAccount]);
+        $row = $q->fetch();
+        if ($row === false) throw new DomainException('Account not found');
+        return $row;
+    }
+
+    public function updatePreferences(int $trustedAccount, string $theme, string $currency, string $locale): array
+    {
+        if (!in_array($theme, ['light','dark','system'], true) ||
+            !in_array($currency, ['PHP','USD','EUR','JPY','TWD'], true) ||
+            !in_array($locale, ['en','fil'], true)) {
+            throw new InvalidArgumentException('Invalid preferences');
+        }
+        $this->preferences($trustedAccount);
+        $q = $this->db->prepare('UPDATE account_preferences SET theme=?, currency=?, locale=? WHERE account_id=?');
+        $q->execute([$theme, $currency, $locale, $trustedAccount]);
+        return $this->preferences($trustedAccount);
+    }
+
+    public function listTickets(int $trustedAccount): array
+    {
+        $this->preferences($trustedAccount);
+        $q = $this->db->prepare('SELECT id, topic, status, created_at FROM support_tickets WHERE account_id=? ORDER BY id DESC LIMIT 50');
+        $q->execute([$trustedAccount]);
+        return $q->fetchAll();
+    }
+
+    public function ticket(int $trustedAccount, int $id): array
+    {
+        $q = $this->db->prepare('SELECT id, topic, status, created_at FROM support_tickets WHERE id=? AND account_id=?');
+        $q->execute([$id, $trustedAccount]);
+        $row = $q->fetch();
+        if ($row === false) throw new DomainException('Ticket not found');
+        $q = $this->db->prepare('SELECT event_type, created_at FROM support_events WHERE ticket_id=? ORDER BY id');
+        $q->execute([$id]);
+        $row['timeline'] = $q->fetchAll();
+        return $row;
+    }
+
+    public function createTicket(int $trustedAccount, string $topic): int
+    {
+        if (!in_array($topic, ['creative-review','invoice-question','account-help'], true)) {
+            throw new InvalidArgumentException('Unknown fixture topic');
+        }
+        $this->preferences($trustedAccount);
+        $this->db->beginTransaction();
+        try {
+            $q = $this->db->prepare("INSERT INTO support_tickets (account_id, topic, status) VALUES (?, ?, 'open')");
+            $q->execute([$trustedAccount, $topic]);
+            $id = (int)$this->db->lastInsertId();
+            $q = $this->db->prepare("INSERT INTO support_events (ticket_id, event_type) VALUES (?, 'created')");
+            $q->execute([$id]);
+            $this->db->commit();
+            return $id;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    public function sampleReply(int $trustedAccount, int $id): void
+    {
+        $this->db->beginTransaction();
+        try {
+            $q=$this->db->prepare("INSERT OR IGNORE INTO support_events (ticket_id,event_type) SELECT id,'sample-reply' FROM support_tickets WHERE id=? AND account_id=? AND status='open'");
+            $q->execute([$id,$trustedAccount]);
+            $ticket=$this->ticket($trustedAccount,$id);
+            if ($ticket['status'] !== 'open') throw new DomainException('Ticket closed');
+            $this->db->commit();
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    public function closeTicket(int $trustedAccount, int $id): void
+    {
+        $this->db->beginTransaction();
+        try {
+            $q=$this->db->prepare("UPDATE support_tickets SET status='closed' WHERE id=? AND account_id=? AND status='open'");
+            $q->execute([$id,$trustedAccount]);
+            $this->ticket($trustedAccount,$id);
+            $q=$this->db->prepare("INSERT OR IGNORE INTO support_events (ticket_id,event_type) VALUES (?, 'closed')");
+            $q->execute([$id]);
+            $this->db->commit();
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $e;
+        }
+    }
+}
+
+$schema=<<<'AIR_SCHEMA'
+PRAGMA foreign_keys = ON;
+CREATE TABLE account_preferences (
+    account_id INTEGER PRIMARY KEY CHECK (account_id > 0),
+    theme TEXT NOT NULL CHECK (theme IN ('light','dark','system')),
+    currency TEXT NOT NULL CHECK (currency IN ('PHP','USD','EUR','JPY','TWD')),
+    locale TEXT NOT NULL CHECK (locale IN ('en','fil'))
+);
+CREATE TABLE support_tickets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    account_id INTEGER NOT NULL REFERENCES account_preferences(account_id),
+    topic TEXT NOT NULL CHECK (topic IN ('creative-review','invoice-question','account-help')),
+    status TEXT NOT NULL CHECK (status IN ('open','closed')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE support_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ticket_id INTEGER NOT NULL REFERENCES support_tickets(id),
+    event_type TEXT NOT NULL CHECK (event_type IN ('created','sample-reply','closed')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(ticket_id,event_type)
+);
+AIR_SCHEMA;
+
+
+ini_set('display_errors','0');
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+function respond(int $status,array $payload): never {
+    http_response_code($status);
+    echo json_encode($payload,JSON_UNESCAPED_SLASHES);
+    exit;
+}
+if (!airLabAuthorized()) respond(403,['error'=>'Private staging authentication required']);
+$method=$_SERVER['REQUEST_METHOD']??'';
+if (!in_array($method,['GET','POST'],true)) respond(405,['error'=>'Method not allowed']);
+if ($method==='POST') {
+    if (($_SERVER['HTTP_ORIGIN']??'')!=='https://air-staging.suavetaps.xyz') respond(403,['error'=>'Origin rejected']);
+    if (strtolower(trim(explode(';',(string)($_SERVER['CONTENT_TYPE']??''))[0]))!=='application/json') respond(415,['error'=>'JSON required']);
+    if ((int)($_SERVER['CONTENT_LENGTH']??0)>2048) respond(413,['error'=>'Request too large']);
+}
+session_name('AirLabSession');
+ini_set('session.use_strict_mode','1');
+ini_set('session.use_only_cookies','1');
+session_set_cookie_params(['lifetime'=>0,'path'=>'/air-lab/','secure'=>true,'httponly'=>true,'samesite'=>'Strict']);
+if (!session_start()) respond(503,['error'=>'Staging session unavailable']);
+$who=hash('sha256',(string)$_SERVER['REMOTE_USER']);
+if (($_SESSION['owner']??null)!==$who) {
+    session_regenerate_id(true);
+    $_SESSION=['owner'=>$who,'db'=>bin2hex(random_bytes(24)),'csrf'=>bin2hex(random_bytes(32))];
+}
+if ($method==='POST' && !hash_equals($_SESSION['csrf'],(string)($_SERVER['HTTP_X_AIR_CSRF']??''))) respond(403,['error'=>'CSRF rejected']);
+$now=time(); $recent=array_values(array_filter($_SESSION['recent']??[],fn($t)=>is_int($t)&&$t>$now-60));
+if (count($recent)>=60) respond(429,['error'=>'Too many requests; wait one minute']);
+$recent[]=$now; $_SESSION['recent']=$recent;
+$domainRoot=realpath(dirname(__DIR__,2));
+if ($domainRoot===false || !extension_loaded('pdo_sqlite')) respond(503,['error'=>'Private storage unavailable']);
+$dir=$domainRoot.'/.air-lab-data';
+try {
+    if (!is_dir($dir) && !mkdir($dir,0700) && !is_dir($dir)) throw new RuntimeException('Storage');
+    if (is_link($dir) || realpath($dir)!==$dir || !chmod($dir,0700)) throw new RuntimeException('Storage permissions');
+    if (!is_string($_SESSION['db']??null) || !preg_match('/^[a-f0-9]{48}$/D',$_SESSION['db'])) respond(503,['error'=>'Staging session invalid']);
+    $path=$dir.'/'.$_SESSION['db'].'.sqlite';
+    // Keep synthetic staging records bounded. Never touch other files.
+    $dbFiles=glob($dir.'/*.sqlite')?:[];
+    foreach ($dbFiles as $old) {
+        if ($old!==$path && !is_link($old) && preg_match('/^[a-f0-9]{48}\.sqlite$/D',basename($old)) && filemtime($old)<time()-86400) @unlink($old);
+    }
+    if (!is_file($path) && count(glob($dir.'/*.sqlite')?:[])>=100) respond(503,['error'=>'Staging demo capacity reached']);
+    $new=!is_file($path);
+    if (is_link($path)) throw new RuntimeException('Storage path');
+    $store=new AirDemoStore($path);
+    if (!chmod($path,0600)) throw new RuntimeException('Storage permissions');
+    if ($new) { $store->install($schema); $store->seed(1001); }
+    if ($method==='POST') {
+        $raw=file_get_contents('php://input',false,null,0,2049);
+        if ($raw===false || strlen($raw)>2048) respond(413,['error'=>'Request too large']);
+        $input=json_decode($raw,true,16,JSON_THROW_ON_ERROR);
+        if (!is_array($input)) respond(400,['error'=>'Invalid request']);
+        $action=$input['action']??'';
+        switch ($action) {
+            case 'preferences':
+                foreach (['theme','currency','locale'] as $k) if (!is_string($input[$k]??null)) respond(400,['error'=>'Invalid preferences']);
+                $store->updatePreferences(1001,$input['theme'],$input['currency'],$input['locale']);
+                break;
+            case 'create':
+                if (!is_string($input['topic']??null)) respond(400,['error'=>'Invalid topic']);
+                if (count($store->listTickets(1001))>=50) respond(409,['error'=>'Sample ticket limit reached']);
+                $store->createTicket(1001,$input['topic']);
+                break;
+            case 'reply':
+            case 'close':
+                if (!is_int($input['id']??null)||$input['id']<=0) respond(400,['error'=>'Invalid ticket']);
+                if ($action==='reply') $store->sampleReply(1001,$input['id']);
+                else $store->closeTicket(1001,$input['id']);
+                break;
+            default: respond(400,['error'=>'Unknown action']);
+        }
+    }
+    @touch($path);
+    $tickets=array_map(fn($t)=>$store->ticket(1001,(int)$t['id']),$store->listTickets(1001));
+    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'mode'=>'synthetic-only']);
+} catch (InvalidArgumentException|JsonException $e) {
+    respond(400,['error'=>'Invalid sample data']);
+} catch (DomainException $e) {
+    respond(409,['error'=>'Ticket not found or closed']);
+} catch (Throwable $e) {
+    respond(503,['error'=>'Staging storage unavailable; no private details exposed']);
+}
