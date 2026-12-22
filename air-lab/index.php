@@ -22,5 +22,6 @@ $css='<style id="air-private-lab-style">
 [data-air-server-panel] .air-lab-actions a{display:inline-flex;align-items:center}
 </style>';
 $version=substr((string)hash_file('sha256',__DIR__.'/lab.js'),0,16);
-$html=str_replace('</head>',$css.'</head>',$html);
+$routes='<script id="air-lab-route-aliases">(()=>{const aliases={"#/admin":"#/staff","#/order":"#/new-order","#/wallet":"#/addfunds","#/support":"#/tickets","#/bulk":"#/massorder"};const normalize=()=>{if(aliases[location.hash])history.replaceState(history.state,"",aliases[location.hash]);};normalize();window.addEventListener("hashchange",normalize,true);window.addEventListener("popstate",normalize,true);})();</script>';
+$html=str_replace('</head>',$css.$routes.'</head>',$html);
 echo str_replace('</body>','<script src="/air-lab/lab.js?v='.$version.'" defer></script></body>',$html);
