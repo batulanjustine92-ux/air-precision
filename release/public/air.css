@@ -858,3 +858,205 @@ body[data-entry=admin] .top>.concierge-launch{display:none!important}
 .air-admin-tabs button{flex:1 1 auto;min-height:44px;font-size:12px;white-space:normal}
 .air-record-filter .air-record-grid{align-items:end}
 @media(max-width:520px){.air-admin-tabs button{flex:1 1 42%;min-width:0}.air-record-summary .row{gap:5px}}
+
+/* v10 / focused order workspace, built-in themed service picker */
+.order-statstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.order-stat{display:flex;align-items:center;gap:9px;padding:10px 12px;min-width:0;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 5px #24425b09;transition:transform .18s ease,box-shadow .18s ease}
+.order-stat .air-tile{width:33px;height:33px;flex:none}.order-stat strong,.order-stat small{display:block;line-height:1.15}.order-stat strong{font-size:19px;font-weight:770;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.order-stat small{font-size:11px;margin-top:3px;color:var(--muted)}
+.order-stat:hover{transform:translateY(-2px)}.order-stat:active{transform:scale(.97)}
+body[data-route=new-request] .hero{margin:0 0 7px!important;padding:0 2px 2px!important}
+body[data-route=new-request] .hero h1{margin:2px 0 4px}
+.order-form{position:relative;overflow:visible!important;box-shadow:0 6px 20px #24425b0c!important}
+.order-form .air-worktabs{padding:4px;background:var(--surface);box-shadow:inset 0 1px 4px #29465e13;border-radius:13px}
+.order-form .air-worktabs a.active{background:var(--clay-accent);color:white;box-shadow:0 3px 7px #29465e30}
+.order-form .air-worktabs a.active .ic{color:white}
+.air-service-field{position:relative;min-width:0}
+.air-native-service{position:absolute!important;width:1px!important;height:1px!important;max-width:1px!important;min-width:0!important;min-height:0!important;padding:0!important;opacity:0!important;pointer-events:none!important;clip-path:inset(50%)!important;overflow:hidden!important}
+.air-service-picker{width:100%;min-height:62px!important;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:10px 12px!important;border:1px solid var(--line);background:var(--paper);box-shadow:var(--clay-shallow);border-radius:13px!important;color:var(--ink)}
+.air-service-picker[aria-expanded=true]{border-color:var(--blue);box-shadow:0 0 0 3px #4e78992b}
+.air-picker-copy{display:flex;align-items:center;gap:10px;min-width:0}.air-picker-copy strong,.air-picker-copy small{display:block;overflow-wrap:anywhere}.air-picker-copy strong{font-size:15px;line-height:1.25;font-weight:760}.air-picker-copy small{font-size:11px;color:var(--muted);margin-top:4px}
+.air-picker-glyph{display:grid;place-items:center;background:var(--surface);color:var(--deep);width:37px;height:37px;flex:none;border-radius:10px}.air-picker-glyph .ic{width:23px;height:23px}
+.air-service-picker>svg{flex:none;transition:transform .2s ease}.air-service-picker[aria-expanded=true]>svg{transform:rotate(180deg)}
+.air-picker-popover{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:18;padding:5px;max-height:min(280px,45dvh);overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:14px;background:var(--paper);box-shadow:0 12px 30px #142c4052;animation:service-picker-in .18s cubic-bezier(.16,1,.3,1)}
+.air-picker-popover[hidden]{display:none!important}
+.air-picker-popover button{width:100%;min-height:53px;display:grid;grid-template-columns:minmax(0,1fr) auto 16px;align-items:center;gap:9px;text-align:left;background:transparent;color:var(--ink);border:1px solid transparent!important;box-shadow:none!important;padding:9px 10px;border-radius:9px}
+.air-picker-popover button+button{margin-top:2px}.air-picker-popover button[aria-selected=true],.air-picker-popover button:hover,.air-picker-popover button:focus-visible{background:var(--surface);border-color:var(--line)!important}
+.air-picker-option-copy{min-width:0}.air-picker-option-copy strong,.air-picker-option-copy small{display:block;overflow-wrap:anywhere}.air-picker-option-copy strong{font-size:13px}.air-picker-option-copy small{font-size:11px;color:var(--muted)}.air-picker-rate{font-size:12px;font-variant-numeric:tabular-nums;font-weight:740;white-space:nowrap}.air-picker-check{font-size:14px;font-weight:800;color:var(--deep)}
+@keyframes service-picker-in{from{opacity:0;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:none}}
+.air-selected-slip{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--blue);padding:11px 12px;border-radius:12px;margin:0}.air-slip-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.air-slip-kicker{display:flex;gap:5px;align-items:center;color:var(--deep);font-size:11px;font-weight:760}.air-slip-kicker .ic{height:15px;width:15px}.air-selected-slip p{font-size:13px;line-height:1.45;margin:5px 0 0;color:var(--muted)}.air-selected-slip .badge{font-size:10px}
+.order-input-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.75fr);gap:10px;align-items:end}.order-unit-price{display:grid;gap:4px;align-content:center;border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:var(--surface);min-height:43px}.order-unit-price small{font-size:10px;color:var(--muted)}.order-unit-price strong{font-size:16px;font-variant-numeric:tabular-nums}
+.order-form textarea{min-height:96px}.order-form .order-total{background:var(--surface);box-shadow:none}.order-help-card{min-width:0}.order-help-card h2{font-size:17px;margin:0 0 14px}
+@media(max-width:850px){.order-statstrip{gap:6px;margin-bottom:10px}.order-stat{padding:8px 7px;gap:5px;border-radius:11px}.order-stat .air-tile{width:28px;height:28px}.order-stat strong{font-size:16px}.order-stat small{font-size:10px}.order-stat .ic{width:19px;height:19px}.air-order{gap:10px}.order-help-card{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px!important}.order-help-card h2{margin:0;font-size:14px;flex:1}.order-help-card .row{width:100%;gap:7px}.order-help-card .row>*{flex:1}.order-help-card .air-tile{margin:0;width:29px;height:29px}}
+@media(max-width:360px){.order-stat .air-tile{display:none}.order-stat{justify-content:center}.air-picker-popover button{gap:5px;padding:8px 6px}}
+@media(prefers-reduced-motion:reduce){.order-stat,.air-service-picker>svg,.air-picker-popover{transition:none!important;animation:none!important;transform:none!important}}
+/* Ari expressive feedback: the existing visual identity, animated only in the concierge. */
+.concierge-avatar{padding:0;min-height:0;flex:none;cursor:pointer}
+.concierge-avatar:focus-visible,.concierge-launch:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.ari-mascot .ari-brows,.ari-mascot .ari-mouth-think,.ari-mascot .ari-mouth-surprise{opacity:0}
+.ari-mascot .ari-brows,.ari-mascot .ari-mouth{transition:opacity .12s ease}
+[data-ari-state="touch"] .ari-mascot{animation:ari-flinch .62s cubic-bezier(.2,.7,.2,1) both}
+[data-ari-state="greet"] .ari-mascot{animation:ari-greet .72s cubic-bezier(.25,.65,.22,1) both}
+[data-ari-state="think"] .ari-mascot{animation:ari-think .50s ease-in-out infinite alternate}
+[data-ari-state="answer"] .ari-mascot{animation:ari-answer .90s cubic-bezier(.16,1,.3,1) both}
+[data-ari-state="touch"] .ari-eyes{animation:ari-wide .62s ease-out both}
+[data-ari-state="greet"] .ari-eyes{animation:ari-happy .72s ease-out both}
+[data-ari-state="think"] .ari-eyes{animation:ari-look .50s ease-in-out infinite alternate}
+[data-ari-state="answer"] .ari-eyes{animation:ari-happy .90s ease-out both}
+[data-ari-state="touch"] .ari-mouth-smile,[data-ari-state="think"] .ari-mouth-smile{opacity:0}
+[data-ari-state="touch"] .ari-mouth-surprise,[data-ari-state="touch"] .ari-brows,[data-ari-state="think"] .ari-mouth-think,[data-ari-state="think"] .ari-brows{opacity:1}
+@keyframes ari-flinch{0%{transform:scale(1)}13%{transform:translateY(4px) rotate(8deg) scale(1.14,.82)}35%{transform:translateY(-6px) rotate(-9deg) scale(.91,1.09)}62%{transform:translateY(1px) rotate(3deg) scale(1.03,.96)}100%{transform:translateY(0) rotate(0) scale(1)}}
+@keyframes ari-greet{0%{transform:translateY(4px) rotate(7deg) scale(1.10,.87)}28%{transform:translateY(-7px) rotate(-9deg) scale(.94,1.08)}52%{transform:translateY(-1px) rotate(5deg) scale(1.03,.98)}78%{transform:translateY(-3px) rotate(-3deg)}100%{transform:translateY(0) rotate(0) scale(1)}}
+@keyframes ari-think{from{transform:translateY(0) rotate(-5deg) scale(.99,1)}to{transform:translateY(-3px) rotate(5deg) scale(1,1.025)}}
+@keyframes ari-answer{0%{transform:translateY(0) scale(1.06,.94)}22%{transform:translateY(-7px) rotate(-8deg) scale(.93,1.08)}46%{transform:translateY(0) rotate(4deg) scale(1.06,.94)}68%{transform:translateY(-2px) rotate(-2deg) scale(.99,1.01)}100%{transform:translateY(0) rotate(0) scale(1)}}
+@keyframes ari-wide{0%,100%{transform:scale(1)}16%{transform:scale(1.08,1.16)}35%{transform:scale(1,.45)}55%{transform:scale(1,1.04)}}
+@keyframes ari-happy{0%,100%{transform:scale(1)}30%,50%{transform:scale(1.04,.6)}}
+@keyframes ari-look{from{transform:translate(-3px,-2px) scaleY(.85)}to{transform:translate(3px,-3px) scaleY(1)}}
+.ari-wait{margin-top:2px}
+.ari-wait-line{display:flex;gap:5px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);min-height:32px}
+.ari-wait-dot{width:5px;height:5px;background:currentColor;border-radius:50%;animation:ari-dot .68s ease-in-out infinite}
+.ari-wait-dot:nth-child(2){animation-delay:.12s}.ari-wait-dot:nth-child(3){animation-delay:.24s}
+.ari-wait-text{margin-inline-start:3px;font-size:12px}
+#concierge-panel[data-ari-state="answer"] .concierge-message.air:last-child{animation:ari-appear .30s cubic-bezier(.16,1,.3,1) both}
+@keyframes ari-dot{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-3px);opacity:1}}
+@keyframes ari-appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){
+ .concierge .ari-mascot,.concierge-launch .ari-mascot,.ari-eyes,.ari-wait-dot,#concierge-panel .concierge-message{animation:none!important;transform:none!important}
+ .ari-mascot .ari-brows,.ari-mascot .ari-mouth{transition:none!important}
+}
+/* v10 navigation refinement: one compact workbar, one place for each account action. */
+.top .head>.head-account,.top .head>.head-signout{display:none!important}
+.top .head{margin-left:auto;min-width:0}
+.top:has(>.concierge-launch:not([hidden])) .head{margin-left:auto}
+.top>.concierge-launch{margin-left:0}
+.top .head .air-topbar-controls{gap:6px}
+.top .head .air-topbar-button{box-shadow:none;min-height:42px}
+.top .head .air-topbar-button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.top .head .air-topbar-button{width:44px;min-width:44px;padding:0}
+.top .head>.balance{max-width:190px;min-width:0}
+.top .head>.balance>span:nth-child(2){min-width:0}
+.top .head>.balance b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .head>.balance .balance-caption{display:none}
+.shell nav .air-nav-signout{display:flex;align-items:center;gap:9px;justify-content:flex-start;width:100%;padding:11px 12px;margin-top:12px;min-height:44px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);font-size:13px;font-weight:740;text-align:left;box-shadow:none;flex:none}
+.shell nav .air-nav-signout>.ic{width:19px;height:19px;color:var(--muted);flex:none}
+.shell nav .air-nav-signout:hover{background:var(--surface);border-color:var(--blue)}
+.shell nav .air-nav-signout:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:850px){
+ /* Customer workbar: menu | wallet | theme | notifications | Ari. No duplicated page title or account controls on a phone. */
+ body[data-surface=workspace][data-workspace-mode=customer] .top,
+ body[data-surface=workspace][data-workspace-mode=customer] .top:has(>.concierge-launch:not([hidden])){
+  height:60px;min-height:60px;flex-wrap:nowrap;padding:7px 12px;gap:7px;align-items:center
+ }
+ body[data-surface=workspace][data-workspace-mode=customer] .top .mobile-brandmark{display:none}
+ body[data-surface=workspace][data-workspace-mode=customer] .top .page-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+ body[data-surface=workspace][data-workspace-mode=customer] .top .head,
+ body[data-surface=workspace][data-workspace-mode=customer] .top:has(>.concierge-launch:not([hidden])) .head{
+  width:auto;flex:0 1 auto;min-width:0;margin-left:auto;gap:6px;justify-content:flex-end
+ }
+ body[data-surface=workspace][data-workspace-mode=customer] .top .head>.balance{
+  min-width:104px;max-width:160px;flex:1 1 auto;padding:4px 8px 4px 5px;min-height:44px;border-radius:11px;gap:6px
+ }
+ .top .head .balance .wallet-mark{width:28px;height:28px;flex:none;border-radius:8px}
+ .top .head .balance b{font-size:14px;line-height:1.14}
+ .top .head .balance small{font-size:9px;line-height:1.05}
+ .top .head .balance>.ic{display:none}
+ .top .head .air-topbar-controls{gap:5px;flex:none}
+ .top .head .air-topbar-button{width:44px;min-width:44px;height:44px;min-height:44px;border-radius:11px}
+ .top .head .air-topbar-button>.air-topbar-icon{width:20px;height:20px}
+ body[data-surface=workspace][data-workspace-mode=customer] .top>.concierge-launch{height:44px!important;min-height:44px!important;width:44px!important;padding:0!important;border-radius:11px!important;box-shadow:none!important;flex:none}
+ body[data-surface=workspace][data-workspace-mode=customer] .top>.concierge-launch .ari-mascot{width:41px;height:41px}
+ .top .menu{width:44px;min-width:44px;height:44px;min-height:44px;border-radius:11px;box-shadow:none}
+ /* Preserve the separate, titled administration bar and never introduce the wallet or mascot here. */
+ body[data-workspace-mode=admin] .top{height:60px;min-height:60px;flex-wrap:nowrap;padding:7px 12px;gap:7px}
+ body[data-workspace-mode=admin] .top .head{width:auto;flex:0 0 auto;margin-left:auto;gap:5px}
+ body[data-workspace-mode=admin] .top .page-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body[data-workspace-mode=admin] .top .mobile-brandmark{display:none}
+ .air-notice-panel{right:12px;top:calc(100% + 7px);max-height:min(68dvh,570px)}
+ /* Stable, quiet dock: lower the raised order control and normalize tap targets. */
+ .dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:0;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:10px;right:10px;padding:4px 2px;border-radius:16px;box-shadow:0 5px 18px #203b5719;border:1px solid var(--line)}
+ .dock:empty{display:none}
+ .dock a{width:auto;height:49px;min-width:0;min-height:44px;padding:4px 2px;gap:3px;justify-content:center;font-size:10px;line-height:1.13;border-radius:9px}
+ .dock a .ic{width:22px;height:22px}
+ .dock a[data-page="new-request"]{width:50px;height:50px;min-height:50px;justify-self:center;flex:none;margin-top:-13px;box-shadow:0 4px 10px #355b8035,inset 2px 2px 3px #ffffff38,inset -2px -3px 4px #273c5160!important}
+ .dock a[data-page="new-request"] .ic{width:26px;height:26px}
+ .dock a.active:not([data-page="new-request"]):after{bottom:1px;height:2px;width:18px}
+ body[data-workspace-mode=admin] .dock a.admin-dock-link{width:auto;height:49px;min-height:44px;padding:4px 2px;gap:3px;border-radius:9px;margin:0;transform:none;justify-self:stretch;white-space:nowrap;overflow:hidden}
+ body[data-workspace-mode=admin] .dock a.admin-dock-link span{overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+ body[data-workspace-mode=admin] .dock a.admin-dock-link .ic{width:22px;height:22px}
+}
+@media(max-width:560px){
+ body[data-surface=workspace][data-workspace-mode=customer] .top .page-title{display:none}
+ body[data-surface=workspace][data-workspace-mode=customer] .top .head,
+ body[data-surface=workspace][data-workspace-mode=customer] .top:has(>.concierge-launch:not([hidden])) .head{flex:1 1 auto;margin-left:0;justify-content:space-between;min-width:0}
+ body[data-surface=workspace][data-workspace-mode=customer] .top .head>.balance{max-width:initial;flex:1 1 0;min-width:0}
+ body[data-surface=workspace][data-workspace-mode=customer] .top .head>.balance .wallet-mark{width:26px;height:26px}
+ body[data-workspace-mode=admin] .top .head .air-topbar-button{width:44px;min-width:44px}
+}
+@media(max-width:360px){
+ body[data-surface=workspace][data-workspace-mode=customer] .top,
+ body[data-surface=workspace][data-workspace-mode=customer] .top:has(>.concierge-launch:not([hidden])),
+ body[data-workspace-mode=admin] .top{padding-inline:8px;gap:5px}
+ body[data-surface=workspace][data-workspace-mode=customer] .top .head{gap:5px}
+ body[data-surface=workspace][data-workspace-mode=customer] .top .head>.balance{padding:4px 5px;gap:4px}
+ body[data-surface=workspace][data-workspace-mode=customer] .top .head>.balance .wallet-mark{display:none}
+ .top .head .balance b{font-size:13px}
+ .top .head .air-topbar-controls{gap:4px}
+ .air-notice-panel{right:8px;width:calc(100vw - 16px)}
+ .dock{left:7px;right:7px}
+ .dock a{font-size:9.5px;gap:2px}
+}
+/* Keep the approved brand mark beside the menu; the route title is already present in the content. */
+@media(max-width:850px){
+ body[data-surface=workspace][data-workspace-mode=customer] .top .mobile-brandmark{display:grid;width:30px;height:30px;flex:none;border-radius:10px;box-shadow:none}
+ body[data-surface=workspace][data-workspace-mode=customer] .top .mobile-brandmark>.ic{width:18px;height:18px}
+}
+@media(max-width:420px){
+ body[data-surface=workspace][data-workspace-mode=customer] .top .head>.balance .wallet-mark{display:none}
+ body[data-surface=workspace][data-workspace-mode=customer] .top .head>.balance{padding-left:8px;padding-right:8px}
+}
+@media(max-width:360px){
+ body[data-surface=workspace][data-workspace-mode=customer] .top .mobile-brandmark{width:26px;height:26px;border-radius:8px}
+ body[data-surface=workspace][data-workspace-mode=customer] .top .mobile-brandmark>.ic{width:16px;height:16px}
+}
+/* Align the support mascot with the utility controls instead of the logo cluster. */
+.top>.head{order:2}
+.top>.concierge-launch{order:3}
+@media(min-width:441px) and (max-width:560px){
+ body[data-surface=workspace][data-workspace-mode=customer] .top .page-title{display:block;flex:1 1 0;min-width:0}
+ body[data-surface=workspace][data-workspace-mode=customer] .top .head,
+ body[data-surface=workspace][data-workspace-mode=customer] .top:has(>.concierge-launch:not([hidden])) .head{flex:0 1 auto;margin-left:auto;justify-content:flex-end}
+ body[data-surface=workspace][data-workspace-mode=customer] .top .head>.balance{max-width:148px;flex:1 1 auto;min-width:98px}
+}
+/* Public visitors have no private notifications; reduce duplicate sign-in affordances on a narrow screen. */
+@media(max-width:560px){
+ body[data-surface=public]:not([data-entry=admin]) .top,
+ body[data-surface=public]:not([data-entry=admin]) .top:has(>.concierge-launch:not([hidden])){height:60px;min-height:60px;flex-wrap:nowrap;padding:7px 10px;gap:6px}
+ body[data-surface=public]:not([data-entry=admin]) .top .brand{max-width:none;min-width:0;flex:0 1 auto;gap:5px;font-size:14px;white-space:nowrap}
+ body[data-surface=public]:not([data-entry=admin]) .top .brand .muted{display:none}
+ body[data-surface=public]:not([data-entry=admin]) .top .head,
+ body[data-surface=public]:not([data-entry=admin]) .top:has(>.concierge-launch:not([hidden])) .head{width:auto;flex:1 1 auto;min-width:0;margin-left:auto;gap:4px;justify-content:flex-end}
+ body[data-surface=public]:not([data-entry=admin]) .top .head #air-topbar-notices{display:none}
+ body[data-surface=public]:not([data-entry=admin]) .top .head .music-toggle{width:36px;min-width:36px;padding:4px;font-size:17px}
+ body[data-surface=public]:not([data-entry=admin]) .top .head .music-toggle span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ body[data-surface=public]:not([data-entry=admin]) .top .head>a.button{min-height:42px;padding:7px 9px;font-size:12px;margin-left:0}
+ body[data-surface=public]:not([data-entry=admin]) .top>.concierge-launch{width:44px!important;height:44px!important;min-height:44px!important}
+}
+@media(max-width:360px){
+ body[data-surface=public]:not([data-entry=admin]) .top .brand{gap:4px;max-width:62px}
+ body[data-surface=public]:not([data-entry=admin]) .top .brand .mark{width:28px;height:28px}
+ body[data-surface=public]:not([data-entry=admin]) .top .brand>span:nth-child(2){font-size:13px}
+ body[data-surface=public]:not([data-entry=admin]) .top{padding-inline:8px;gap:4px}
+}
+@media(max-width:850px){
+ body[data-workspace-mode=admin] .top .mobile-brandmark{display:grid;width:30px;height:30px;flex:none;border-radius:10px;box-shadow:none}
+ body[data-workspace-mode=admin] .top .mobile-brandmark>.ic{width:18px;height:18px}
+ .dock a[data-page="new-request"]:not(.admin-dock-link){background:var(--clay-accent)!important;color:#fff}
+ .dock a[data-page="new-request"]:not(.admin-dock-link) .ic{color:#fff}
+}
+@media(max-width:360px){
+ body[data-workspace-mode=admin] .top .mobile-brandmark{width:26px;height:26px;border-radius:8px}
+ body[data-workspace-mode=admin] .top .mobile-brandmark>.ic{width:16px;height:16px}
+ body[data-surface=workspace][data-workspace-mode=customer] .top .head>.balance{padding-left:5px;padding-right:5px}
+ body[data-surface=workspace][data-workspace-mode=customer] .top .head>.balance b{font-size:12px}
+}
+/* Keep transient workspace feedback away from Ari's composer. */
+body:has(#concierge-panel:not([hidden])) #toast{top:68px;bottom:auto;right:12px;pointer-events:none;max-width:min(360px,calc(100vw - 24px))}
