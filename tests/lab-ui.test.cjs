@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const { chromium } = require('playwright');
 const origin='https://air-staging.suavetaps.xyz';
 test('lab bridge saves and reloads sample state without replacing public preview',async()=>{
-  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
   try{
     let prefs={theme:'system',currency:'PHP',locale:'en'},tickets=[];
     const data=()=>({csrf:'fixture-only',preferences:prefs,tickets,mode:'synthetic-only'});
@@ -40,7 +40,7 @@ test('lab bridge saves and reloads sample state without replacing public preview
     await page.reload();
     await account.getByText('Connected to staging database.').waitFor();
     assert.equal(await account.getByLabel('Currency').inputValue(),'USD');
-    await page.evaluate(()=>location.hash='#/support');
+    await page.evaluate(()=>location.hash='#/tickets');
     const support=page.locator('[data-air-server-panel="tickets"]');
     await support.getByText('Connected to staging database.').waitFor();
     await support.getByRole('button',{name:'Create sample ticket'}).click();

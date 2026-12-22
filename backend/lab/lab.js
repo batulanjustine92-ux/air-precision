@@ -41,7 +41,7 @@
     status.setAttribute('role','status');panel.append(status);
     if(mode==='bulk'){
       panel.append(node('p','Batch submission is not connected in this staging build.'));
-      const link=node('a','Create a single request','primary'); link.href='#/order';panel.append(link);
+      const link=node('a','Create a single request','primary'); link.href='#/new-order';panel.append(link);
       return;
     }
     if(!state){panel.append(button('Connect to staging',()=>refresh()));return;}
@@ -55,6 +55,7 @@
       }
       if(!state.identity){
         identity.append(node('p','Guest sample workspace · saved records stay in this browser session.'));
+        const staffLink=node('a','Open staff console','secondary');staffLink.href='#/staff';identity.append(staffLink);
         const form=node('form');
         const [un,user]=input('Demo username','text','off'),[pw,pass]=input('Fictional password','password','current-password');
         function submit(mode){if(!form.reportValidity())return;const action={action:mode,username:user.value,password:pass.value};pass.value='';refresh(action);}
@@ -121,7 +122,7 @@
     }else if(mode==='history'){
       const requests=state.creative_requests||[];
       if(!requests.length)panel.append(node('p','No server-backed creative requests yet.'));
-      const newRequest=node('a','Create request','primary');newRequest.href='#/order';panel.append(newRequest,button('Refresh saved requests',()=>refresh()));
+      const newRequest=node('a','Create request','primary');newRequest.href='#/new-order';panel.append(newRequest,button('Refresh saved requests',()=>refresh()));
       for(const item of requests){
         const card=node('article',null,'account-card');
         const service=state.catalog?.[item.service_code]?.label||'Creative review';
@@ -156,6 +157,7 @@
         const a=node('a','Return to Account to sign out','secondary');a.href='#/account';panel.append(a);return;
       }
       panel.append(node('p','Hosting-authenticated test operator · named sample workspaces only. This is not production staff access.'));
+      const accountLink=node('a','Return to Account','secondary');accountLink.href='#/account';panel.append(accountLink);
       if(!state.staff){panel.append(button('Load sample accounts',()=>refresh({action:'staff-overview'}),'primary'));return;}
       const accounts=state.staff.accounts||[],selected=state.staff.selected;
       if(!accounts.length){panel.append(node('p','No named sample accounts yet.'),button('Reload accounts',()=>refresh({action:'staff-overview'})));return;}
@@ -214,7 +216,7 @@
     if(label&&label.textContent!=='Sample PHP')label.textContent='Sample PHP';
     if(trigger&&!trigger.dataset.airWalletWired){
       trigger.dataset.airWalletWired='true';trigger.setAttribute('aria-label','Sample wallet, open receipts');
-      trigger.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();location.hash='#/wallet';},true);
+      trigger.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();location.hash='#/addfunds';},true);
     }
   }
   function renderAll(){panels().forEach(render);syncHeader();}
