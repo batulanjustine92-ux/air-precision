@@ -50,6 +50,7 @@ try {
     $store=new AirDemoStore($path);
     if (!chmod($path,0600)) throw new RuntimeException('Storage permissions');
     if ($new) { $store->install($schema); $store->seed(1001); }
+    $creative=new AirCreativeRequests($path);
     if ($method==='POST') {
         $raw=file_get_contents('php://input',false,null,0,2049);
         if ($raw===false || strlen($raw)>2048) respond(413,['error'=>'Request too large']);
@@ -72,16 +73,24 @@ try {
                 if ($action==='reply') $store->sampleReply(1001,$input['id']);
                 else $store->closeTicket(1001,$input['id']);
                 break;
+            case 'creative-create':
+                if (!is_string($input['service']??null)||!is_int($input['units']??null)||!is_string($input['key']??null)) respond(400,['error'=>'Invalid sample request']);
+                $creative->create(1001,$input['service'],$input['units'],$input['key']);
+                break;
+            case 'creative-transition':
+                if (!is_int($input['id']??null)||$input['id']<=0||!is_string($input['status']??null)) respond(400,['error'=>'Invalid request status']);
+                $creative->transition(1001,$input['id'],$input['status']);
+                break;
             default: respond(400,['error'=>'Unknown action']);
         }
     }
     @touch($path);
     $tickets=array_map(fn($t)=>$store->ticket(1001,(int)$t['id']),$store->listTickets(1001));
-    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'mode'=>'synthetic-only']);
+    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'catalog'=>AirCreativeRequests::CATALOG,'creative_requests'=>$creative->all(1001),'creative_report'=>$creative->report(1001),'mode'=>'synthetic-only']);
 } catch (InvalidArgumentException|JsonException $e) {
     respond(400,['error'=>'Invalid sample data']);
 } catch (DomainException $e) {
-    respond(409,['error'=>'Ticket not found or closed']);
+    respond(409,['error'=>'Record not found, closed, or invalid status']);
 } catch (Throwable $e) {
     respond(503,['error'=>'Staging storage unavailable; no private details exposed']);
 }

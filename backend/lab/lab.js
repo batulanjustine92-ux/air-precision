@@ -3,7 +3,8 @@
   const endpoint='/air-lab/api.php';
   const topics={'creative-review':'Creative review','invoice-question':'Invoice question','account-help':'Account help'};
   const events={'created':'Ticket opened','sample-reply':'Sample response added','closed':'Ticket closed'};
-  let state=null, loading=false, failure='', mutation=false; 
+  let state=null, loading=false, failure='', mutation=false, pendingCreative=null;
+  const money=cents=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(cents)/100); 
   const panels=()=>[...document.querySelectorAll('[data-air-server-panel]')];
   function errorText(error){return error?.message||'Staging server unavailable.';}
   async function request(action){
@@ -19,7 +20,7 @@
     if(loading||mutation)return;
     if(action){mutation=true;}else{loading=true;}
     renderAll();
-    try{await request(action);}catch(e){failure=errorText(e);}
+    try{await request(action);if(action?.action==='creative-create')pendingCreative=null;}catch(e){failure=errorText(e);}
     loading=false;mutation=false;renderAll();
   }
   function node(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
@@ -33,7 +34,7 @@
     const mode=panel.dataset.airServerPanel;
     panel.replaceChildren();
     const heading=node('div',null,'account-card-head');
-    heading.append(node('h3',mode==='account'?'Server-backed preferences':'Server-backed sample tickets'),node('span','Staging test','account-badge'));
+    heading.append(node('h3',({account:'Server-backed preferences',tickets:'Server-backed sample tickets',catalog:'Server-backed creative catalog',requests:'Server-backed creative requests',history:'Server-backed request history',report:'Server-backed reporting'})[mode]),node('span','Staging test','account-badge'));
     panel.append(heading,node('p','Synthetic records only. This private test is separate from the public offline demo.'));
     const status=node('p',loading?'Loading…':mutation?'Saving…':failure||(!state?'Not connected yet.':'Connected to staging database.'),'account-status');
     status.setAttribute('role','status');panel.append(status);
@@ -46,7 +47,7 @@
       f.append(theme,currency,locale,button('Save to server',()=>refresh({action:'preferences',theme:ts.value,currency:cs.value,locale:ls.value}),'primary'));
       f.onsubmit=e=>e.preventDefault();
       panel.append(f,button('Reload saved preferences',()=>refresh()));
-    }else{
+    }else if(mode==='tickets'){
       const [label,topic]=select('Sample topic',topics,'creative-review');
       panel.append(label,button('Create sample ticket',()=>refresh({action:'create',topic:topic.value}),'primary'));
       if(!state.tickets.length)panel.append(node('p','No server-backed tickets yet.'));
@@ -61,17 +62,60 @@
         }
         panel.append(card);
       }
+    }else if(mode==='catalog'){
+      for(const [code,item] of Object.entries(state.catalog||{})){
+        const card=node('article',null,'account-card');
+        card.append(node('h3',item.label),node('p',item.description),node('strong',money(item.unit_cents)+' / review'));
+        panel.append(card);
+      }
+      panel.append(node('p','These sample quotes cover creative feedback, not engagement or distribution.'));
+    }else if(mode==='requests'){
+      const catalog=state.catalog||{};
+      const choices=Object.fromEntries(Object.entries(catalog).map(([k,v])=>[k,v.label]));
+      const [wrap,service]=select('Creative service',choices,Object.keys(choices)[0]);
+      const [unitWrap,units]=select('Number of creative items',Object.fromEntries(Array.from({length:10},(_,i)=>[String(i+1),String(i+1)])),'1');
+      const quote=node('p','','account-sample');quote.setAttribute('role','status');
+      const show=()=>{const item=catalog[service.value];quote.textContent=item?'Estimated quote: '+money(Number(units.value)*Number(item.unit_cents)):'No catalog available';};
+      service.onchange=units.onchange=show;show();
+      panel.append(wrap,unitWrap,quote,node('p','A request records an estimate only. No balance is charged and no work is sent externally.'));
+      panel.append(button('Save sample request',()=>{
+        const u=Number(units.value),svc=service.value;
+        if(!catalog[svc])return;
+        if(!pendingCreative||pendingCreative.service!==svc||pendingCreative.units!==u)pendingCreative={service:svc,units:u,key:crypto.randomUUID()};
+        refresh({action:'creative-create',...pendingCreative});
+      },'primary'));
+      panel.append(node('p',String((state.creative_requests||[]).length)+' saved sample requests. See Orders for the server-backed request history.'));
+    }else if(mode==='history'){
+      const requests=state.creative_requests||[];
+      if(!requests.length)panel.append(node('p','No server-backed creative requests yet.'));
+      for(const item of requests){
+        const card=node('article',null,'account-card');
+        const service=state.catalog?.[item.service_code]?.label||'Creative review';
+        card.append(node('h3','#'+item.id+' · '+service),node('p',item.units+' creative item(s) · '+money(item.quote_cents)+' estimated'),node('strong',({requested:'Requested',reviewed:'Reviewed internally',cancelled:'Cancelled'})[item.status]||'Unknown'));
+        if(item.status==='requested')card.append(button('Mark internally reviewed',()=>refresh({action:'creative-transition',id:Number(item.id),status:'reviewed'})),button('Cancel sample request',()=>refresh({action:'creative-transition',id:Number(item.id),status:'cancelled'})));
+        panel.append(card);
+      }
+    }else if(mode==='report'){
+      const report=state.creative_report||{};
+      const labels=[['total','Total sample requests'],['requested','Awaiting review'],['reviewed','Reviewed internally'],['cancelled','Cancelled']];
+      for(const [key,label] of labels){
+        const row=node('div',null,'account-channel'),content=node('div');
+        content.append(node('strong',label),node('small',String(report[key]||0)));
+        row.append(content);panel.append(row);
+      }
+      panel.append(node('p','Active estimated value: '+money(report.active_quote_cents||0),'account-sample'),node('p','Estimated values are not revenue, wallet activity or completed external work.'));
+      panel.append(button('Refresh report',()=>refresh()));
     }
   }
   function renderAll(){panels().forEach(render);}
   function mount(){
     const a=document.querySelector('#accountModule');
     const s=document.querySelector('[data-screen="support"]');
-    for(const [target,mode] of [[a,'account'],[s,'tickets']]){
+    for(const [target,mode] of [[a,'account'],[s,'tickets'],[document.querySelector('[data-screen="services"]'),'catalog'],[document.querySelector('[data-screen="order"]'),'requests'],[document.querySelector('[data-screen="orders"]'),'history'],[document.querySelector('[data-screen="analytics"]'),'report']]){
       if(!target||target.hidden||target.querySelector('[data-air-server-panel]'))continue;
       const card=node('section',null,'account-card panel');
       card.dataset.airServerPanel=mode;card.setAttribute('aria-label','Server-backed staging test');
-      card.style.marginBlock='16px';card.style.padding='16px';
+      card.style.marginBlock='16px';card.style.padding='16px';if(mode==='requests')card.style.gridColumn='1 / -1';
       if(mode==='account'){
         const header=target.querySelector('.account-hero');
         header?header.after(card):target.prepend(card);
