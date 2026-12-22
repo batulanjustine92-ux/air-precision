@@ -1,0 +1,2 @@
+PHP fixture 8.2.36
+PASS: actual PHP/SQLite + Chromium local fixture: guest hidden, private typed wallet local, consented fixed intents only, assisted/local labels, unavailable and insufficient fallback, canceled in-flight response ignored, owner readiness no calls, no external browser requests or page errors.

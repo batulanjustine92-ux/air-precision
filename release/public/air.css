@@ -1060,3 +1060,29 @@ body[data-route=new-request] .hero h1{margin:2px 0 4px}
 }
 /* Keep transient workspace feedback away from Ari's composer. */
 body:has(#concierge-panel:not([hidden])) #toast{top:68px;bottom:auto;right:12px;pointer-events:none;max-width:min(360px,calc(100vw - 24px))}
+
+/* Original order-form structure: search, Category, Service, details, Charge. */
+.air-category-field{margin-bottom:12px}
+.air-category-field .air-service-picker{min-height:51px!important}
+.air-category-field .air-picker-copy strong{font-size:14px}
+.air-category-field .air-picker-glyph{width:31px;height:31px}
+.air-category-search{padding:4px 5px 6px;position:sticky;top:-5px;z-index:1;background:var(--paper)}
+.air-category-search input{min-height:40px;width:100%;font-size:13px}
+#category-picker-options button{grid-template-columns:minmax(0,1fr) 18px;min-height:44px}
+.air-category-empty{padding:10px;margin:0;color:var(--muted);font-size:13px}
+.order-form .order-search{margin-bottom:12px}
+@media(max-width:850px){.air-category-field{margin-bottom:11px}.air-category-field .air-service-picker{min-height:50px!important}}
+
+/* Ari optional external guidance: compact, disclosed, separate from the private composer. */
+.ari-ai-topics{flex:none;border-top:1px solid var(--line);background:var(--paper);max-height:172px;overflow:auto}
+.ari-ai-topics[hidden]{display:none!important}
+.ari-ai-topics>.ari-topic-heading{cursor:pointer;padding:9px 13px;border:0}
+.ari-ai-topics>.ari-topic-heading:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.ari-ai-note{font-size:12px;line-height:1.4;color:var(--muted);margin:0;padding:0 13px 8px}
+.ari-ai-actions{padding:0 13px 9px;display:flex;flex-wrap:wrap;gap:5px}
+.ari-ai-actions .concierge-action{font-size:11px;white-space:normal;min-height:32px}
+@media(max-height:600px){.ari-ai-topics{max-height:110px}.ari-ai-topics>.ari-topic-heading{padding:5px 10px}}
+.order-brief-text,.review-reference{white-space:pre-wrap;overflow-wrap:anywhere}
+.review-reference{font-size:12px;color:var(--muted)}
+.air-service-analytics{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px;row-gap:4px;border-top:1px solid var(--line);margin-top:9px;padding-top:7px;font-size:11px;color:var(--muted)}
+.air-service-analytics span{flex:1}.air-service-analytics strong{font-size:11px;color:var(--deep);font-weight:760}.air-service-analytics small{flex-basis:100%;font-size:10px;text-align:right}

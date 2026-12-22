@@ -12,6 +12,11 @@ return [
  'policy_url' => '',
  'privacy_url' => '',
  'owner_approved' => false,
+ 'ari_groq' => [
+   'enabled' => false, // only after approval of Groq data terms and private host setup
+   'allow_sandbox' => false, // explicit opt-in only on the exact protected air-staging.suavetaps.xyz origin
+   'api_key' => getenv('AIR_GROQ_API_KEY') ?: '', // host secret only; never public JS or browser storage
+ ],
  'creatomate' => [
    'enabled' => false, // specific genuine image rendering, production only
    'api_key' => getenv('AIR_CREATOMATE_API_KEY') ?: '',

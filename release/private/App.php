@@ -8,11 +8,12 @@ require_once __DIR__.'/AdminCatalog.php';
 require_once __DIR__.'/AdminFinance.php';
 require_once __DIR__.'/AdminBrand.php';
 require_once __DIR__.'/AdminRewards.php';
+require_once __DIR__.'/AriGroq.php';
 final class AirError extends RuntimeException { public function __construct(string $m,public int $status=400){parent::__construct($m);} }
 final class AirApp {
-    use AirProviderExercise, AirAdminAccounts, AirAdminOperations, AirAdminCatalog, AirAdminFinance, AirAdminBrand, AirAdminRewards;
+    use AirProviderExercise, AirAdminAccounts, AirAdminOperations, AirAdminCatalog, AirAdminFinance, AirAdminBrand, AirAdminRewards, AirAriGroq;
     public PDO $db;
-    public function __construct(public array $config,private ?Closure $renderTransport=null){
+    public function __construct(public array $config,private ?Closure $renderTransport=null,private ?Closure $ariTransport=null){
         $this->db=new PDO('sqlite:'.$config['db'],null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
         $this->db->exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;');
     }
@@ -189,7 +190,7 @@ final class AirApp {
         ];
     }
     private function submitWithin(int $uid,array $p):array{
-        $s=$this->num($p,'service',1,PHP_INT_MAX);$n=$this->num($p,'units',1,10);$version=$this->num($p,'version',1,PHP_INT_MAX);$brief=$this->value($p,'brief',10,2000);$key=$this->value($p,'key',32,64);if(!ctype_xdigit($key))throw new AirError('Invalid request key');
+        $s=$this->num($p,'service',1,PHP_INT_MAX);$n=$this->num($p,'units',1,10);$version=$this->num($p,'version',1,PHP_INT_MAX);$brief=$this->value($p,'brief',10,2000);$reference=$p['reference_url']??'';if(!is_string($reference)||strlen($reference)>400)throw new AirError('Invalid reference link');$reference=trim($reference);if($reference!==''){$parts=parse_url($reference);if(!filter_var($reference,FILTER_VALIDATE_URL)||!is_array($parts)||!in_array(strtolower($parts['scheme']??''),['https','http'],true)||empty($parts['host'])||isset($parts['user'])||isset($parts['pass']))throw new AirError('Enter a valid HTTP or HTTPS reference link');$brief='Reference: '.$reference."\n\n".$brief;if(strlen($brief)>2000)throw new AirError('Order details and reference must fit within 2,000 characters');}$key=$this->value($p,'key',32,64);if(!ctype_xdigit($key))throw new AirError('Invalid request key');
         $r=$this->row('SELECT * FROM requests WHERE user_id=? AND request_key=?',[$uid,$key]);if($r){if((int)$r['service_id']!==$s||(int)$r['units']!==$n||$r['brief']!==$brief)throw new AirError('Request key already used',409);return ['id'=>$r['id']];}
         $this->assertRequestsOpen();if($n>(int)$this->settings()['max_items'])throw new AirError('Quantity exceeds current workspace limit',409);$svc=$this->row('SELECT * FROM services WHERE id=? AND enabled=1',[$s]);if(!$svc||(int)$svc['version']!==$version)throw new AirError('Catalog changed; review quote again',409);$effective=$this->effectiveCatalogPrice($uid,$s,(int)$svc['price']);$total=$effective*$n;if($this->balance($uid)<$total)throw new AirError('Insufficient available balance',409);
         $this->write('INSERT INTO requests(user_id,service_id,service_name,units,unit_price,total,brief,request_key) VALUES(?,?,?,?,?,?,?,?)',[$uid,$s,$svc['name'],$n,$effective,$total,$brief,$key]);$id=$this->id();$this->write("INSERT INTO ledger(user_id,kind,amount,reference) VALUES(?,'reservation',?,?)",[$uid,-$total,'request:'.$id]);$this->write("INSERT INTO request_events(request_id,actor_id,kind,body) VALUES(?,?,'submitted','Request received')",[$id,$uid]);$this->log($uid,'submit','request',$id);return ['id'=>$id];
@@ -237,10 +238,11 @@ final class AirApp {
     }
 
     public function dispatch(string $action,array $p):array{
-        if($action==='session')return ['user'=>$this->user(),'csrf'=>$_SESSION['csrf'],'mode'=>$this->config['mode'],'settings'=>$this->settings(),'support_contacts'=>$this->supportContacts(),'branding'=>$this->brandPublic(),'announcements'=>$this->activeBroadcasts($this->user()),'finance_display'=>$this->adminFinanceDisplay(),'insights'=>$this->insights($this->user()!==null||(int)$this->settings()['public_catalog']===1),'faq'=>$this->publicFaq(),'public_reviews'=>$this->publishedReviews(),'public_services'=>(int)$this->settings()['public_catalog']?$this->organizedServices(true):[],'manual_payment'=>$this->config['mode']==='sandbox'||$this->config['manual_payment_enabled'],'payment_instructions'=>$this->config['mode']==='sandbox'?'Fictional payment reference only. Do not send money.':($this->user()?$this->config['payment_instructions']:''),'policy_url'=>$this->config['policy_url'],'privacy_url'=>$this->config['privacy_url']];
+        if($action==='session')return ['user'=>$this->user(),'csrf'=>$_SESSION['csrf'],'ari_ai_ready'=>$this->user()!==null&&$this->ariAiReady(),'mode'=>$this->config['mode'],'settings'=>$this->settings(),'support_contacts'=>$this->supportContacts(),'branding'=>$this->brandPublic(),'announcements'=>$this->activeBroadcasts($this->user()),'finance_display'=>$this->adminFinanceDisplay(),'insights'=>$this->insights($this->user()!==null||(int)$this->settings()['public_catalog']===1),'faq'=>$this->publicFaq(),'public_reviews'=>$this->publishedReviews(),'public_services'=>(int)$this->settings()['public_catalog']?$this->organizedServices(true):[],'manual_payment'=>$this->config['mode']==='sandbox'||$this->config['manual_payment_enabled'],'payment_instructions'=>$this->config['mode']==='sandbox'?'Fictional payment reference only. Do not send money.':($this->user()?$this->config['payment_instructions']:''),'policy_url'=>$this->config['policy_url'],'privacy_url'=>$this->config['privacy_url']];
         if($action==='service_insights'){$this->throttle('insights',(string)($_SERVER['REMOTE_ADDR']??'local'),60,60);return ['insights'=>$this->insights($this->user()!==null||(int)$this->settings()['public_catalog']===1),'faq'=>$this->publicFaq()];}
         if(in_array($action,['login','register','forgot','resend','verify','reset'],true))return $this->auth($action,$p);
         $u=$this->mustUser();$uid=(int)$u['id'];$this->throttle('user',$uid.'',180,60);
+        if(in_array($action,['ari_ai_ask','ari_ai_status'],true))return $this->ariAi($action,$p,$u);
         if($action==='records_page')return $this->recordWindow($u,$p);
         if(str_starts_with($action,'exercise_'))return $this->providerExercise($action,$p,$u);
         if(str_starts_with($action,'adm_accounts_'))return $this->adminAccounts($action,$p,$u);
