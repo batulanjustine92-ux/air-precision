@@ -51,6 +51,7 @@ try {
     if (!chmod($path,0600)) throw new RuntimeException('Storage permissions');
     if ($new) { $store->install($schema); $store->seed(1001); }
     $creative=new AirCreativeRequests($path);
+    $receipt=null;
     if ($method==='POST') {
         $raw=file_get_contents('php://input',false,null,0,2049);
         if ($raw===false || strlen($raw)>2048) respond(413,['error'=>'Request too large']);
@@ -75,7 +76,8 @@ try {
                 break;
             case 'creative-create':
                 if (!is_string($input['service']??null)||!is_int($input['units']??null)||!is_string($input['key']??null)) respond(400,['error'=>'Invalid sample request']);
-                $creative->create(1001,$input['service'],$input['units'],$input['key']);
+                $createdId=$creative->create(1001,$input['service'],$input['units'],$input['key']);
+                foreach ($creative->all(1001) as $record) if ((int)$record['id']===$createdId) {$receipt=$record;break;}
                 break;
             case 'creative-transition':
                 if (!is_int($input['id']??null)||$input['id']<=0||!is_string($input['status']??null)) respond(400,['error'=>'Invalid request status']);
@@ -86,7 +88,7 @@ try {
     }
     @touch($path);
     $tickets=array_map(fn($t)=>$store->ticket(1001,(int)$t['id']),$store->listTickets(1001));
-    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'catalog'=>AirCreativeRequests::CATALOG,'creative_requests'=>$creative->all(1001),'creative_report'=>$creative->report(1001),'mode'=>'synthetic-only']);
+    respond(200,['csrf'=>$_SESSION['csrf'],'preferences'=>$store->preferences(1001),'tickets'=>$tickets,'catalog'=>AirCreativeRequests::CATALOG,'creative_requests'=>$creative->all(1001),'creative_report'=>$creative->report(1001),'receipt'=>$receipt,'mode'=>'synthetic-only']);
 } catch (InvalidArgumentException|JsonException $e) {
     respond(400,['error'=>'Invalid sample data']);
 } catch (DomainException $e) {

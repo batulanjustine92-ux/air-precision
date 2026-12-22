@@ -22,4 +22,7 @@ class LabBuildTests(unittest.TestCase):
         self.assertNotIn('/air-lab/lab.js',source)
         index=(root/'backend'/'lab'/'index.php').read_text()
         self.assertIn("if (!airLabAuthorized())",index)
+        self.assertIn('[data-screen="order"] > :not([data-air-server-panel])',index)
+        self.assertIn('hash_file',index)
+        self.assertIn('Saved to server', (root/'backend/lab/lab.js').read_text())
 if __name__=='__main__': unittest.main()
