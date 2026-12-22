@@ -3,7 +3,7 @@
   const endpoint='/air-lab/api.php';
   const topics={'creative-review':'Creative review','invoice-question':'Invoice question','account-help':'Account help'};
   const events={'created':'Ticket opened','sample-reply':'Sample response added','closed':'Ticket closed'};
-  let state=null, loading=false, failure='', mutation=false, pendingCreative=null, lastSaved=null;
+  let state=null, loading=false, failure='', mutation=false, pendingCreative=null, pendingCredit=null, lastSaved=null;
   const money=cents=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(cents)/100); 
   const panels=()=>[...document.querySelectorAll('[data-air-server-panel]')];
   function errorText(error){return error?.message||'Staging server unavailable.';}
@@ -20,7 +20,7 @@
     if(loading||mutation)return;
     if(action){mutation=true;}else{loading=true;}
     renderAll();
-    try{await request(action);if(action?.action==='creative-create')pendingCreative=null;}catch(e){failure=errorText(e);}
+    try{await request(action);if(action?.action==='creative-create')pendingCreative=null;if(action?.action==='sample-credit')pendingCredit=null;}catch(e){failure=errorText(e);}
     loading=false;mutation=false;renderAll();
   }
   function node(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;}
@@ -34,7 +34,7 @@
     const mode=panel.dataset.airServerPanel;
     panel.replaceChildren();
     const heading=node('div',null,'account-card-head');
-    heading.append(node('h3',({account:'Server-backed preferences',tickets:'Server-backed sample tickets',catalog:'Server-backed creative catalog',requests:'Server-backed creative requests',history:'Server-backed request history',report:'Server-backed reporting',bulk:'Batch requests'})[mode]),node('span','Staging test','account-badge'));
+    heading.append(node('h3',({account:'Server-backed preferences',tickets:'Server-backed sample tickets',catalog:'Server-backed creative catalog',requests:'Server-backed creative requests',history:'Server-backed request history',report:'Server-backed reporting',bulk:'Batch requests',wallet:'Sample wallet and receipts'})[mode]),node('span','Staging test','account-badge'));
     panel.append(heading,node('p','Synthetic records only. This private test is separate from the public offline demo.'));
     const status=node('p',loading?'Loading…':mutation?'Saving…':failure||(!state?'Not connected yet.':'Connected to staging database.'),'account-status');
     status.setAttribute('role','status');panel.append(status);
@@ -102,9 +102,30 @@
         const card=node('article',null,'account-card');
         const service=state.catalog?.[item.service_code]?.label||'Creative review';
         card.append(node('h3','#'+item.id+' · '+service),node('p',item.units+' creative item(s) · '+money(item.quote_cents)+' estimated'),node('strong',({requested:'Requested',reviewed:'Reviewed internally',cancelled:'Cancelled'})[item.status]||'Unknown'));
+        const budget=state.wallet?.request_budget?.[item.id];
+        card.append(node('p',budget==='reserved'?'Sample budget reserved':budget==='released'?'Sample budget released':'No sample budget reserved'));
+        if(item.status==='requested'&&!budget)card.append(button('Reserve sample budget',()=>refresh({action:'sample-reserve',id:Number(item.id)})));
+        if(budget==='reserved')card.append(button('Release sample budget',()=>refresh({action:'sample-release',id:Number(item.id)})));
         if(item.status==='requested')card.append(button('Mark internally reviewed',()=>refresh({action:'creative-transition',id:Number(item.id),status:'reviewed'})),button('Cancel sample request',()=>refresh({action:'creative-transition',id:Number(item.id),status:'cancelled'})));
         panel.append(card);
       }
+    }else if(mode==='wallet'){
+      const wallet=state.wallet;
+      if(!wallet){panel.append(node('p','Sample wallet data unavailable.'));return;}
+      panel.append(node('p','Available sample credits · PHP'),node('h3',money(wallet.balance_cents),'account-sample'),node('p','These credits are fictional. They cannot be purchased, withdrawn or sent externally.'));
+      const [label,amount]=select('Add fictional test credits',{'10000':'₱100','25000':'₱250','50000':'₱500'},'25000');
+      panel.append(label,button('Add sample credits',()=>{
+        const value=Number(amount.value);
+        if(!pendingCredit||pendingCredit.amount!==value)pendingCredit={amount:value,key:crypto.randomUUID()};
+        refresh({action:'sample-credit',...pendingCredit});
+      },'primary'));
+      panel.append(node('h3','Sample receipts'));
+      for(const entry of wallet.entries){
+        const card=node('article',null,'account-card');
+        card.append(node('h3','#'+entry.id+' · '+({opening:'Opening sample balance',credit:'Sample credits added',reserve:'Sample budget reserved',release:'Sample budget released'})[entry.kind]),node('strong',money(entry.amount_cents)),node('p',entry.request_id?'Request #'+entry.request_id:'No linked request'),node('small',entry.created_at+' UTC'));
+        panel.append(card);
+      }
+      panel.append(button('Reload receipts',()=>refresh()));
     }else if(mode==='report'){
       const report=state.creative_report||{};
       const labels=[['total','Total sample requests'],['requested','Awaiting review'],['reviewed','Reviewed internally'],['cancelled','Cancelled']];
@@ -117,15 +138,26 @@
       panel.append(button('Refresh report',()=>refresh()));
     }
   }
-  function renderAll(){panels().forEach(render);}
+  function syncHeader(){
+    const balance=document.querySelector('#balance'),label=document.querySelector('#skyCurrencyLabel'),trigger=document.querySelector('#skyWalletTrigger');
+    const text=state?.wallet?money(state.wallet.balance_cents):'—';
+    if(balance&&balance.textContent!==text)balance.textContent=text;
+    if(label&&label.textContent!=='Sample PHP')label.textContent='Sample PHP';
+    if(trigger&&!trigger.dataset.airWalletWired){
+      trigger.dataset.airWalletWired='true';trigger.setAttribute('aria-label','Sample wallet, open receipts');
+      trigger.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();location.hash='#/wallet';},true);
+    }
+  }
+  function renderAll(){panels().forEach(render);syncHeader();}
   function mount(){
+    syncHeader();
     const a=document.querySelector('#accountModule');
     const s=document.querySelector('[data-screen="support"]');
-    for(const [target,mode] of [[a,'account'],[s,'tickets'],[document.querySelector('[data-screen="services"]'),'catalog'],[document.querySelector('[data-screen="order"]'),'requests'],[document.querySelector('[data-screen="orders"]'),'history'],[document.querySelector('[data-screen="analytics"]'),'report'],[document.querySelector('[data-screen="bulk"]'),'bulk']]){
+    for(const [target,mode] of [[a,'account'],[s,'tickets'],[document.querySelector('[data-screen="services"]'),'catalog'],[document.querySelector('[data-screen="order"]'),'requests'],[document.querySelector('[data-screen="orders"]'),'history'],[document.querySelector('[data-screen="analytics"]'),'report'],[document.querySelector('[data-screen="bulk"]'),'bulk'],[document.querySelector('[data-screen="wallet"]'),'wallet']]){
       if(!target||target.hidden||target.querySelector('[data-air-server-panel]'))continue;
       const card=node('section',null,'account-card panel');
       card.dataset.airServerPanel=mode;card.setAttribute('aria-label','Server-backed staging test');
-      card.style.marginBlock='16px';card.style.padding='16px';if(mode==='requests')card.style.gridColumn='1 / -1';
+      card.style.marginBlock='16px';card.style.padding='16px';if(mode==='requests'||mode==='wallet')card.style.gridColumn='1 / -1';
       if(mode==='account'){
         const header=target.querySelector('.account-hero');
         header?header.after(card):target.prepend(card);
@@ -134,7 +166,7 @@
       }
       render(card);
     }
-    if(panels().some(p=>!p.closest('[hidden]'))&&!state&&!loading&&!failure)refresh();
+    if(!state&&!loading&&!failure)refresh();
   }
   let scheduled=false;
   const observer=new MutationObserver(()=>{if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;mount();});});
