@@ -174,6 +174,25 @@ malformed/oversized responses, HTTP errors/timeouts via fixtures, disabled
 and wrong-origin denial, no callable write actions, protected output, and
 no credential leakage). Existing hard-disabled adapter tests passed 20/20;
 the CLI status/disabled/insecure-file checks and release manifest passed.
-Isolated native PHP 8.4 test runtime had no cURL extension, so actual host
-cURL availability and real upstream behavior remain unverified. No real
-provider request, staging change, database migration or payment was made.
+Isolated native PHP 8.4 fixture tests run without cURL; an additional
+test loaded the cURL extension and validated the transport options without
+executing a request. Real upstream behavior and hosting cURL availability
+remain unverified.
+
+The owner may explicitly opt into a single terminal diagnostic with
+`probe --stdin-key` after reviewing the commit. Supply the credential only
+via silent terminal input piped to stdin; never place it in argv, logs, chat,
+or a persistent file. The flag enables only that process, and the probe
+returns the provider balance/currency and validated catalog count. No database
+or config changes occur. The default status/balance/catalog behavior remains
+unchanged unless the one-shot flag is supplied. A nonsecret temporary 0600
+configuration containing only the verified staging mode/origin can be used
+to test before installing anything. No live provider request, staging change,
+database migration or payment was made during local QA.
+
+The follow-up regression reran 262 assertions (37 read-only, 20 offline
+adapter, 42 real CGI/CLI, 102 integration, 34 offline exercise, 27 browser)
+and tested one-shot stdin gates without a cURL transport: missing key and
+missing flag rejected, default disabled, private config hash unchanged and
+no database created. Packaging, syntax and cURL option setup checks passed.
+
