@@ -1,22 +1,8 @@
-# Air — staging source
-Air Precision is the approved responsive frontend baseline for a legitimate creative and marketing services workspace.
+# AIR V13.2 — TEST ONLY, DO NOT DEPLOY
+This branch is for a disposable host rehearsal only. It has no release directory, public web root, deployment pipeline, private configuration, real credentials, database, or provider access. Do not merge it or deploy it into any website.
 
-## Run the baseline
-Open `web/index.html` locally, or view the [GPT Sites staging demo](https://air-precision-demo.luminoustuna8.chatgpt.site).
-All orders, balances, tickets, provider-like records, analytics and account settings are simulated. Do not enter real account credentials, payment data, private links, or confidential information.
+The encoded fixture archive contains locally injected synthetic PHP/SQLite tests, isolated copies of source and schema, and the offline test runner. See MANIFEST.txt for the exact files. The only change from the verified package's executable fixture is omission of the unused example configuration. No live order API call will be made. PHP 8.2.37 and PHP 8.4 local testing passed 234 distinct checks.
 
-## Build and check
-```sh
-python3 scripts/build_static.py
-node --test tests/baseline.test.mjs
-```
-`dist/index.html` is the publishable artifact. The checked-in frontend is intentionally identical to the approved baseline.
+Clone this branch in your account HOME (not a domain directory or public_html), then run bash run-host-rehearsal.sh. The runner verifies the package SHA256, requires PHP 8.2 CLI with PDO SQLite, ctype, proc_open and exec, and creates a new private directory. It saves its output there. No FDR deploy/restart step is applicable. If PHP CLI is different, select the PHP 8.2 CLI via PHP_BIN.
 
-## Release process
-1. Develop on an isolated branch and commit only reviewed source, fixtures, and documentation.
-2. Run regression tests; publish the matching version to GPT Sites staging.
-3. Validate on desktop and mobile; record exact test results and unresolved issues.
-4. Merge only after review. Perform one final migration to the production host once the release criteria in [docs/release-plan.md](docs/release-plan.md) pass.
-5. Do not commit secrets, raw data dumps, dependencies or third-party credentials.
-
-The existing PHP/Twig script is a separate, partially available codebase. No production database or PHP code is present here. Cloudflare Sites supports static pages and JavaScript Workers, not a PHP runtime. See the [source audit](docs/legacy-audit.md).
+The result is a host compatibility gate only, not evidence of live provider ordering or a commercial release.
