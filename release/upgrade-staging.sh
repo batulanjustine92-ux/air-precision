@@ -33,7 +33,7 @@ awk '
 ' "$W/.htaccess" > "$B/new-public/base.htaccess"
 cat "$B/new-public/routing.htaccess" "$B/new-public/base.htaccess" > "$B/new-public/.htaccess"
 
-private="App.php SmmWorldAdapter.php AriGroq.php ari-groq-config.php AirProviderExercise.php AdminAccounts.php AdminOperations.php AdminCatalog.php AdminFinance.php AdminBrand.php AdminRewards.php CreativeRenderer.php schema.sql migration-2.sql migration-3.sql migration-4.sql migration-5.sql migration-6.sql migration-7.sql migration-8.sql migrate.php install.php backup.php"
+private="App.php SmmWorldAdapter.php SmmReadOnlyClient.php smm-readonly-check.php AriGroq.php ari-groq-config.php AirProviderExercise.php AdminAccounts.php AdminOperations.php AdminCatalog.php AdminFinance.php AdminBrand.php AdminRewards.php CreativeRenderer.php schema.sql migration-2.sql migration-3.sql migration-4.sql migration-5.sql migration-6.sql migration-7.sql migration-8.sql migrate.php install.php backup.php"
 public="air.css air.js concierge.js admin-plus.js favicon.svg favicon.png index.html admin.html"
 for f in $private; do
  git --git-dir="$R" show "$S:release/private/$f" > "$B/new-private/$f"
@@ -61,4 +61,4 @@ H=$(mktemp "$W/.air-route.XXXXXX")
 cp -p "$W/.htaccess" "$H"
 cat "$B/new-public/.htaccess" > "$H"
 mv -f "$H" "$W/.htaccess"
-echo "Air V13 offline review installed on protected staging. Private backup: $B"
+echo "Air V13.1 read-only review files installed on protected staging; browser provider remains offline. Private backup: $B"

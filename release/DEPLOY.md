@@ -139,3 +139,41 @@ python3 release/build.py
 ```
 For browser regression use Playwright and Chromium with
 `release/tests/smm-ui-test.mjs` in a local test environment, never the live DB.
+
+## V13.1 read-only diagnostic review (not deployed or enabled)
+
+Reference contract: [SMM World API documentation](https://smmworld.org/api).
+The documented balance and service-list requests are JSON POST to the exact
+HTTPS endpoint. Form encoding, alternate hosts, redirect following, arbitrary
+action names, order dispatch, refills and cancellations are not supported by
+this diagnostic. Documented API errors may arrive in an HTTP 200 body, so
+the error field is rejected independently of HTTP status. Numeric strings
+are validated without calculating or recording monetary charges.
+
+This is a separate owner terminal diagnostic, not a web API or catalog import.
+The V13 browser provider adapter remains hard-disabled. The diagnostic has
+only two possible read-only upstream actions, behind protected staging and
+an explicit configuration opt-in. It never accesses or writes SQLite, order
+records, wallets, or provider mappings. No provider calls occur while loading
+the UI, running migrations, inspecting readiness or using the test suite.
+The catalog diagnostic prints only the validated item count; it does not display
+or publish unrelated provider services. No real credential is included.
+
+Default settings in config.example.php are disabled. Keep any actual credential
+only in the existing private 0600 config.php on the approved host; do not
+commit or transmit it through chat. Read-only opt-in and any actual outbound
+diagnostic require separate owner review. After an approved installation,
+the CLI status operation is local only:
+`php smm-readonly-check.php status`. It reports readiness, not a successful
+connection. The other operations are deliberately not part of automatic
+deployment or the offline acceptance tests.
+
+Review test: `php release/tests/smm-readonly-security.php` (37 assertions,
+including exact JSON request payload with a fake key, endpoint rejection,
+malformed/oversized responses, HTTP errors/timeouts via fixtures, disabled
+and wrong-origin denial, no callable write actions, protected output, and
+no credential leakage). Existing hard-disabled adapter tests passed 20/20;
+the CLI status/disabled/insecure-file checks and release manifest passed.
+Isolated native PHP 8.4 test runtime had no cURL extension, so actual host
+cURL availability and real upstream behavior remain unverified. No real
+provider request, staging change, database migration or payment was made.

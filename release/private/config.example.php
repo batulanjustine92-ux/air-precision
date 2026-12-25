@@ -3,6 +3,10 @@
 // Candidate starts disabled. Staging and production require separate files/DBs.
 return [
  'mode' => 'disabled', // sandbox | production; production is blocked until separately approved/configured
+ // V13.1 owner CLI read-only diagnostic; web provider adapter remains hard-disabled.
+ 'smm_readonly_enabled' => false,
+ 'smm_provider_endpoint' => 'https://my.smmworld.org/api/v2',
+ 'smm_provider_api_key' => '', // set only in private host config after review
  'origin' => 'https://air-staging.suavetaps.xyz',
  'db' => __DIR__.'/air.sqlite',
  'mail_enabled' => false,
