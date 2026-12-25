@@ -9,11 +9,12 @@ require_once __DIR__.'/AdminFinance.php';
 require_once __DIR__.'/AdminBrand.php';
 require_once __DIR__.'/AdminRewards.php';
 require_once __DIR__.'/AriGroq.php';
+require_once __DIR__.'/SmmWorldAdapter.php';
 final class AirError extends RuntimeException { public function __construct(string $m,public int $status=400){parent::__construct($m);} }
 final class AirApp {
     use AirProviderExercise, AirAdminAccounts, AirAdminOperations, AirAdminCatalog, AirAdminFinance, AirAdminBrand, AirAdminRewards, AirAriGroq;
     public PDO $db;
-    public function __construct(public array $config,private ?Closure $renderTransport=null,private ?Closure $ariTransport=null){
+    public function __construct(public array $config,private ?Closure $renderTransport=null,private ?Closure $ariTransport=null,private ?Closure $smmTransport=null){
         $this->db=new PDO('sqlite:'.$config['db'],null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
         $this->db->exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;');
     }
@@ -238,6 +239,24 @@ final class AirApp {
         return ['kind'=>$kind,'rows'=>$rows,'page'=>$page,'page_size'=>$size,'pages'=>$pages,'total'=>$n]+($k==='catalog'?['catalog_categories'=>$this->catalogCategoryMetadata(!$staff)]:[]);
     }
 
+    private function smmAdapter(): SmmWorldAdapter {
+        return new SmmWorldAdapter($this->config, $this->smmTransport);
+    }
+    private function smmAdmin(string $action, array $p, array $u): array {
+        $this->owner($u);
+        $adapter = $this->smmAdapter();
+        if ($action === 'smm_status') {
+            return ['enabled' => $adapter->enabled(), 'jobs' => $this->rows('SELECT * FROM provider_dispatch_jobs ORDER BY id DESC LIMIT 50')];
+        }
+        if ($action === 'smm_balance') {
+            return $adapter->balance();
+        }
+        if ($action === 'smm_services') {
+            return ['services' => $adapter->services()];
+        }
+        throw new AirError('Unknown SMM action', 404);
+    }
+
     public function dispatch(string $action,array $p):array{
         if($action==='session')return ['user'=>$this->user(),'csrf'=>$_SESSION['csrf'],'ari_ai_ready'=>$this->user()!==null&&$this->ariAiReady(),'mode'=>$this->config['mode'],'settings'=>$this->settings(),'support_contacts'=>$this->supportContacts(),'branding'=>$this->brandPublic(),'announcements'=>$this->activeBroadcasts($this->user()),'finance_display'=>$this->adminFinanceDisplay(),'insights'=>$this->insights($this->user()!==null||(int)$this->settings()['public_catalog']===1),'faq'=>$this->publicFaq(),'public_reviews'=>$this->publishedReviews(),'public_services'=>(int)$this->settings()['public_catalog']?$this->organizedServices(true):[],'catalog_categories'=>(int)$this->settings()['public_catalog']?$this->catalogCategoryMetadata(true):[],'manual_payment'=>$this->config['mode']==='sandbox'||$this->config['manual_payment_enabled'],'payment_instructions'=>$this->config['mode']==='sandbox'?'Fictional payment reference only. Do not send money.':($this->user()?$this->config['payment_instructions']:''),'policy_url'=>$this->config['policy_url'],'privacy_url'=>$this->config['privacy_url']];
         if($action==='service_insights'){$this->throttle('insights',(string)($_SERVER['REMOTE_ADDR']??'local'),60,60);return ['insights'=>$this->insights($this->user()!==null||(int)$this->settings()['public_catalog']===1),'faq'=>$this->publicFaq()];}
@@ -246,6 +265,7 @@ final class AirApp {
         if(in_array($action,['ari_ai_ask','ari_ai_status'],true))return $this->ariAi($action,$p,$u);
         if($action==='records_page')return $this->recordWindow($u,$p);
         if(str_starts_with($action,'exercise_'))return $this->providerExercise($action,$p,$u);
+        if(str_starts_with($action,'smm_'))return $this->smmAdmin($action,$p,$u);
         if(str_starts_with($action,'adm_accounts_'))return $this->adminAccounts($action,$p,$u);
         if(str_starts_with($action,'adm_operations_'))return $this->adminOperations($action,$p,$u);
         if(str_starts_with($action,'adm_catalog_'))return $this->adminCatalog($action,$p,$u);

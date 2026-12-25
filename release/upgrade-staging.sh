@@ -33,7 +33,7 @@ awk '
 ' "$W/.htaccess" > "$B/new-public/base.htaccess"
 cat "$B/new-public/routing.htaccess" "$B/new-public/base.htaccess" > "$B/new-public/.htaccess"
 
-private="App.php AriGroq.php ari-groq-config.php AirProviderExercise.php AdminAccounts.php AdminOperations.php AdminCatalog.php AdminFinance.php AdminBrand.php AdminRewards.php CreativeRenderer.php schema.sql migration-2.sql migration-3.sql migration-4.sql migration-5.sql migration-6.sql migration-7.sql migrate.php install.php backup.php"
+private="App.php SmmWorldAdapter.php AriGroq.php ari-groq-config.php AirProviderExercise.php AdminAccounts.php AdminOperations.php AdminCatalog.php AdminFinance.php AdminBrand.php AdminRewards.php CreativeRenderer.php schema.sql migration-2.sql migration-3.sql migration-4.sql migration-5.sql migration-6.sql migration-7.sql migration-8.sql migrate.php install.php backup.php"
 public="air.css air.js concierge.js admin-plus.js favicon.svg favicon.png index.html admin.html"
 for f in $private; do
  git --git-dir="$R" show "$S:release/private/$f" > "$B/new-private/$f"
@@ -48,7 +48,7 @@ done
 "$PHP_CMD" "$B/new-private/backup.php" backup "$DB" "$B/air.sqlite"
 # Migrate using the staged script and sibling SQL files; old code remains until migration succeeds.
 "$PHP_CMD" "$B/new-private/migrate.php" "$P/config.php"
-"$PHP_CMD" -r '$d=new PDO("sqlite:".$argv[1]);if((int)$d->query("PRAGMA user_version")->fetchColumn()!==7||$d->query("PRAGMA integrity_check")->fetchColumn()!=="ok"||$d->query("PRAGMA foreign_key_check")->fetch()!==false)exit(1);' "$DB"
+"$PHP_CMD" -r '$d=new PDO("sqlite:".$argv[1]);if((int)$d->query("PRAGMA user_version")->fetchColumn()!==8||$d->query("PRAGMA integrity_check")->fetchColumn()!=="ok"||$d->query("PRAGMA foreign_key_check")->fetch()!==false)exit(1);' "$DB"
 # App.php last among private files, entry HTML last among public files.
 for f in $private; do
  test "$f" = App.php || install -m 600 "$B/new-private/$f" "$P/$f"
