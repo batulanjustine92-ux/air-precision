@@ -20,7 +20,7 @@ test -f "$W/.htaccess" && test ! -L "$W/.htaccess" || { echo "Existing protected
 for path in admin dashboard services new-order bulk-orders compare orders wallet tickets account updates analytics activity rewards assistant reviews support login register forgot-password verify-email reset-password; do
  test ! -e "$W/$path" || { echo "Existing path conflicts with clean routes: $path" >&2; exit 1; }
 done
-B=$(mktemp -d "$D/air-v12-backup.XXXXXX")
+B=$(mktemp -d "$D/air-v13-backup.XXXXXX")
 mkdir -m 700 "$B/new-private" "$B/new-public" "$B/old-private" "$B/old-public"
 cp -p "$W/.htaccess" "$B/old-public/.htaccess"
 git --git-dir="$R" show "$S:release/routing.htaccess" > "$B/new-public/routing.htaccess"
@@ -46,6 +46,7 @@ for f in $public; do
 done
 # Independent SQLite backup first. No private config or credentials are copied into the public root.
 "$PHP_CMD" "$B/new-private/backup.php" backup "$DB" "$B/air.sqlite"
+echo "Verified private snapshot: $B"
 # Migrate using the staged script and sibling SQL files; old code remains until migration succeeds.
 "$PHP_CMD" "$B/new-private/migrate.php" "$P/config.php"
 "$PHP_CMD" -r '$d=new PDO("sqlite:".$argv[1]);if((int)$d->query("PRAGMA user_version")->fetchColumn()!==8||$d->query("PRAGMA integrity_check")->fetchColumn()!=="ok"||$d->query("PRAGMA foreign_key_check")->fetch()!==false)exit(1);' "$DB"
@@ -60,4 +61,4 @@ H=$(mktemp "$W/.air-route.XXXXXX")
 cp -p "$W/.htaccess" "$H"
 cat "$B/new-public/.htaccess" > "$H"
 mv -f "$H" "$W/.htaccess"
-echo "Air v12 installed on protected staging. Private backup: $B"
+echo "Air V13 offline review installed on protected staging. Private backup: $B"

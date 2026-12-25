@@ -1,76 +1,117 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Review-only adapter. No network transport, real credential access, or live
+ * dispatch is available in this release. A later approved integration must
+ * establish a separate provider contract and acceptance.
+ */
 final class SmmWorldAdapter
 {
-    private const DEFAULT_URL = 'https://my.smmworld.org/api/v2';
+    private const ENDPOINT = 'https://my.smmworld.org/api/v2';
 
     public function __construct(
         private array $config,
         private ?Closure $transport = null
     ) {}
 
-    public function enabled(): bool
+    public function enabled(): bool { return false; }
+
+    private function fixture(string $action, array $params = []): array
     {
-        $cfg = $this->config['smmworld'] ?? [];
-        return ($cfg['enabled'] ?? false) === true && $this->apiKey() !== '';
+        // A closure can only be supplied by trusted local test code. The HTTP
+        // entry point constructs AirApp without a transport.
+        if ($this->transport === null || ($this->config['mode'] ?? '') !== 'sandbox') {
+            throw new AirError('Provider integration is disabled in this review release.', 503);
+        }
+        if (($this->config['smmworld']['api_url'] ?? self::ENDPOINT) !== self::ENDPOINT) {
+            throw new AirError('Provider endpoint is not allowlisted.', 503);
+        }
+        if (!in_array($action, ['balance','services','add','status','refill','cancel'], true)) {
+            throw new AirError('Unsupported fixture action.', 400);
+        }
+        unset($params['key'], $params['action']);
+        $params['key'] = 'TEST_FAKE_KEY_DO_NOT_USE';
+        $params['action'] = $action;
+        try {
+            $result = ($this->transport)(self::ENDPOINT, $params);
+        } catch (Throwable $e) {
+            throw new AirError('Provider fixture failed.', 502);
+        }
+        if (!is_array($result) || array_key_exists('error', $result)) {
+            throw new AirError('Provider fixture returned an invalid response.', 502);
+        }
+        return $result;
     }
 
-    private function apiKey(): string
+    private function decimal(mixed $v): string
     {
-        return trim((string) (getenv('AIR_SMMWORLD_API_KEY') ?: ($this->config['smmworld']['api_key'] ?? '')));
+        if (!is_string($v) && !is_int($v)) throw new AirError('Invalid fixture amount.', 502);
+        $s = (string)$v;
+        if (!preg_match('/^\\d{1,12}(?:\\.\\d{1,8})?$/D', $s)) throw new AirError('Invalid fixture amount.', 502);
+        return $s;
     }
 
-    private function apiUrl(): string
+    private function idField(mixed $v): string
     {
-        return (string) ($this->config['smmworld']['api_url'] ?? self::DEFAULT_URL);
+        if ((!is_string($v) && !is_int($v)) || !preg_match('/^[1-9]\\d{0,17}$/D', (string)$v)) {
+            throw new AirError('Invalid fixture identifier.', 502);
+        }
+        return (string)$v;
     }
 
-    public function request(array $params): array
+    public function balance(): array
     {
-        if (!$this->enabled() && $this->transport === null) {
-            throw new AirError('SMM World integration is disabled.', 503);
+        $data = $this->fixture('balance');
+        $currency = $data['currency'] ?? 'USD';
+        if (!is_string($currency) || !preg_match('/^[A-Z]{3}$/D', $currency)) {
+            throw new AirError('Invalid fixture currency.', 502);
         }
-
-        $payload = array_merge(['key' => $this->apiKey()], $params);
-
-        if ($this->transport !== null) {
-            return ($this->transport)($this->apiUrl(), $payload);
-        }
-
-        $ch = curl_init($this->apiUrl());
-        curl_setopt_array($ch, [
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => http_build_query($payload),
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT        => 25,
-            CURLOPT_SSL_VERIFYPEER => true,
-        ]);
-
-        $raw = curl_exec($ch);
-        if ($raw === false) {
-            $err = curl_error($ch);
-            curl_close($ch);
-            throw new RuntimeException('SMM World transport error: ' . $err);
-        }
-
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        $decoded = json_decode($raw, true);
-        if (!is_array($decoded)) {
-            throw new RuntimeException("Invalid JSON from SMM World (HTTP {$code})");
-        }
-        return $decoded;
+        return ['balance'=>$this->decimal($data['balance'] ?? null),'currency'=>$currency];
     }
 
-    public function balance(): array            { return $this->request(['action' => 'balance']); }
-    public function services(): array           { return $this->request(['action' => 'services']); }
-    public function add(array $data): array     { return $this->request(array_merge(['action' => 'add'], $data)); }
-    public function status(string $id): array   { return $this->request(['action' => 'status', 'order' => $id]); }
-    public function refill(string $id): array   { return $this->request(['action' => 'refill', 'order' => $id]); }
+    public function services(): array
+    {
+        $data = $this->fixture('services');
+        if (!array_is_list($data) || count($data)>500) throw new AirError('Invalid fixture catalog.', 502);
+        $out = [];
+        foreach ($data as $row) {
+            if (!is_array($row) || !is_string($row['name'] ?? null) || !is_int($row['min'] ?? null) ||
+                !is_int($row['max'] ?? null) || $row['min']<1 || $row['max']<$row['min']) {
+                throw new AirError('Invalid fixture service.', 502);
+            }
+            $out[] = ['service'=>(int)$this->idField($row['service']??null),
+                'name'=>substr($row['name'],0,160),'rate'=>$this->decimal($row['rate']??null),
+                'min'=>$row['min'],'max'=>$row['max']];
+        }
+        return $out;
+    }
+
+    public function add(array $data): array
+    {
+        $r=$this->fixture('add',$data);
+        return ['order'=>$this->idField($r['order']??null)];
+    }
+    public function status(string $id): array
+    {
+        $r=$this->fixture('status',['order'=>$this->idField($id)]);
+        $state=$r['status']??null;
+        if (!is_string($state) || !in_array($state,['pending','in_progress','completed','partial','cancelled','failed','uncertain'],true)) {
+            throw new AirError('Invalid fixture status.',502);
+        }
+        return ['status'=>$state];
+    }
+    public function refill(string $id): array
+    {
+        $r=$this->fixture('refill',['order'=>$this->idField($id)]);
+        return ['refill'=>$this->idField($r['refill']??null)];
+    }
     public function cancel(array $ids): array
     {
-        return $this->request(['action' => 'cancel', 'orders' => implode(',', array_slice($ids, 0, 100))]);
+        if (!$ids || count($ids)>100) throw new AirError('Invalid fixture identifiers.',400);
+        $safe=array_map(fn($v)=>$this->idField($v),$ids);
+        $r=$this->fixture('cancel',['orders'=>implode(',',$safe)]);
+        if (($r['ok']??false)!==true) throw new AirError('Fixture cancellation unconfirmed.',502);
+        return ['ok'=>true,'count'=>count($safe)];
     }
 }

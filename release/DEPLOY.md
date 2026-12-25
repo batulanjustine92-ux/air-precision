@@ -101,3 +101,41 @@ Schema version 6 adds only the sandbox exercise tables; the migration runs this 
 Use the pinned release upgrade script on air-staging.suavetaps.xyz with the established read-only deployment key. It refuses any other origin or non-sandbox mode, validates PHP/SQLite, stages/lints source, privately backs up database and replaced files, runs additive migration and integrity checks, and updates public/private assets. It never overwrites config.php, API handler, .htaccess, credentials or production files. Do not reinstall or recreate owner. The script reports its backup folder. Existing v8 or v7 data is retained.
 
 V12: use the reviewed pinned staging-only upgrade script. Migration 7 is additive, preserves existing records, and adds explicit platform categories/service assignments. Existing .htaccess authentication is retained and only the marked Air clean-route block is updated. The private Groq CLI helper is installed outside the web root; sidecar secrets are never packaged. Activate only after confirming staging routes and via the instructions in private/README.md. Do not use a real provider key or funds during QA.
+
+## V13 offline review (schema 8; protected staging only)
+
+The provider card is owner-only and reads local job status. The adapter is
+hard-disabled for all real requests in this review release, regardless of
+configuration or environment variables. An injected closure is accepted only
+for sandbox fixtures, with a fixed fake credential. No real provider API key,
+dispatch, refill, cancellation, or payment is enabled. A later separately
+reviewed release is required to introduce a live transport.
+
+Use the pinned staging-only upgrade script; it lints source, verifies the
+private SQLite snapshot, migrates if required and preserves the current private
+configuration and protected routes. Fresh installation applies migration-8.sql
+and sets schema 8 in one transaction; the original schema.sql remains the v7
+baseline for migration tests. A v8 database is not changed by the v8 migration.
+Keep private rollback snapshots intact. For a code-only rollback on a schema-8
+staging database, restore the reviewed prior code only during a maintenance
+window; do not copy an older database over newly created data. Any DB rollback
+requires a verified snapshot, preservation/reconciliation of intervening
+records, and the owner's explicit approval.
+
+Review evidence (isolated native PHP 8.4, SQLite, real CGI API boundary and
+local HTTPS browser harness; no external provider contact):
+- 20 offline adapter assertions.
+- 42 installer, migration, backup/restore, actual CGI authentication and CSRF assertions.
+- 13 browser assertions on owner Integrations at 390 and 1366px, including hostile fixture labels, no document overflow, no external requests and no script errors.
+- Existing integration suite 102/102 and offline provider exercise 34/34.
+- Release ZIP build and manifest verification; all PHP files linted, JS and shell syntax checked.
+- Live host PHP 8.2/authenticated browser acceptance for this new commit remains separate.
+
+Reproduce with PHP 8.2+ PDO SQLite and PHP CGI:
+```sh
+php release/tests/smm-adapter.php
+AIR_PHP_CLI=php AIR_PHP_CGI=php-cgi python3 release/tests/smm-http-test.py
+python3 release/build.py
+```
+For browser regression use Playwright and Chromium with
+`release/tests/smm-ui-test.mjs` in a local test environment, never the live DB.

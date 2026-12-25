@@ -246,7 +246,7 @@ final class AirApp {
         $this->owner($u);
         $adapter = $this->smmAdapter();
         if ($action === 'smm_status') {
-            return ['enabled' => $adapter->enabled(), 'jobs' => $this->rows('SELECT * FROM provider_dispatch_jobs ORDER BY id DESC LIMIT 50')];
+            return ['enabled' => $adapter->enabled(), 'jobs' => $this->rows('SELECT request_id,provider_key,status,provider_order_id,updated_at FROM provider_dispatch_jobs ORDER BY id DESC LIMIT 50')];
         }
         if ($action === 'smm_balance') {
             return $adapter->balance();
