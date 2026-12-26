@@ -1,0 +1,21 @@
+/* Scoped to authenticated admin workspace only; no customer layout changes. */
+.air-owner-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:.8rem 0}
+.air-owner-metrics .notice{display:flex;flex-direction:column;gap:.3rem;margin:0;min-width:0;align-items:flex-start}
+.air-owner-metrics .notice small{line-height:1.35}
+.air-owner-metrics .notice b{font-size:1.35rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.air-review-counts{grid-template-columns:repeat(4,minmax(0,1fr))}
+.air-owner-shortcuts,.air-review-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.air-review-actions button,.air-owner-shortcuts .button{min-height:42px}
+.air-review-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:.7rem;margin:1rem 0}
+.air-review-filters .air-review-actions,.air-review-filters [data-owner-sample-result]{grid-column:1/-1}
+.air-review-item{border:1px solid var(--line,#ced9e1);border-radius:14px;padding:.9rem;margin:.65rem 0;background:transparent;overflow-wrap:anywhere}
+.air-review-item h3{font-size:1rem;line-height:1.4;margin:.25rem 0 .6rem}
+.air-review-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem}
+.air-review-head .badge{flex-shrink:0;max-width:42%;white-space:normal}
+.air-review-head .detail{margin:0}
+.air-review-facts{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.6rem 0}
+.air-review-facts>div{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+.air-review-item .detail{line-height:1.5}
+@media(max-width:650px){.air-owner-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.air-owner-metrics .notice:last-child:nth-child(3){grid-column:1/-1}.air-review-filters{grid-template-columns:1fr}.air-review-head{flex-direction:column}.air-review-head .badge{max-width:100%}.air-review-facts{font-size:.9rem}}
+
+.air-review-quick{width:100%;text-align:left;cursor:pointer}.air-review-quick[aria-pressed=true]{outline:2px solid currentColor;outline-offset:2px}.air-owner-metrics .air-review-quick{justify-content:space-between}
